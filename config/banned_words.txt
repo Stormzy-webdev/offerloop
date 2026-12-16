@@ -1,0 +1,40 @@
+# Words and phrases that make a CV sound generated or inflated.
+# One per line, case-insensitive. Lines starting with # are ignored.
+# Tailored lines that use one are flagged (not blocked), and the list is
+# also given to Claude so it avoids them in the first place.
+leverage
+leveraged
+leveraging
+spearheaded
+synergy
+synergies
+cutting-edge
+state-of-the-art
+best-in-class
+world-class
+passionate
+results-driven
+detail-oriented
+go-getter
+dynamic
+innovative
+seamless
+seamlessly
+robust
+utilize
+utilized
+utilise
+utilised
+proven track record
+think outside the box
+hit the ground running
+team player
+self-starter
+rockstar
+ninja
+guru
+delve
+tapestry
+holistic
+empower
+empowered
