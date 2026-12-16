@@ -94,6 +94,30 @@ export interface Contact {
   portfolio: string;
 }
 
+// ---- Settings and usage ------------------------------------------------------
+
+export type ModelChoice = "sonnet" | "haiku" | "opus";
+
+export interface Settings {
+  model: ModelChoice;
+  daily_limit: number;
+  weekly_goal_applications: number;
+  weekly_goal_messages: number;
+  theme: "dark" | "light";
+  start_with_windows: boolean;
+}
+
+export interface Usage {
+  used_today: number;
+  limit: number;
+  resets_at: string;
+}
+
+export interface ClaudeStatus {
+  ok: boolean;
+  message: string;
+}
+
 const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) });
 
 export const api = {
@@ -105,4 +129,9 @@ export const api = {
   getFactVersions: () => request<FactVersionSummary[]>("/cv/versions"),
   getContact: () => request<Contact>("/cv/contact"),
   saveContact: (contact: Contact) => request<Contact>("/cv/contact", { method: "PUT", ...json(contact) }),
+
+  getSettings: () => request<Settings>("/settings"),
+  saveSettings: (settings: Settings) => request<Settings>("/settings", { method: "PUT", ...json(settings) }),
+  getUsage: () => request<Usage>("/usage"),
+  getClaudeStatus: () => request<ClaudeStatus>("/claude-status"),
 };

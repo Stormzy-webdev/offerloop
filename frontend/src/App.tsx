@@ -1,5 +1,6 @@
 import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
 import { MasterCV } from "./screens/MasterCV";
+import { Settings } from "./screens/Settings";
 import "./App.css";
 
 /** App shell: a slim top bar and the current screen. */
@@ -20,7 +21,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Placeholder title="Jobs" text="The job list arrives in step 1e." />} />
           <Route path="/cv" element={<MasterCV />} />
-          <Route path="/settings" element={<Placeholder title="Settings" text="Settings arrive in step 1c." />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Placeholder title="Not found" text="There's nothing at this address." />} />
         </Routes>
       </main>
