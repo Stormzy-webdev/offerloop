@@ -15,6 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
 from . import APP_NAME, __version__
+from .db import open_and_migrate
 from .paths import FRONTEND_DIST, DataPaths, data_paths
 
 # A random token made once per process. The launcher reads it from run.json
@@ -29,6 +30,8 @@ def create_app(paths: DataPaths | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         paths.ensure()
+        # Bring the database up to date before serving any request.
+        open_and_migrate(paths.db).close()
         yield
 
     app = FastAPI(title="Offerloop", version=__version__, lifespan=lifespan)
