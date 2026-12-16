@@ -1,0 +1,22 @@
+# Personal data: CVs, facts, database, exports, logs, backups, brief. Never commit.
+private/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / build output
+node_modules/
+frontend/dist/
+
+# Impeccable runtime cache (installed later in Phase 1)
+**/.impeccable/hook.cache.json
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+*.log

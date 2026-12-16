@@ -1,0 +1,58 @@
+# Offerloop
+
+Local job-application helper: paste a job advert, get a scored analysis and a fact-checked
+tailored CV PDF, mark it applied. Success test: paste to sendable PDF in under 3 minutes of
+attention, on one screen.
+
+Full brief: `private/brief.md` (gitignored). Approved Phase 1 plan: `private/phase1-plan.md`.
+Read them when a task touches scope, data model, scoring, tailoring or the launcher.
+
+## Current phase
+
+**Phase 1, step 1a (foundations).** Stop for a user check after 1c and after 1e.
+Steps: 1a foundations · 1b master CV facts · 1c AI engine · 1d core flow · 1e PDF + applied · 1f desktop launcher.
+Update this line when a step is done.
+
+## Stack
+
+- Backend: Python 3.12 (run via `py`, not `python`), FastAPI, SQLite, venv in `backend/.venv`.
+- Frontend: React + TypeScript (strict) + Vite in `frontend/`.
+- PDF: HTML template printed by Playwright using installed Edge (`channel="msedge"`).
+- Backend serves the built frontend on one port, bound to 127.0.0.1 only.
+- Windows only. Use `pathlib` for every path.
+
+## Privacy rules (non-negotiable)
+
+- Everything personal lives in `private/`: CVs, facts, database, exports, logs, backups, brief.
+- Never commit, print or screenshot anything from `private/`. Check `git status` before each commit.
+- Tests, screenshots and demo data use fictional people only (`backend/tests/fixtures/`).
+- Never put the user's contact details in code, config or test files.
+
+## Working rules
+
+- Small commits with clear messages. Commit only what the current step needs.
+- Readable code for a junior developer; comment anything non-obvious. The user must be able
+  to explain every part in an interview.
+- Ask before installing anything globally or anything that costs money.
+  Project-local installs (venv, `npm install` in `frontend/`) are fine.
+- If part of the brief is a bad idea or there is a simpler way, say so before building it.
+
+## Architecture rules
+
+- Frontend calls the backend **only** through `frontend/src/api/client.ts` (the Phase 5 demo swaps it).
+- Database changes only through numbered migrations in `backend/offerloop/migrations/`.
+- All AI calls go through the `AIEngine` interface (`backend/offerloop/ai/`).
+  ClaudeCodeEngine runs `claude -p` with the prompt on stdin, from `private/claude-workdir/`,
+  without `ANTHROPIC_API_KEY`, `CREATE_NO_WINDOW`, in a worker thread. Never `--bare`
+  (it skips the subscription login).
+- Claude is only called when the user clicks. One call at a time, queued. Daily limit counts retries.
+- The analysis reply schema has one source: the Pydantic model in `ai/schema.py`.
+  TypeScript types are generated from it; a test checks they are in sync.
+- Scores, verdicts, freshness dates and fact checks are computed in code, never by Claude.
+- Tunable numbers (weights, thresholds, banned words, term aliases) live in `config/`.
+
+## Commands
+
+- Dev (live reload, backend + Vite): `powershell -File scripts/dev.ps1`
+- Backend tests: `backend\.venv\Scripts\python -m pytest backend/tests`
+- Frontend type check: `npm --prefix frontend run typecheck`
