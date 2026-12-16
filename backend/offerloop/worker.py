@@ -24,6 +24,7 @@ from .analyses import fail_leftovers, get_analysis, mark_done, mark_failed, mark
 from .cv.facts import FactSet, get_version
 from .db import connect
 from .jobs import get_job
+from .postprocess import finish_analysis
 from .settings import get_settings
 from .usage import calls_today, finish_call, record_call
 
@@ -146,6 +147,7 @@ class AnalysisWorker:
                     raise
                 finish_call(conn, call_id, "ok")
                 mark_done(conn, analysis_id, result, reply.raw_output)
+                finish_analysis(conn, analysis_id)  # score, tailored CV lines, fact checks
                 return
             raise last_error or AIError("failed", "No reply.")
         except AIError as error:

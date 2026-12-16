@@ -64,7 +64,7 @@ def wait_for(client: TestClient, analysis_id: int, statuses=("done", "failed", "
 
 
 def new_job(client: TestClient, text: str = "Junior Developer at Acme. React required.") -> int:
-    return client.post("/api/jobs", json={"raw_text": text}).json()["id"]
+    return client.post("/api/jobs", json={"raw_text": text}).json()["job"]["id"]
 
 
 def test_job_text_is_saved_before_any_analysis(make_client):
@@ -73,6 +73,7 @@ def test_job_text_is_saved_before_any_analysis(make_client):
     body = client.get(f"/api/jobs/{job_id}").json()
     assert body["job"]["raw_text"] == "Some advert"
     assert body["analysis"] is None
+    assert body["freshness"]["label"] == "Unknown"
 
 
 def test_analysis_runs_and_counts_one_call(make_client):
@@ -200,3 +201,112 @@ def test_analyse_without_facts_explains_what_to_do(make_client):
     response = client.post(f"/api/jobs/{new_job(client)}/analyse")
     assert response.status_code == 409
     assert "master CV" in response.json()["detail"]
+
+
+# ---- 1d: what the Job screen gets after an analysis -------------------------
+
+def analysed_job(make_client, reply: dict | None = None, text: str = "Junior Developer at Acme. Posted 2 days ago."):
+    client = make_client(FakeEngine([reply or valid_reply()]))
+    job_id = new_job(client, text)
+    wait_for(client, client.post(f"/api/jobs/{job_id}/analyse").json()["id"])
+    return client, job_id, client.get(f"/api/jobs/{job_id}").json()
+
+
+def test_job_view_has_score_freshness_and_extracted_fields(make_client):
+    _, _, view = analysed_job(make_client)
+    assert view["job"]["company"] == "Acme" and view["job"]["work_type"] == "hybrid"
+    assert view["freshness"]["label"] == "New" and view["freshness"]["basis"] == "2 days ago"
+    assert view["score"]["score"]["total"] == 100 and view["score"]["score"]["verdict"] == "Apply"
+    assert view["score"]["sentence"] == "React match."
+    assert view["score"]["contact_chance"] == "Good"
+
+
+def test_hand_edits_are_not_overwritten_by_analysis(make_client):
+    client = make_client(FakeEngine([valid_reply()]))
+    job_id = new_job(client)
+    client.patch(f"/api/jobs/{job_id}", json={"company": "Acme Holdings"})
+    wait_for(client, client.post(f"/api/jobs/{job_id}/analyse").json()["id"])
+    job = client.get(f"/api/jobs/{job_id}").json()["job"]
+    assert job["company"] == "Acme Holdings" and job["user_edits"] == ["company"]
+
+
+def with_lines(*items) -> dict:
+    reply = valid_reply()
+    reply["tailored_cv"]["sections"] = [{"name": "experience", "items": [
+        {"fact_ids": ids, "text": text, "change_type": change, "reason": ""} for text, ids, change in items]}]
+    return reply
+
+
+def test_lines_are_fact_checked_and_unchanged_ones_preaccepted(make_client):
+    reply = with_lines(
+        ("Built a React dashboard that 40 dispatchers use daily to track deliveries.", ["job.lantern.b1"], "unchanged"),
+        ("Built a React dashboard for 40 dispatchers", ["job.lantern.b1"], "shortened"),
+        ("Built a Kubernetes platform for 400 dispatchers", ["job.lantern.b1"], "reworded"),
+    )
+    _, _, view = analysed_job(make_client, reply)
+    lines = view["tailored"]["lines"]
+    assert [ln["state"] for ln in lines] == ["accepted", "proposed", "proposed"]
+    assert [ln["check"]["ok"] for ln in lines] == [True, True, False]
+    assert lines[1]["original_text"].startswith("Built a React dashboard that 40")
+
+
+def test_line_actions(make_client):
+    reply = with_lines(
+        ("Built a React dashboard for 40 dispatchers", ["job.lantern.b1"], "shortened"),
+        ("Built a Kubernetes platform for 400 dispatchers", ["job.lantern.b1"], "reworded"),
+    )
+    client, job_id, view = analysed_job(make_client, reply)
+    tid = view["tailored"]["id"]
+
+    # A blocked line can't be accepted, and Accept all leaves it.
+    assert client.patch(f"/api/tailored/{tid}/lines/l2", json={"action": "accept"}).status_code == 409
+    result = client.post(f"/api/tailored/{tid}/accept-all").json()
+    assert result["left_blocked"] == 1
+    assert [ln["state"] for ln in result["tailored"]["lines"]] == ["accepted", "proposed"]
+
+    # Editing re-runs the check; a passing edit can then be used.
+    edited = client.patch(f"/api/tailored/{tid}/lines/l2", json={"action": "edit", "text": "Built a React dashboard used daily"}).json()
+    assert edited["lines"][1]["state"] == "edited" and edited["lines"][1]["check"]["ok"]
+
+    # Reject keeps the facts' own words.
+    rejected = client.patch(f"/api/tailored/{tid}/lines/l1", json={"action": "reject"}).json()
+    assert rejected["lines"][0]["text"].startswith("Built a React dashboard that 40 dispatchers use daily")
+
+
+def test_override_unblocks_and_is_recorded(make_client):
+    reply = with_lines(("Built a Kubernetes platform", ["job.lantern.b1"], "reworded"))
+    client, job_id, view = analysed_job(make_client, reply)
+    tid = view["tailored"]["id"]
+    line = client.patch(f"/api/tailored/{tid}/lines/l1", json={"action": "override"}).json()["lines"][0]
+    assert line["override_at"] and line["state"] == "accepted"
+    assert "factcheck_override" in [e["type"] for e in client.get(f"/api/jobs/{job_id}/events").json()]
+
+
+def test_questions_are_asked_once_and_yes_adds_a_fact(make_client):
+    reply = valid_reply()
+    reply["ask_user"] = [{"question": "Have you used Docker?", "why": "The advert wants it."}]
+    client, job_id, view = analysed_job(make_client, reply)
+    [question] = view["questions"]
+    assert client.post(f"/api/fact-questions/{question['id']}/answer", json={"answer": "yes"}).status_code == 422
+    added = client.post(f"/api/fact-questions/{question['id']}/answer",
+                        json={"answer": "yes", "fact_text": "Used Docker for local development"}).json()
+    assert added["new_fact_key"] == "extra.confirmed1"
+    facts = client.get("/api/cv/facts").json()["version"]["facts"]
+    assert any(f["text"] == "Used Docker for local development" for f in facts)
+    # Answered: not shown again for this job.
+    assert client.get(f"/api/jobs/{job_id}").json()["questions"] == []
+
+
+def test_best_projects_flag_missing_links(make_client):
+    reply = valid_reply()
+    reply["best_projects"] = [{"fact_id": "proj.weather", "why": "Shows Python.", "pitch": "I built a Python bot."}]
+    _, _, view = analysed_job(make_client, reply)
+    [project] = view["best_projects"]
+    assert project["no_link"] and project["name"] == "Weather Bot" and project["check"]["ok"]
+
+
+def test_duplicate_warning_on_paste(make_client):
+    client = make_client(FakeEngine([]))
+    new_job(client, "Junior Developer at Acme. React and Python. Hybrid in Durban.")
+    second = client.post("/api/jobs", json={"raw_text": "junior developer at ACME -- react and python; hybrid in durban"}).json()
+    assert second["duplicates"][0]["reason"] == "Same advert text"

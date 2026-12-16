@@ -24,6 +24,9 @@ from .cv.facts import current_version
 from .domain.normalise import text_hash
 
 Status = Literal["queued", "running", "done", "failed", "cancelled"]
+# What "Analyse" did: started a new call, reused a cached reply, or found
+# one already waiting or running for this job (a double click).
+Outcome = Literal["queued", "cached", "already_pending"]
 
 
 class Analysis(BaseModel):
@@ -91,12 +94,8 @@ def active_analyses(conn: sqlite3.Connection) -> list[Analysis]:
     return [_row_to_analysis(r) for r in rows]
 
 
-def request_analysis(conn: sqlite3.Connection, job_id: int, job_text: str, model: str) -> tuple[Analysis, bool]:
-    """Create the analysis for a job. Returns (analysis, needs_worker).
-
-    needs_worker is False when the result came from the cache, or when this
-    job already has an analysis waiting or running (no double clicks).
-    """
+def request_analysis(conn: sqlite3.Connection, job_id: int, job_text: str, model: str) -> tuple[Analysis, Outcome]:
+    """Create the analysis for a job, or reuse a cached or pending one."""
     version = current_version(conn)
     if version is None:
         raise NoFactsError("Add your master CV facts before analysing a job.")
@@ -105,7 +104,7 @@ def request_analysis(conn: sqlite3.Connection, job_id: int, job_text: str, model
         "SELECT * FROM analyses WHERE job_id = ? AND status IN ('queued', 'running')", (job_id,)
     ).fetchone()
     if pending:
-        return _row_to_analysis(pending), False
+        return _row_to_analysis(pending), "already_pending"
 
     key = cache_key(job_text, version.id)
     cached = conn.execute(
@@ -121,7 +120,7 @@ def request_analysis(conn: sqlite3.Connection, job_id: int, job_text: str, model
             (job_id, key, PROMPT_VERSION, SCHEMA_VERSION, version.id, cached["model"], cached["reply_json"], stamp, stamp, stamp),
         )
         conn.commit()
-        return get_analysis(conn, int(cursor.lastrowid or 0)), False  # type: ignore[return-value]
+        return get_analysis(conn, int(cursor.lastrowid or 0)), "cached"  # type: ignore[return-value]
 
     cursor = conn.execute(
         """INSERT INTO analyses (job_id, cache_key, prompt_version, schema_version, fact_version_id, engine,
@@ -129,7 +128,7 @@ def request_analysis(conn: sqlite3.Connection, job_id: int, job_text: str, model
         (job_id, key, PROMPT_VERSION, SCHEMA_VERSION, version.id, model, stamp),
     )
     conn.commit()
-    return get_analysis(conn, int(cursor.lastrowid or 0)), True  # type: ignore[return-value]
+    return get_analysis(conn, int(cursor.lastrowid or 0)), "queued"  # type: ignore[return-value]
 
 
 def save_manual_reply(conn: sqlite3.Connection, job_id: int, job_text: str, reply: AnalysisReply) -> Analysis:

@@ -1,8 +1,9 @@
-"""Jobs and their analyses."""
+"""Jobs, their analyses, the tailored CV and the questions."""
 
 from __future__ import annotations
 
 import sqlite3
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -15,15 +16,20 @@ from ..analyses import (
     NoFactsError,
     active_analyses,
     get_analysis,
-    latest_for_job,
     mark_failed,
     request_analysis,
     save_manual_reply,
     validate_reply,
 )
-from ..cv.facts import FactSet, current_version
-from ..jobs import Job, create_job, get_job, list_jobs
+from ..cv.facts import FactSet, current_version, get_version
+from ..events import job_events, record_event
+from ..jobs import Duplicate, Job, find_duplicates, get_job, list_jobs, update_fields
+from ..jobs import create_job as create_job_row
+from ..jobview import JobView, job_view
+from ..postprocess import finish_analysis
+from ..questions import QuestionError, answer_question
 from ..settings import get_settings
+from ..tailoring import LineError, TailoredCV, accept_all, apply_action, get_tailored_cv
 from ..usage import calls_today
 from .deps import get_db
 
@@ -34,9 +40,9 @@ class NewJob(BaseModel):
     raw_text: str = Field(min_length=1)
 
 
-class JobWithAnalysis(BaseModel):
+class NewJobResult(BaseModel):
     job: Job
-    analysis: Analysis | None
+    duplicates: list[Duplicate]
 
 
 class ManualReply(BaseModel):
@@ -51,6 +57,21 @@ class QueueItem(BaseModel):
     status: str
 
 
+class LineAction(BaseModel):
+    action: Literal["accept", "reject", "edit", "override"]
+    text: str | None = None
+
+
+class AcceptAllResult(BaseModel):
+    tailored: TailoredCV
+    left_blocked: int
+
+
+class Answer(BaseModel):
+    answer: Literal["yes", "no"]
+    fact_text: str | None = None
+
+
 def _job_or_404(conn: sqlite3.Connection, job_id: int) -> Job:
     job = get_job(conn, job_id)
     if job is None:
@@ -58,9 +79,14 @@ def _job_or_404(conn: sqlite3.Connection, job_id: int) -> Job:
     return job
 
 
+# ---- Jobs ------------------------------------------------------------------
+
 @router.post("/jobs", status_code=201)
-def new_job(body: NewJob, conn: sqlite3.Connection = Depends(get_db)) -> Job:
-    return create_job(conn, body.raw_text)
+def new_job(body: NewJob, conn: sqlite3.Connection = Depends(get_db)) -> NewJobResult:
+    """Save a pasted advert immediately, and say if it looks like one already saved."""
+    job = create_job_row(conn, body.raw_text)
+    record_event(conn, job.id, "saved")
+    return NewJobResult(job=job, duplicates=find_duplicates(conn, job))
 
 
 @router.get("/jobs")
@@ -69,20 +95,42 @@ def all_jobs(conn: sqlite3.Connection = Depends(get_db)) -> list[Job]:
 
 
 @router.get("/jobs/{job_id}")
-def one_job(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> JobWithAnalysis:
-    return JobWithAnalysis(job=_job_or_404(conn, job_id), analysis=latest_for_job(conn, job_id))
+def one_job(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> JobView:
+    view = job_view(conn, job_id)
+    if view is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return view
 
+
+@router.patch("/jobs/{job_id}")
+def edit_job(job_id: int, changes: dict[str, str | None], conn: sqlite3.Connection = Depends(get_db)) -> Job:
+    _job_or_404(conn, job_id)
+    try:
+        return update_fields(conn, job_id, changes)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
+
+
+@router.get("/jobs/{job_id}/events")
+def events(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> list[dict]:
+    _job_or_404(conn, job_id)
+    return job_events(conn, job_id)
+
+
+# ---- Analysis --------------------------------------------------------------
 
 @router.post("/jobs/{job_id}/analyse")
 def analyse(job_id: int, request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Analysis:
-    """Queue an analysis (or return a cached one). Only ever called from a click."""
+    """Queue an analysis (or reuse a cached one). Only ever called from a click."""
     job = _job_or_404(conn, job_id)
     settings = get_settings(conn)
     try:
-        analysis, needs_worker = request_analysis(conn, job.id, job.raw_text, settings.model)
+        analysis, outcome = request_analysis(conn, job.id, job.raw_text, settings.model)
     except NoFactsError as error:
         raise HTTPException(status_code=409, detail=str(error))
-    if needs_worker:
+    if outcome == "cached":
+        finish_analysis(conn, analysis.id)
+    elif outcome == "queued":
         # Say so now rather than after queueing (the worker checks again before each attempt).
         if calls_today(conn) >= settings.daily_limit:
             mark_failed(conn, analysis.id, AIError("daily_limit", "Daily limit reached."))
@@ -137,12 +185,51 @@ def manual_prompt(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> di
 
 @router.post("/jobs/{job_id}/manual-reply")
 def manual_reply(job_id: int, body: ManualReply, conn: sqlite3.Connection = Depends(get_db)) -> Analysis:
-    """A reply pasted back from the Claude app: same validation as any other."""
+    """A reply pasted back from the Claude app: same validation and fact checks as any other."""
     job = _job_or_404(conn, job_id)
     try:
         reply = validate_reply(extract_json(body.text))
-        return save_manual_reply(conn, job.id, job.raw_text, reply)
+        analysis = save_manual_reply(conn, job.id, job.raw_text, reply)
     except AIError as error:
         raise HTTPException(status_code=422, detail=error.message)
     except NoFactsError as error:
         raise HTTPException(status_code=409, detail=str(error))
+    finish_analysis(conn, analysis.id)
+    return analysis
+
+
+# ---- Tailored CV -----------------------------------------------------------
+
+def _cv_and_facts(conn: sqlite3.Connection, tailored_id: int) -> tuple[TailoredCV, FactSet]:
+    cv = get_tailored_cv(conn, tailored_id)
+    if cv is None:
+        raise HTTPException(status_code=404, detail="Tailored CV not found")
+    version = get_version(conn, cv.fact_version_id)
+    return cv, FactSet(facts=version.facts if version else [])
+
+
+@router.patch("/tailored/{tailored_id}/lines/{line_id}")
+def line_action(tailored_id: int, line_id: str, body: LineAction, conn: sqlite3.Connection = Depends(get_db)) -> TailoredCV:
+    cv, facts = _cv_and_facts(conn, tailored_id)
+    try:
+        return apply_action(conn, cv, line_id, body.action, body.text, facts)
+    except LineError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+@router.post("/tailored/{tailored_id}/accept-all")
+def line_accept_all(tailored_id: int, conn: sqlite3.Connection = Depends(get_db)) -> AcceptAllResult:
+    cv, _ = _cv_and_facts(conn, tailored_id)
+    cv, left = accept_all(conn, cv)
+    return AcceptAllResult(tailored=cv, left_blocked=left)
+
+
+# ---- Questions -------------------------------------------------------------
+
+@router.post("/fact-questions/{question_id}/answer")
+def answer(question_id: int, body: Answer, conn: sqlite3.Connection = Depends(get_db)) -> dict:
+    try:
+        new_key = answer_question(conn, question_id, body.answer, body.fact_text)
+    except QuestionError as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    return {"new_fact_key": new_key}

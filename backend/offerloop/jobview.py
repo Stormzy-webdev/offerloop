@@ -1,0 +1,120 @@
+"""Everything the Job screen shows, assembled in one place.
+
+One request returns the whole screen, so the frontend stays simple, and the
+Phase 5 demo can store this exact shape as precomputed data.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import date
+
+from pydantic import BaseModel
+
+from .ai.schema import AnalysisReply, InjectionFlag, Requirement
+from .analyses import Analysis, latest_for_job
+from .config import scoring_config
+from .cv.facts import FactSet, get_version
+from .domain.factcheck import FactChecker, LineCheck
+from .domain.freshness import Freshness, freshness
+from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
+from .jobs import Duplicate, Job, find_duplicates, get_job
+from .questions import Question, open_questions
+from .tailoring import TailoredCV, latest_tailored_cv
+from .usage import local_now
+
+
+class FreshnessInfo(BaseModel):
+    label: Freshness
+    posted: str | None
+    basis: str | None
+    days_ago: int | None
+    closing: str | None
+    closing_in_days: int | None
+
+
+class ScoreView(BaseModel):
+    score: Score
+    sentence: str
+    contact_chance: Chance
+
+
+class BestProjectView(BaseModel):
+    fact_id: str
+    name: str
+    link: str
+    why: str
+    pitch: str
+    check: LineCheck
+    no_link: bool
+
+
+class JobView(BaseModel):
+    job: Job
+    freshness: FreshnessInfo
+    duplicates: list[Duplicate]
+    analysis: Analysis | None
+    score: ScoreView | None = None
+    requirements: list[Requirement] = []
+    injection_flags: list[InjectionFlag] = []
+    tailored: TailoredCV | None = None
+    best_projects: list[BestProjectView] = []
+    questions: list[Question] = []
+
+
+def freshness_info(job: Job, today: date) -> FreshnessInfo:
+    posted = date.fromisoformat(job.date_posted) if job.date_posted else None
+    closing = date.fromisoformat(job.closing_date) if job.closing_date else None
+    return FreshnessInfo(
+        label=freshness(posted, today),
+        posted=job.date_posted,
+        basis=job.date_posted_basis,
+        days_ago=(today - posted).days if posted else None,
+        closing=job.closing_date,
+        closing_in_days=(closing - today).days if closing else None,
+    )
+
+
+def _best_projects(reply: AnalysisReply, facts: FactSet) -> list[BestProjectView]:
+    checker = FactChecker(facts)
+    by_key = facts.approved().by_key()
+    views = []
+    for project in reply.best_projects:
+        fact = by_key.get(project.fact_id)
+        # The pitch may draw on the whole project, so its bullets count as evidence.
+        check = checker.check(f"{project.why} {project.pitch}", [project.fact_id], with_children=True)
+        views.append(BestProjectView(
+            fact_id=project.fact_id, name=fact.name if fact else project.fact_id, link=fact.link if fact else "",
+            why=project.why, pitch=project.pitch, check=check, no_link=not (fact and fact.link),
+        ))
+    return views
+
+
+def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
+    job = get_job(conn, job_id)
+    if job is None:
+        return None
+    today = local_now().date()
+    info = freshness_info(job, today)
+    view = JobView(job=job, freshness=info, duplicates=find_duplicates(conn, job), analysis=latest_for_job(conn, job_id))
+    analysis = view.analysis
+    if analysis is None or analysis.status != "done" or analysis.reply is None:
+        return view
+
+    reply = analysis.reply
+    row = conn.execute("SELECT parts_json FROM scores WHERE analysis_id = ? ORDER BY id DESC LIMIT 1", (analysis.id,)).fetchone()
+    if row:
+        score = Score.model_validate(json.loads(row["parts_json"]))
+        # Contact chance depends on how old the posting is today, so it's recalculated on each view.
+        chance = contact_chance(score, info.days_ago, has_referral=False, config=scoring_config())
+        view.score = ScoreView(score=score, sentence=verdict_sentence(score, reply.top_strength, reply.top_gap),
+                               contact_chance=chance)
+    version = get_version(conn, analysis.fact_version_id)
+    facts = FactSet(facts=version.facts) if version else FactSet(facts=[])
+    view.requirements = reply.requirements
+    view.injection_flags = reply.injection_flags
+    view.tailored = latest_tailored_cv(conn, analysis.id)
+    view.best_projects = _best_projects(reply, facts)
+    view.questions = open_questions(conn, reply.ask_user)
+    return view

@@ -1,13 +1,22 @@
-"""Saved jobs. Step 1c needs only create and read; 1d adds duplicates and freshness."""
+"""Saved jobs: create (save-first), read, edit extracted fields, find duplicates."""
 
 from __future__ import annotations
 
+import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from pydantic import BaseModel
 
+from .ai.schema import ExtractedJob
+from .domain.dedupe import SIMILAR_AT, overlap, same_role, shingles
+from .domain.freshness import closing_date, parse_date_text, posted_date
 from .domain.normalise import text_hash
+
+# Fields read from the advert that the user may correct by hand. Once edited,
+# a field is never overwritten by a later analysis.
+EDITABLE = ("company", "title", "location", "work_type", "salary", "date_posted", "closing_date",
+            "contact_person", "source")
 
 
 class Job(BaseModel):
@@ -20,19 +29,50 @@ class Job(BaseModel):
     work_type: str | None
     salary: str | None
     date_posted: str | None
+    date_posted_basis: str | None
     closing_date: str | None
     contact_person: str | None
     source: str | None
     status: str
     applied_at: str | None
     follow_up_on: str | None
+    user_edits: list[str]
+
+
+class Duplicate(BaseModel):
+    job_id: int
+    title: str | None
+    company: str | None
+    status: str
+    reason: str
+
+
+def _row_to_job(row: sqlite3.Row) -> Job:
+    data = {k: row[k] for k in Job.model_fields if k != "user_edits"}
+    return Job(**data, user_edits=sorted(json.loads(row["user_edits_json"])))
+
+
+def pasted_on(job: Job) -> date:
+    """The local date the advert was pasted: relative dates count from here."""
+    return datetime.fromisoformat(job.created_at).astimezone().date()
 
 
 def create_job(conn: sqlite3.Connection, raw_text: str) -> Job:
-    """Save the pasted text straight away, before any Claude call, so nothing is lost."""
+    """Save the pasted text straight away, before any Claude call, so nothing is lost.
+
+    The posting and closing dates are read from the text here, in code,
+    so freshness shows the moment the job is pasted.
+    """
+    now = datetime.now(timezone.utc)
+    today = now.astimezone().date()
+    posted = posted_date(raw_text, today)
+    closing = closing_date(raw_text)
     cursor = conn.execute(
-        "INSERT INTO jobs (created_at, raw_text, norm_hash) VALUES (?, ?, ?)",
-        (datetime.now(timezone.utc).isoformat(timespec="seconds"), raw_text, text_hash(raw_text)),
+        """INSERT INTO jobs (created_at, raw_text, norm_hash, date_posted, date_posted_basis, closing_date)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (now.isoformat(timespec="seconds"), raw_text, text_hash(raw_text),
+         posted.value.isoformat() if posted else None, posted.basis if posted else None,
+         closing.value.isoformat() if closing else None),
     )
     conn.commit()
     job = get_job(conn, int(cursor.lastrowid or 0))
@@ -42,9 +82,70 @@ def create_job(conn: sqlite3.Connection, raw_text: str) -> Job:
 
 def get_job(conn: sqlite3.Connection, job_id: int) -> Job | None:
     row = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
-    return Job(**{k: row[k] for k in Job.model_fields}) if row else None
+    return _row_to_job(row) if row else None
 
 
 def list_jobs(conn: sqlite3.Connection) -> list[Job]:
-    rows = conn.execute("SELECT * FROM jobs ORDER BY id DESC").fetchall()
-    return [Job(**{k: r[k] for k in Job.model_fields}) for r in rows]
+    return [_row_to_job(r) for r in conn.execute("SELECT * FROM jobs ORDER BY id DESC").fetchall()]
+
+
+def update_fields(conn: sqlite3.Connection, job_id: int, changes: dict[str, str | None]) -> Job:
+    """A hand edit: saved, and remembered so analyses don't overwrite it."""
+    job = get_job(conn, job_id)
+    assert job is not None
+    edits = set(job.user_edits)
+    for field, value in changes.items():
+        if field not in EDITABLE:
+            raise ValueError(f"'{field}' can't be edited.")
+        conn.execute(f"UPDATE jobs SET {field} = ? WHERE id = ?", (value or None, job_id))  # field is whitelisted
+        edits.add(field)
+    conn.execute("UPDATE jobs SET user_edits_json = ? WHERE id = ?", (json.dumps(sorted(edits)), job_id))
+    conn.commit()
+    return get_job(conn, job_id)  # type: ignore[return-value]
+
+
+def apply_extraction(conn: sqlite3.Connection, job: Job, extracted: ExtractedJob) -> None:
+    """Fill in what Claude read from the advert, never overwriting a hand edit.
+
+    Dates found by code at paste time win; Claude's date text is only a fallback.
+    """
+    values: dict[str, str | None] = {
+        "company": extracted.company or None,
+        "title": extracted.title or None,
+        "location": extracted.location or None,
+        "work_type": None if extracted.work_type == "unknown" else extracted.work_type,
+        "salary": extracted.salary_text or None,
+        "contact_person": extracted.contact_person or None,
+        "source": None if extracted.source == "unknown" else extracted.source,
+    }
+    if not job.date_posted:
+        found = parse_date_text(extracted.date_posted_text, pasted_on(job))
+        values["date_posted"] = found.isoformat() if found else None
+        if found:
+            conn.execute("UPDATE jobs SET date_posted_basis = ? WHERE id = ?", (extracted.date_posted_text, job.id))
+    if not job.closing_date:
+        found = parse_date_text(extracted.closing_date_text, pasted_on(job))
+        values["closing_date"] = found.isoformat() if found else None
+    for field, value in values.items():
+        if field not in job.user_edits and value is not None:
+            conn.execute(f"UPDATE jobs SET {field} = ? WHERE id = ?", (value, job.id))  # field is fixed above
+    conn.commit()
+
+
+def find_duplicates(conn: sqlite3.Connection, job: Job) -> list[Duplicate]:
+    """Earlier saved jobs that look like this one. Used for a warning only."""
+    found: list[Duplicate] = []
+    mine = shingles(job.raw_text)
+    norm_hash = conn.execute("SELECT norm_hash FROM jobs WHERE id = ?", (job.id,)).fetchone()[0]
+    for row in conn.execute("SELECT * FROM jobs WHERE id != ? ORDER BY id DESC", (job.id,)).fetchall():
+        other = _row_to_job(row)
+        if row["norm_hash"] == norm_hash:
+            reason = "Same advert text"
+        elif overlap(mine, shingles(other.raw_text)) >= SIMILAR_AT:
+            reason = "Almost the same advert text"
+        elif same_role(job.company, job.title, other.company, other.title):
+            reason = "Same company and job title"
+        else:
+            continue
+        found.append(Duplicate(job_id=other.id, title=other.title, company=other.company, status=other.status, reason=reason))
+    return found

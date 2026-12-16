@@ -1,0 +1,212 @@
+"""The tailored CV: Claude's proposed lines, their fact checks, and the user's decisions.
+
+Each line starts as:
+- "accepted" if Claude left it unchanged (nothing to decide), or
+- "proposed" if it was reworded, shortened or reordered.
+
+The user can then, per line:
+- accept  - use the proposed text (only if it passed the fact check, or was overridden)
+- reject  - keep the original wording from the facts instead
+- edit    - write their own text; it is fact-checked the same way
+- override - unblock a blocked line with one click; recorded as an event
+
+Whatever is still "proposed" when the PDF is made uses the original
+wording, so nothing unreviewed or unchecked ever reaches a sent CV.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import BaseModel
+
+from .ai.schema import AnalysisReply
+from .cv.facts import Fact, FactSet
+from .domain.factcheck import FactChecker, LineCheck
+from .events import record_event
+
+LineState = Literal["proposed", "accepted", "rejected", "edited"]
+Action = Literal["accept", "reject", "edit", "override"]
+
+
+class CVLine(BaseModel):
+    id: str
+    section: str
+    text: str                 # what the CV shows if this line is used as it stands
+    proposed_text: str        # Claude's version, kept so a reject or edit can be undone
+    original_text: str        # the facts' own wording
+    fact_ids: list[str]
+    change_type: str
+    reason: str
+    state: LineState
+    check: LineCheck
+    override_at: str | None = None
+
+    @property
+    def blocked(self) -> bool:
+        return not self.check.ok and self.override_at is None
+
+
+class TailoredCV(BaseModel):
+    id: int
+    job_id: int
+    analysis_id: int
+    fact_version_id: int
+    headline: str
+    headline_check: LineCheck
+    lines: list[CVLine]
+    updated_at: str
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def original_wording(fact_ids: list[str], facts: dict[str, Fact]) -> str:
+    """The facts' own words for a line, used when a change is rejected."""
+    texts = []
+    for key in fact_ids:
+        fact = facts.get(key)
+        if fact is None:
+            continue
+        if fact.kind == "skill":
+            texts.append(f"{fact.label}: {', '.join(fact.items)}")
+        elif fact.text:
+            texts.append(fact.text)
+    return " ".join(texts)
+
+
+def build_lines(reply: AnalysisReply, facts: FactSet) -> tuple[list[CVLine], LineCheck]:
+    checker = FactChecker(facts)
+    by_key = facts.approved().by_key()
+    lines: list[CVLine] = []
+    for section in reply.tailored_cv.sections:
+        for item in section.items:
+            original = original_wording(item.fact_ids, by_key)
+            unchanged = item.change_type == "unchanged" or item.text.strip() == original.strip()
+            lines.append(
+                CVLine(
+                    id=f"l{len(lines) + 1}",
+                    section=section.name,
+                    text=item.text,
+                    proposed_text=item.text,
+                    original_text=original or item.text,
+                    fact_ids=item.fact_ids,
+                    change_type="unchanged" if unchanged else item.change_type,
+                    reason=item.reason,
+                    state="accepted" if unchanged else "proposed",
+                    check=checker.check(item.text, item.fact_ids),
+                )
+            )
+    headline_check = checker.check(reply.tailored_cv.headline, reply.tailored_cv.headline_fact_ids)
+    return lines, headline_check
+
+
+def create_tailored_cv(conn: sqlite3.Connection, job_id: int, analysis_id: int, fact_version_id: int,
+                       reply: AnalysisReply, facts: FactSet) -> int:
+    lines, headline_check = build_lines(reply, facts)
+    payload = {"headline": reply.tailored_cv.headline, "headline_check": headline_check.model_dump(),
+               "lines": [line.model_dump() for line in lines]}
+    cursor = conn.execute(
+        "INSERT INTO tailored_cvs (job_id, analysis_id, fact_version_id, lines_json, updated_at) VALUES (?, ?, ?, ?, ?)",
+        (job_id, analysis_id, fact_version_id, json.dumps(payload), _now()),
+    )
+    conn.commit()
+    return int(cursor.lastrowid or 0)
+
+
+def get_tailored_cv(conn: sqlite3.Connection, tailored_id: int) -> TailoredCV | None:
+    row = conn.execute("SELECT * FROM tailored_cvs WHERE id = ?", (tailored_id,)).fetchone()
+    return _row_to_cv(row) if row else None
+
+
+def latest_tailored_cv(conn: sqlite3.Connection, analysis_id: int) -> TailoredCV | None:
+    row = conn.execute(
+        "SELECT * FROM tailored_cvs WHERE analysis_id = ? ORDER BY id DESC LIMIT 1", (analysis_id,)
+    ).fetchone()
+    return _row_to_cv(row) if row else None
+
+
+def _row_to_cv(row: sqlite3.Row) -> TailoredCV:
+    payload = json.loads(row["lines_json"])
+    return TailoredCV(
+        id=row["id"], job_id=row["job_id"], analysis_id=row["analysis_id"], fact_version_id=row["fact_version_id"],
+        headline=payload["headline"], headline_check=LineCheck(**payload["headline_check"]),
+        lines=[CVLine(**line) for line in payload["lines"]], updated_at=row["updated_at"],
+    )
+
+
+def _save(conn: sqlite3.Connection, cv: TailoredCV) -> None:
+    payload = {"headline": cv.headline, "headline_check": cv.headline_check.model_dump(),
+               "lines": [line.model_dump() for line in cv.lines]}
+    conn.execute("UPDATE tailored_cvs SET lines_json = ?, updated_at = ? WHERE id = ?",
+                 (json.dumps(payload), _now(), cv.id))
+    conn.commit()
+
+
+class LineError(Exception):
+    pass
+
+
+def apply_action(conn: sqlite3.Connection, cv: TailoredCV, line_id: str, action: Action,
+                 text: str | None, facts: FactSet) -> TailoredCV:
+    line = next((ln for ln in cv.lines if ln.id == line_id), None)
+    if line is None:
+        raise LineError("Line not found.")
+    checker = FactChecker(facts)
+
+    if action == "accept":
+        if line.state == "rejected":  # accepting again after a reject brings Claude's text back
+            line.text = line.proposed_text
+            line.check = checker.check(line.text, line.fact_ids)
+        if line.blocked:
+            raise LineError("This line is blocked by the fact check. Edit it, keep the original, or override.")
+        line.state = "accepted"
+    elif action == "reject":
+        line.text = line.original_text
+        line.state = "rejected"
+        line.check = checker.check(line.text, line.fact_ids)
+        line.override_at = None
+    elif action == "edit":
+        if not text or not text.strip():
+            raise LineError("The edited line is empty.")
+        line.text = text.strip()
+        line.state = "edited"
+        line.check = checker.check(line.text, line.fact_ids)
+        line.override_at = None  # a new text needs a new decision
+    elif action == "override":
+        if line.check.ok:
+            raise LineError("This line isn't blocked.")
+        line.override_at = _now()
+        if line.state == "proposed":
+            line.state = "accepted"
+        record_event(conn, cv.job_id, "factcheck_override",
+                     {"tailored_cv_id": cv.id, "line_id": line.id, "text": line.text, "problems": line.check.problems})
+    _save(conn, cv)
+    return cv
+
+
+def accept_all(conn: sqlite3.Connection, cv: TailoredCV) -> tuple[TailoredCV, int]:
+    """Accept every proposed line that passed the check. Returns how many were left (blocked)."""
+    left = 0
+    for line in cv.lines:
+        if line.state == "proposed":
+            if line.blocked:
+                left += 1
+            else:
+                line.state = "accepted"
+    _save(conn, cv)
+    return cv, left
+
+
+def final_text(line: CVLine) -> str | None:
+    """The text a sent CV uses for this line (None = leave the line out).
+
+    Unreviewed or still-blocked changes fall back to the facts' own words.
+    """
+    if line.state == "proposed" or line.blocked:
+        return line.original_text or None
+    return line.text
