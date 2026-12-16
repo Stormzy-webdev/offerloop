@@ -42,7 +42,7 @@ The owner built an earlier version and abandoned it because every application to
 
 - Name: **Offerloop**.
 - Voice: calm, plain and encouraging. No guilt messages, no "you failed" states, no countdown pressure, no buzzwords. Rejections are logged quietly; an interview deserves a real celebration.
-- Dark mode by default with an optional light mode, never flashing white on load. One accent colour. The game elements (Phase 3) are small, polished details, not the whole look.
+- Dark mode by default with an optional light mode, never flashing white on load. One accent colour. The look is "Studio grey" (chosen 2026-12-16): warm stone greys, off-white text, and one signal orange used only for things you can act on; data and status never borrow the orange. Headings in Inter Tight, body in Lato. The user rejected a cool grey with a teal accent as generic. The game elements (Phase 3) are small, polished details, not the whole look.
 - The exported CV PDF has its own fixed look (A4, Lato, navy #1F3A5F headings with a thin rule), matching the owner's existing CV.
 
 ## Evidence on Hand

@@ -61,8 +61,8 @@
   border-color: color-mix(in srgb, var(--positive) 50%, transparent);
 }
 .chip.fresh-recent {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--text);
+  border-color: var(--border);
 }
 .chip.fresh-old,
 .chip.closing-soon {
@@ -160,7 +160,7 @@ button.big {
   width: 30%;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--data);
   animation: sweep 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 @keyframes sweep {
@@ -248,7 +248,7 @@ button.big {
 .weightbar-fill {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--data);
 }
 
 .parts {
@@ -340,7 +340,7 @@ button.big {
   font-size: var(--text-md);
 }
 .gap-fix {
-  color: var(--accent);
+  color: var(--text-muted);
 }
 .gap-list.compact li {
   grid-template-columns: minmax(0, 1fr) auto;

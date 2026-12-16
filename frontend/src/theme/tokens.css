@@ -2,11 +2,14 @@
  * Design tokens: the only place colours, spacing and type sizes are defined.
  * Components use these variables, never raw values.
  *
- * Dark is the default. Surfaces are very dark grey (not black) and text is
- * off-white (not pure white). One accent colour. Contrast is checked against
- * WCAG AA (4.5:1 for body text). Measured ratios are in the comments;
- * every text colour in both themes is at least 5.4:1 on every surface.
- * These are a starting point; the Impeccable pass in step 1d refines them.
+ * Look: "Studio grey". Warm stone greys like a 1960s hi-fi, off-white text,
+ * and one signal orange that marks only what you can act on (primary
+ * buttons, links, the current tab, things waiting for your review).
+ * Data (the score bar) is drawn in --data, never in the accent.
+ *
+ * Dark is the default. Every text colour is at least 4.5:1 (WCAG AA) on
+ * --bg, --surface and --surface-raised in its theme; ratios in comments
+ * are on --bg / --surface-raised.
  */
 
 @font-face {
@@ -38,37 +41,55 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Inter Tight";
+  src: url("/fonts/inter-tight/inter-tight-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Tight";
+  src: url("/fonts/inter-tight/inter-tight-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root,
 [data-theme="dark"] {
-  --bg: #15171a;            /* page */
-  --surface: #1c1f23;       /* panels */
-  --surface-raised: #24282d;/* hover, inputs */
-  --border: #32373e;
-  --text: #e7e5e2;          /* 14.3:1 on --bg, 11.8:1 on --surface-raised */
-  --text-muted: #a2a6ad;    /* 7.3:1 on --bg, 6.1:1 on --surface-raised */
-  --accent: #6cb8a8;        /* 7.7:1 on --bg; used for focus, primary actions, links */
-  --accent-contrast: #0f1513; /* text on an accent button: 8.0:1 */
-  --positive: #7fc48a;
-  --caution: #d9b35e;
-  --negative: #e08a7c;      /* used sparingly; never for "you failed" messages */
+  --bg: #262523;              /* page: warm stone grey, not black */
+  --surface: #2e2d2a;         /* panels, rail */
+  --surface-raised: #383633;  /* hover, inputs, secondary buttons */
+  --border: #45423e;
+  --text: #f0ede6;            /* 13.1 / 10.3 */
+  --text-muted: #b6b1a7;      /* 7.2 / 5.6 */
+  --data: #d6d0c4;            /* score bar fill */
+  --accent: #f08449;          /* signal orange, 5.9 / 4.65 */
+  --accent-contrast: #1c0f07; /* text on an orange button: 7.2 */
+  --positive: #8db87a;        /* 6.8 / 5.3 */
+  --caution: #e0b04f;         /* 7.7 / 6.0 */
+  --negative: #ec8278;        /* 5.9 / 4.6; never for "you failed" messages */
 }
 
 [data-theme="light"] {
-  --bg: #f6f5f2;
-  --surface: #ffffff;
-  --surface-raised: #eeede9;
-  --border: #d9d7d2;
-  --text: #1d1f22;
-  --text-muted: #555a61;
-  --accent: #1f6f60;
-  --accent-contrast: #ffffff;
-  --positive: #2e7d3a;
-  --caution: #8a6410;
-  --negative: #a8402f;
+  --bg: #f2f0eb;
+  --surface: #fbfaf7;
+  --surface-raised: #e8e5df;
+  --border: #d6d2ca;
+  --text: #22211f;            /* 14.1 / 12.8 */
+  --text-muted: #5c5850;      /* 6.2 / 5.6 */
+  --data: #4a4740;
+  --accent: #a04617;          /* 5.5 / 4.9 */
+  --accent-contrast: #ffffff; /* 6.2 */
+  --positive: #386e2e;        /* 5.4 / 4.9 */
+  --caution: #85600e;         /* 5.0 / 4.5 */
+  --negative: #b03a2d;        /* 5.3 / 4.8 */
 }
 
 :root {
   --font: "Lato", system-ui, sans-serif;
+  --font-display: "Inter Tight", "Lato", system-ui, sans-serif; /* headings and the score */
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;

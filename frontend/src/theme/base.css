@@ -65,3 +65,11 @@ a {
   color: var(--text-muted);
   opacity: 1;
 }
+
+/* Headings and big numbers use the display face; body text stays Lato (the CV's face). */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
