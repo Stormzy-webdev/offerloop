@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tells the browser the page is dark before any CSS loads, so scrollbars and
+         form controls start dark too. -->
+    <meta name="color-scheme" content="dark light" />
+    <title>Offerloop</title>
+    <!-- Inline on purpose: paints the dark background on the very first frame,
+         before the stylesheet arrives. This is what stops a white flash on load.
+         The theme script picks light mode only if the user chose it in Settings. -->
+    <style>
+      html { background: #15171a; color: #e7e5e2; }
+      html[data-theme="light"] { background: #f6f5f2; color: #1d1f22; }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem("offerloop.theme") === "light") {
+          document.documentElement.dataset.theme = "light";
+        }
+      } catch (_) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

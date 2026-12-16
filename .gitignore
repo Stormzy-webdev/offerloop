@@ -20,3 +20,4 @@ frontend/dist/
 Thumbs.db
 Desktop.ini
 *.log
+*.tsbuildinfo
