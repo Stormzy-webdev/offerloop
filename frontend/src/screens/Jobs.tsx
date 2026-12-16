@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
-import { api, type Job, type QueueItem, type Usage } from "../api/client";
+import { api, type JobListItem, type QueueItem, type Usage, type Verdict } from "../api/client";
 import { MIN_ADVERT_LENGTH, usePasteAnywhere } from "../hooks/usePasteAnywhere";
 import { JobScreen } from "./job/JobScreen";
 import "./Jobs.css";
+
+/** Score colour follows the verdict, the same as on the Job screen. */
+const VERDICT_CLASS: Record<Verdict, string> = { Apply: "positive", "Apply with changes": "caution", Skip: "negative" };
 
 /**
  * The Jobs area: a rail of saved jobs on the left, the selected job on the right.
@@ -16,7 +19,7 @@ export function Jobs() {
   const jobId = params.id ? Number(params.id) : null;
   const navigate = useNavigate();
 
-  const [jobs, setJobs] = useState<Job[]>([]);
+  const [jobs, setJobs] = useState<JobListItem[]>([]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [notice, setNotice] = useState("");
@@ -75,12 +78,17 @@ export function Jobs() {
           </p>
         )}
         <ol className="rail-list">
-          {jobs.map((job) => {
+          {jobs.map(({ job, score, verdict }) => {
             const waiting = queue.find((item) => item.job_id === job.id);
             return (
               <li key={job.id}>
                 <NavLink to={`/jobs/${job.id}`} className="rail-item">
                   <span className="rail-title">{job.title || "Untitled job"}</span>
+                  {score !== null && verdict && (
+                    <span className={`rail-score num ${VERDICT_CLASS[verdict]}`} title={`${verdict}: ${score} out of 100`}>
+                      {score}
+                    </span>
+                  )}
                   <span className="rail-meta">
                     {job.company || "Company not read yet"}
                     {waiting && <span className="rail-badge">{waiting.status === "running" ? "Analysing" : "Waiting"}</span>}

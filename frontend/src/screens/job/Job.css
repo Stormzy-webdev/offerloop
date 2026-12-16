@@ -503,3 +503,30 @@ button.big {
 .line-edit textarea {
   min-height: 4.5em;
 }
+/* "True elsewhere in your facts?": one-click fixes for a wrong citation. */
+.line-hints {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+.line-hints-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.line-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.line-hint button {
+  flex: none;
+  padding: 2px var(--space-3);
+  font-size: var(--text-sm);
+}

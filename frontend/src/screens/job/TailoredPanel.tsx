@@ -135,6 +135,19 @@ function Line({ line, onAct }: { line: CVLine; onAct: (action: LineAction, text?
           ))}
         </ul>
       )}
+      {blocked && line.check.found_in.length > 0 && (
+        <div className="line-hints">
+          <span className="line-hints-label">True elsewhere in your facts?</span>
+          {line.check.found_in.map((hint) => (
+            <div key={hint.key} className="line-hint">
+              <span>
+                <strong>{hint.label}</strong> has {hint.covers.join(", ")}
+              </span>
+              <button onClick={() => void onAct("add_source", hint.key)}>Add as source</button>
+            </div>
+          ))}
+        </div>
+      )}
       {line.check.flags.length > 0 && <p className="line-flags">{line.check.flags.join("; ")}</p>}
 
       {line.state !== "rejected" && line.original_text !== line.text && (

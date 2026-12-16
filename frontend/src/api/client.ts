@@ -152,6 +152,13 @@ export type EditableJobField =
   | "company" | "title" | "location" | "work_type" | "salary"
   | "date_posted" | "closing_date" | "contact_person" | "source";
 
+/** One row of the Jobs rail: the job and its latest score (null until analysed). */
+export interface JobListItem {
+  job: Job;
+  score: number | null;
+  verdict: Verdict | null;
+}
+
 export interface Duplicate {
   job_id: number;
   title: string | null;
@@ -222,11 +229,19 @@ export interface ScoreView {
   contact_chance: "Low" | "Fair" | "Good";
 }
 
+/** Another fact that holds something a blocked line is missing (a likely wrong citation). */
+export interface SourceHint {
+  key: string;
+  label: string;
+  covers: string[];
+}
+
 /** The result of checking one CV line against its facts. */
 export interface LineCheck {
   ok: boolean;
   problems: string[];
   flags: string[];
+  found_in: SourceHint[];
 }
 
 export type LineState = "proposed" | "accepted" | "rejected" | "edited";
@@ -285,7 +300,7 @@ export interface JobView {
   questions: Question[];
 }
 
-export type LineAction = "accept" | "reject" | "edit" | "override";
+export type LineAction = "accept" | "reject" | "edit" | "override" | "add_source";
 
 /** A line is blocked when its fact check failed and nobody overrode it. */
 export function isBlocked(line: CVLine): boolean {
@@ -311,7 +326,7 @@ export const api = {
 
   createJob: (rawText: string) =>
     request<{ job: Job; duplicates: Duplicate[] }>("/jobs", { method: "POST", ...json({ raw_text: rawText }) }),
-  listJobs: () => request<Job[]>("/jobs"),
+  listJobs: () => request<JobListItem[]>("/jobs"),
   getJob: (id: number) => request<JobView>(`/jobs/${id}`),
   editJob: (id: number, changes: Partial<Record<EditableJobField, string | null>>) =>
     request<Job>(`/jobs/${id}`, { method: "PATCH", ...json(changes) }),
