@@ -9,9 +9,9 @@ Read them when a task touches scope, data model, scoring, tailoring or the launc
 
 ## Current phase
 
-**Phase 1, step 1d (core flow): backend done, Job screen built; waiting for the user's screenshot check before styling Master CV and Settings.** 1aâ€“1c done. 1b done except: user still to approve 5 proposed facts on the Master CV screen.
+**Phase 1, step 1e (PDF + applied) next.** 1a–1d done (1d tested by the user on 14 real jobs). Left over from 1d: restyle Master CV and Settings. The exported PDF must match the original CV in `private/cv-source/` exactly.
 Screenshots use fictional data only: `backend\.venv\Scripts\python scripts\load_demo.py <empty folder>`, then serve with `OFFERLOOP_DATA_DIR` set to that folder. Stop for a user check after 1c and after 1e.
-Steps: 1a foundations Â· 1b master CV facts Â· 1c AI engine Â· 1d core flow Â· 1e PDF + applied Â· 1f desktop launcher.
+Steps: 1a foundations · 1b master CV facts · 1c AI engine · 1d core flow · 1e PDF + applied · 1f desktop launcher.
 Update this line when a step is done.
 
 ## Stack
