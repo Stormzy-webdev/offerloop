@@ -9,15 +9,21 @@ from __future__ import annotations
 
 import os
 import secrets
+from collections.abc import Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
 from . import APP_NAME, __version__
+from .ai.claude_code import ClaudeCodeEngine
+from .ai.engine import AIEngine
 from .api import cv as cv_api
+from .api import jobs as jobs_api
+from .api import settings as settings_api
 from .db import open_and_migrate
 from .paths import FRONTEND_DIST, DataPaths, data_paths
+from .worker import AnalysisWorker
 
 # A random token made once per process. The launcher reads it from run.json
 # and compares it with /api/health, to be sure the program on that port is
@@ -25,15 +31,24 @@ from .paths import FRONTEND_DIST, DataPaths, data_paths
 INSTANCE_TOKEN = secrets.token_hex(16)
 
 
-def create_app(paths: DataPaths | None = None) -> FastAPI:
+def create_app(paths: DataPaths | None = None, engine_factory: Callable[[], AIEngine] | None = None) -> FastAPI:
+    """Build the app. Tests pass their own data folder and a fake engine."""
     paths = paths or data_paths()
+    data = paths  # a non-optional name for the closures below
+
+    def default_engine() -> AIEngine:
+        return ClaudeCodeEngine(workdir=data.claude_workdir)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         paths.ensure()
         # Bring the database up to date before serving any request.
         open_and_migrate(paths.db).close()
+        # The worker runs queued analyses in a background thread.
+        app.state.worker = AnalysisWorker(paths.db, engine_factory or default_engine)
+        app.state.worker.start()
         yield
+        app.state.worker.stop()
 
     app = FastAPI(title="Offerloop", version=__version__, lifespan=lifespan)
     app.state.paths = paths
@@ -43,6 +58,8 @@ def create_app(paths: DataPaths | None = None) -> FastAPI:
         return {"app": APP_NAME, "version": __version__, "pid": os.getpid(), "token": INSTANCE_TOKEN}
 
     app.include_router(cv_api.router)
+    app.include_router(jobs_api.router)
+    app.include_router(settings_api.router)
 
     # Must be last: it catches every path the routes above don't.
     _mount_frontend(app)
