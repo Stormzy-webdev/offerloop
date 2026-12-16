@@ -9,7 +9,8 @@ Read them when a task touches scope, data model, scoring, tailoring or the launc
 
 ## Current phase
 
-**Phase 1, step 1c (AI engine) built; waiting for user check.** 1a done. 1b done except: user still to approve 5 proposed facts on the Master CV screen. Stop for a user check after 1c and after 1e.
+**Phase 1, step 1d (core flow): backend done, Job screen built; waiting for the user's screenshot check before styling Master CV and Settings.** 1a–1c done. 1b done except: user still to approve 5 proposed facts on the Master CV screen.
+Screenshots use fictional data only: `backend\.venv\Scripts\python scripts\load_demo.py <empty folder>`, then serve with `OFFERLOOP_DATA_DIR` set to that folder. Stop for a user check after 1c and after 1e.
 Steps: 1a foundations · 1b master CV facts · 1c AI engine · 1d core flow · 1e PDF + applied · 1f desktop launcher.
 Update this line when a step is done.
 

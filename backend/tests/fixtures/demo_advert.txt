@@ -1,0 +1,28 @@
+Junior Full Stack Developer
+Harbourline Software · Durban, KwaZulu-Natal (Hybrid)
+Posted 2 days ago · 31 applicants
+
+About us
+Harbourline Software builds booking and tracking tools for small shipping companies. We are a team of 14 and ship every week.
+
+The role
+You'll join our product team and work across our React frontend and Python backend, with support from two senior developers.
+
+What you'll need
+- 1 to 2 years of experience building web applications
+- Solid React and JavaScript
+- Python, ideally FastAPI or Flask
+- Relational databases (PostgreSQL)
+- Experience designing REST APIs
+- TypeScript
+- Comfortable guiding interns or juniors when needed
+- Based in Durban, in the office two days a week
+
+Nice to have
+- Docker
+- Automated testing (pytest, Jest)
+- AWS
+
+Salary: R28 000 to R35 000 per month
+Applications close 31 December 2026.
+Contact: Lindiwe Dube, Talent Partner

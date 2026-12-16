@@ -1,0 +1,69 @@
+{
+  "_comment": "A hand-written analysis reply for demo_advert.txt and fictional_cv.json. Used for screenshots and the Job screen test; no Claude call. One line (job.lantern.b3) deliberately claims more than its fact, to show a blocked line.",
+  "job": {
+    "company": "Harbourline Software",
+    "title": "Junior Full Stack Developer",
+    "location": "Durban, KwaZulu-Natal",
+    "work_type": "hybrid",
+    "salary_text": "R28 000 to R35 000 per month",
+    "date_posted_text": "Posted 2 days ago",
+    "closing_date_text": "31 December 2026",
+    "contact_person": "Lindiwe Dube, Talent Partner",
+    "source": "linkedin"
+  },
+  "injection_flags": [],
+  "requirements": [
+    {"id": "r1", "text": "1 to 2 years building web applications", "category": "experience", "status": "met", "evidence_fact_ids": ["job.lantern"], "evidence_note": "Junior Developer at Lantern Logistics since Mar 2024.", "dealbreaker": false, "gap_type": "none", "suggested_fix": ""},
+    {"id": "r2", "text": "Solid React and JavaScript", "category": "must", "status": "met", "evidence_fact_ids": ["job.lantern.b1", "skill.frontend"], "evidence_note": "React dashboard used by 40 dispatchers.", "dealbreaker": false, "gap_type": "none", "suggested_fix": ""},
+    {"id": "r3", "text": "Python, ideally FastAPI or Flask", "category": "must", "status": "met", "evidence_fact_ids": ["job.lantern.b2"], "evidence_note": "Wrote a FastAPI service.", "dealbreaker": false, "gap_type": "none", "suggested_fix": ""},
+    {"id": "r4", "text": "Relational databases (PostgreSQL)", "category": "must", "status": "met", "evidence_fact_ids": ["job.lantern.b2"], "evidence_note": "The FastAPI service uses PostgreSQL.", "dealbreaker": false, "gap_type": "none", "suggested_fix": ""},
+    {"id": "r5", "text": "Experience designing REST APIs", "category": "must", "status": "met", "evidence_fact_ids": ["skill.backend", "job.lantern.b2"], "evidence_note": "REST APIs is a listed skill, but no bullet says the service is one.", "dealbreaker": false, "gap_type": "cv_hides_it", "suggested_fix": "Say the FastAPI service is a REST API."},
+    {"id": "r6", "text": "TypeScript", "category": "must", "status": "missing", "evidence_fact_ids": [], "evidence_note": "No TypeScript in your facts.", "dealbreaker": false, "gap_type": "real_gap", "suggested_fix": ""},
+    {"id": "r7", "text": "Guiding interns or juniors", "category": "must", "status": "met", "evidence_fact_ids": ["job.lantern.b3"], "evidence_note": "Led a team of 3 interns, listed last.", "dealbreaker": false, "gap_type": "cv_hides_it", "suggested_fix": "Move the intern bullet up and mention it in your profile."},
+    {"id": "r8", "text": "Based in Durban, in the office two days a week", "category": "location_eligibility", "status": "met", "evidence_fact_ids": [], "evidence_note": "You're in Durban.", "dealbreaker": false, "gap_type": "none", "suggested_fix": ""},
+    {"id": "r9", "text": "Docker", "category": "nice", "status": "missing", "evidence_fact_ids": [], "evidence_note": "Not in your facts.", "dealbreaker": false, "gap_type": "real_gap", "suggested_fix": ""},
+    {"id": "r10", "text": "Automated testing (pytest, Jest)", "category": "nice", "status": "missing", "evidence_fact_ids": [], "evidence_note": "Not in your facts.", "dealbreaker": false, "gap_type": "real_gap", "suggested_fix": ""},
+    {"id": "r11", "text": "AWS", "category": "nice", "status": "missing", "evidence_fact_ids": [], "evidence_note": "Not in your facts.", "dealbreaker": false, "gap_type": "real_gap", "suggested_fix": ""}
+  ],
+  "top_strength": "strong React, FastAPI and PostgreSQL match",
+  "top_gap": "your CV doesn't show TypeScript",
+  "ask_user": [
+    {"question": "Have you used Docker in a project?", "why": "Nice to have, and common in Python projects."},
+    {"question": "Have you written automated tests, for example with pytest or Jest?", "why": "Nice to have; easy to show if you have."}
+  ],
+  "tailored_cv": {
+    "headline": "Junior Web Developer · React, Python, FastAPI",
+    "headline_fact_ids": ["profile", "skill.backend"],
+    "sections": [
+      {"name": "profile", "items": [
+        {"fact_ids": ["profile", "job.lantern.b3"], "text": "Web developer with two years at Lantern Logistics building internal tools in React and Python, and leading a team of 3 interns.", "change_type": "reworded", "reason": "The advert asks for someone who can guide interns."}
+      ]},
+      {"name": "skills", "items": [
+        {"fact_ids": ["skill.frontend"], "text": "Frontend: JavaScript, React, HTML, CSS", "change_type": "unchanged", "reason": ""},
+        {"fact_ids": ["skill.backend"], "text": "Backend: Python, FastAPI, PostgreSQL, REST APIs", "change_type": "unchanged", "reason": ""}
+      ]},
+      {"name": "experience", "items": [
+        {"fact_ids": ["job.lantern.b2", "skill.backend"], "text": "Built a REST API in FastAPI and PostgreSQL that replaced a shared spreadsheet.", "change_type": "reworded", "reason": "Makes the REST API experience visible."},
+        {"fact_ids": ["job.lantern.b3"], "text": "Led a team of 5 interns building a route-planning prototype in TypeScript.", "change_type": "reordered", "reason": "Guiding interns is a must-have."},
+        {"fact_ids": ["job.lantern.b1"], "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries.", "change_type": "unchanged", "reason": ""}
+      ]},
+      {"name": "projects", "items": [
+        {"fact_ids": ["proj.recipes", "proj.recipes.b1"], "text": "Recipe Box: a React and Node.js app with search, tags and JWT login.", "change_type": "shortened", "reason": "Shows React outside work."},
+        {"fact_ids": ["proj.weather.b1"], "text": "Sends a 5+ day forecast to a Telegram group every morning.", "change_type": "unchanged", "reason": ""}
+      ]},
+      {"name": "education", "items": [
+        {"fact_ids": ["edu.diploma"], "text": "Diploma in IT, Coastal College, 2021 to 2023", "change_type": "unchanged", "reason": ""}
+      ]},
+      {"name": "additional", "items": [
+        {"fact_ids": ["extra.languages"], "text": "Languages: English, isiZulu", "change_type": "unchanged", "reason": ""}
+      ]}
+    ]
+  },
+  "relevance_order": ["job.lantern.b2", "job.lantern.b1", "job.lantern.b3", "proj.recipes", "proj.weather"],
+  "best_projects": [
+    {"fact_id": "proj.recipes", "why": "A full React app with login, close to the frontend half of this job.", "pitch": "Recipe Box is a recipe app I built with React, Node.js and MongoDB. It has search, tags and JWT login. I built it to practise a full app end to end, from the data model to the login flow, and it's the project that taught me most about structuring a React frontend that talks to an API."},
+    {"fact_id": "proj.weather", "why": "Python automation that runs every day without help.", "pitch": "Weather Bot is a small Python bot that sends a 5+ day forecast to a Telegram group every morning. It's simple, but it runs on its own every day, so I had to think about what happens when the Telegram API is slow or a forecast is missing."}
+  ],
+  "project_order": ["proj.recipes", "proj.weather"],
+  "outreach": {"contact_type": "Talent partner", "linkedin_search": "Lindiwe Dube Harbourline Software", "note_draft": "Hi Lindiwe, I've applied for the Junior Full Stack Developer role."}
+}
