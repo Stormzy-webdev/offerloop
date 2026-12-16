@@ -310,3 +310,34 @@ def test_duplicate_warning_on_paste(make_client):
     new_job(client, "Junior Developer at Acme. React and Python. Hybrid in Durban.")
     second = client.post("/api/jobs", json={"raw_text": "junior developer at ACME -- react and python; hybrid in durban"}).json()
     assert second["duplicates"][0]["reason"] == "Same advert text"
+
+
+def test_add_source_unblocks_a_miscited_line(make_client):
+    reply = with_lines(("Built a React dashboard backed by FastAPI", ["job.lantern.b1"], "reworded"))
+    client, job_id, view = analysed_job(make_client, reply)
+    tid, line = view["tailored"]["id"], view["tailored"]["lines"][0]
+    assert not line["check"]["ok"]
+    assert "job.lantern.b2" in [hint["key"] for hint in line["check"]["found_in"]]
+
+    fixed = client.patch(f"/api/tailored/{tid}/lines/l1", json={"action": "add_source", "text": "job.lantern.b2"}).json()
+    assert fixed["lines"][0]["check"]["ok"]
+    assert fixed["lines"][0]["fact_ids"] == ["job.lantern.b1", "job.lantern.b2"]
+    assert fixed["lines"][0]["state"] == "proposed"  # still needs your accept
+    assert "source_added" in [e["type"] for e in client.get(f"/api/jobs/{job_id}/events").json()]
+    bad = client.patch(f"/api/tailored/{tid}/lines/l1", json={"action": "add_source", "text": "no.such.fact"})
+    assert bad.status_code == 409
+
+
+def test_at_most_two_questions_per_job(make_client):
+    reply = valid_reply()
+    reply["ask_user"] = [{"question": f"Have you used tool {n}?", "why": "Asked."} for n in range(4)]
+    _, _, view = analysed_job(make_client, reply)
+    assert len(view["questions"]) == 2
+
+
+def test_job_list_shows_each_jobs_score(make_client):
+    client, job_id, _ = analysed_job(make_client)
+    other = new_job(client, "Data Analyst at Bayside. SQL required.")
+    rows = {row["job"]["id"]: row for row in client.get("/api/jobs").json()}
+    assert rows[job_id]["score"] == 100 and rows[job_id]["verdict"] == "Apply"
+    assert rows[other]["score"] is None

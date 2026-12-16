@@ -23,9 +23,9 @@ from ..analyses import (
 )
 from ..cv.facts import FactSet, current_version, get_version
 from ..events import job_events, record_event
-from ..jobs import Duplicate, Job, find_duplicates, get_job, list_jobs, update_fields
+from ..jobs import Duplicate, Job, find_duplicates, get_job, update_fields
 from ..jobs import create_job as create_job_row
-from ..jobview import JobView, job_view
+from ..jobview import JobListItem, JobView, job_list, job_view
 from ..postprocess import finish_analysis
 from ..questions import QuestionError, answer_question
 from ..settings import get_settings
@@ -58,7 +58,7 @@ class QueueItem(BaseModel):
 
 
 class LineAction(BaseModel):
-    action: Literal["accept", "reject", "edit", "override"]
+    action: Literal["accept", "reject", "edit", "override", "add_source"]
     text: str | None = None
 
 
@@ -90,8 +90,8 @@ def new_job(body: NewJob, conn: sqlite3.Connection = Depends(get_db)) -> NewJobR
 
 
 @router.get("/jobs")
-def all_jobs(conn: sqlite3.Connection = Depends(get_db)) -> list[Job]:
-    return list_jobs(conn)
+def all_jobs(conn: sqlite3.Connection = Depends(get_db)) -> list[JobListItem]:
+    return job_list(conn)
 
 
 @router.get("/jobs/{job_id}")

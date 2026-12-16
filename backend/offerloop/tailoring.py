@@ -9,6 +9,8 @@ The user can then, per line:
 - reject  - keep the original wording from the facts instead
 - edit    - write their own text; it is fact-checked the same way
 - override - unblock a blocked line with one click; recorded as an event
+- add_source - cite another fact that holds the missing claim (the line said something
+               true, but pointed at the wrong fact); the line is checked again
 
 Whatever is still "proposed" when the PDF is made uses the original
 wording, so nothing unreviewed or unchecked ever reaches a sent CV.
@@ -29,7 +31,7 @@ from .domain.factcheck import FactChecker, LineCheck
 from .events import record_event
 
 LineState = Literal["proposed", "accepted", "rejected", "edited"]
-Action = Literal["accept", "reject", "edit", "override"]
+Action = Literal["accept", "reject", "edit", "override", "add_source"]
 
 
 class CVLine(BaseModel):
@@ -177,6 +179,14 @@ def apply_action(conn: sqlite3.Connection, cv: TailoredCV, line_id: str, action:
         line.state = "edited"
         line.check = checker.check(line.text, line.fact_ids)
         line.override_at = None  # a new text needs a new decision
+    elif action == "add_source":
+        # The claim is true in another fact; cite it too. `text` carries that fact's key.
+        if not text or text not in checker.facts:
+            raise LineError("That fact doesn't exist in this CV version.")
+        if text not in line.fact_ids:
+            line.fact_ids.append(text)
+        line.check = checker.check(line.text, line.fact_ids)
+        record_event(conn, cv.job_id, "source_added", {"tailored_cv_id": cv.id, "line_id": line.id, "fact": text})
     elif action == "override":
         if line.check.ok:
             raise LineError("This line isn't blocked.")
@@ -186,6 +196,25 @@ def apply_action(conn: sqlite3.Connection, cv: TailoredCV, line_id: str, action:
         record_event(conn, cv.job_id, "factcheck_override",
                      {"tailored_cv_id": cv.id, "line_id": line.id, "text": line.text, "problems": line.check.problems})
     _save(conn, cv)
+    return cv
+
+
+def refresh_checks(conn: sqlite3.Connection, cv: TailoredCV, facts: FactSet) -> TailoredCV:
+    """Re-run the fact check on lines that failed it, with the current checker.
+
+    When the checker improves (a bug fix, a new alias), old CVs pick that up
+    on their next view instead of keeping a stale block. Only failed checks
+    are redone, so this is cheap, and it never changes any decision you made.
+    """
+    checker = FactChecker(facts)
+    changed = False
+    for line in cv.lines:
+        if not line.check.ok:
+            fresh = checker.check(line.text, line.fact_ids)
+            if fresh != line.check:
+                line.check, changed = fresh, True
+    if changed:
+        _save(conn, cv)
     return cv
 
 

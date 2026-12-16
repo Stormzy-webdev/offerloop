@@ -19,10 +19,13 @@ from .cv.facts import FactSet, get_version
 from .domain.factcheck import FactChecker, LineCheck
 from .domain.freshness import Freshness, freshness
 from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
-from .jobs import Duplicate, Job, find_duplicates, get_job
+from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
 from .questions import Question, open_questions
-from .tailoring import TailoredCV, latest_tailored_cv
+from .tailoring import TailoredCV, latest_tailored_cv, refresh_checks
 from .usage import local_now
+
+
+MAX_QUESTIONS = 2
 
 
 class FreshnessInfo(BaseModel):
@@ -114,7 +117,34 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
     facts = FactSet(facts=version.facts) if version else FactSet(facts=[])
     view.requirements = reply.requirements
     view.injection_flags = reply.injection_flags
-    view.tailored = latest_tailored_cv(conn, analysis.id)
+    tailored = latest_tailored_cv(conn, analysis.id)
+    view.tailored = refresh_checks(conn, tailored, facts) if tailored else None
     view.best_projects = _best_projects(reply, facts)
-    view.questions = open_questions(conn, reply.ask_user)
+    # Two questions at most: with more, people stop answering any of them.
+    view.questions = open_questions(conn, reply.ask_user)[:MAX_QUESTIONS]
     return view
+
+
+class JobListItem(BaseModel):
+    """One row of the Jobs rail: the job plus its latest score, if analysed."""
+    job: Job
+    score: int | None
+    verdict: str | None
+
+
+def job_list(conn: sqlite3.Connection) -> list[JobListItem]:
+    # The newest score for each job, from its newest finished analysis.
+    rows = conn.execute(
+        """
+        SELECT a.job_id, s.total, s.verdict
+        FROM scores s JOIN analyses a ON a.id = s.analysis_id
+        WHERE s.id IN (SELECT MAX(s2.id) FROM scores s2 JOIN analyses a2 ON a2.id = s2.analysis_id
+                       GROUP BY a2.job_id)
+        """
+    ).fetchall()
+    latest = {row["job_id"]: (row["total"], row["verdict"]) for row in rows}
+    items = []
+    for job in list_jobs(conn):
+        total, verdict = latest.get(job.id, (None, None))
+        items.append(JobListItem(job=job, score=round(total) if total is not None else None, verdict=verdict))
+    return items

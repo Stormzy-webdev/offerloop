@@ -61,10 +61,21 @@ _MONTH_YEAR = re.compile(
 )
 
 
+class SourceHint(BaseModel):
+    """Another approved fact that contains something a blocked line is missing."""
+    key: str
+    label: str           # a readable name for the fact, for the screen
+    covers: list[str]    # which missing items it contains
+
+
 class LineCheck(BaseModel):
     ok: bool                  # False = blocked
     problems: list[str] = []  # why it's blocked
     flags: list[str] = []     # warnings that don't block (banned words)
+    # When a missing item is true elsewhere in the facts, the line usually just
+    # cited the wrong fact. These are offered as "Add source"; never added automatically,
+    # because two true facts joined in one sentence can still make a false claim.
+    found_in: list[SourceHint] = []
 
 
 # ---- Building the vocabulary -----------------------------------------------
@@ -120,10 +131,13 @@ class _Vocabulary:
 
 @cache
 def _config_vocabulary() -> tuple[tuple[str, str], ...]:
-    pairs = [(term, term) for term in tech_terms()]
+    # Aliases come first: the first registration of a spelling wins, so "MCP"
+    # must join "Model Context Protocol (MCP)" before tech_terms.txt adds it alone.
+    pairs: list[tuple[str, str]] = []
     for canonical, aliases in term_aliases().items():
         pairs.append((canonical, canonical))
         pairs.extend((alias, canonical) for alias in aliases)
+    pairs += [(term, term) for term in tech_terms()]
     return tuple(pairs)
 
 
@@ -203,6 +217,28 @@ def fact_text(fact: Fact) -> str:
     return " | ".join(p for p in parts if p)
 
 
+def fact_label(fact: Fact, facts: dict[str, Fact]) -> str:
+    """A short human name for a fact: "Recipe Box", "Skills: Backend", "Lantern Logistics: Built a React…"."""
+    def short(text: str) -> str:
+        return text if len(text) <= 60 else text[:57].rstrip() + "…"
+
+    if fact.kind == "bullet":
+        parent = facts.get(fact.parent or "")
+        owner = (parent.name or parent.employer or parent.title) if parent else ""
+        return f"{owner}: {short(fact.text)}" if owner else short(fact.text)
+    if fact.kind == "skill":
+        return f"Skills: {fact.label}"
+    if fact.kind == "profile":
+        return "Profile"
+    if fact.name:
+        return fact.name
+    if fact.employer:
+        return f"{fact.title} at {fact.employer}"
+    if fact.institution:
+        return f"{fact.title}, {fact.institution}"
+    return fact.title or fact.label or short(fact.text) or fact.key
+
+
 def evidence_text(keys: list[str], facts: dict[str, Fact], with_children: bool = False) -> str:
     """Text of the given facts, their parents (and optionally their children)."""
     chosen: dict[str, Fact] = {}
@@ -242,23 +278,54 @@ class FactChecker:
         sources = ", ".join(fact_ids) or "no facts"
 
         line_terms, rest_of_line = find_terms(text, self.vocab, in_line=True)
-        evidence_terms, _ = find_terms(evidence, self.vocab, in_line=False)
-        for term in sorted(line_terms - evidence_terms):
-            problems.append(f"'{self._display(term)}' isn't in the facts this line uses ({sources}).")
-        # Names the vocabulary doesn't know: every word must appear in the evidence.
-        evidence_lower = evidence.lower()
-        for name in find_names(rest_of_line):
-            if any(not re.search(rf"(?<![a-z0-9]){re.escape(w.lower())}s?(?![a-z0-9])", evidence_lower)
-                   for w in name.split()):
-                problems.append(f"'{name}' isn't in the facts this line uses ({sources}).")
-        for number in sorted(find_numbers(text) - find_numbers(evidence), key=float):
-            problems.append(f"The number {number} isn't in the facts this line uses ({sources}).")
-        for date in sorted(find_month_years(text) - find_month_years(evidence)):
-            problems.append(f"The date {date.title()} isn't in the facts this line uses ({sources}).")
+        names = find_names(rest_of_line)
+        missing = self._missing(evidence, line_terms, names, find_numbers(text), find_month_years(text))
+        for kind, item in missing:
+            problems.append(f"{self._describe(kind, item)} isn't in the facts this line uses ({sources}).")
 
         flags = [f"Uses the banned word '{word}'." for word in banned_words()
                  if re.search(rf"(?<![A-Za-z]){re.escape(word)}(?![A-Za-z])", text, re.IGNORECASE)]
-        return LineCheck(ok=not problems, problems=problems, flags=flags)
+        hints = self._source_hints(missing, fact_ids, line_terms, names, text) if missing else []
+        return LineCheck(ok=not problems, problems=problems, flags=flags, found_in=hints)
+
+    def _missing(self, evidence: str, terms: set[str], names: list[str], numbers: set[str],
+                 dates: set[str]) -> list[tuple[str, str]]:
+        """Everything the line claims that the evidence doesn't contain, as (kind, item) pairs."""
+        evidence_terms, _ = find_terms(evidence, self.vocab, in_line=False)
+        evidence_lower = evidence.lower()
+        missing = [("term", t) for t in sorted(terms - evidence_terms)]
+        # Names the vocabulary doesn't know: every word must appear in the evidence.
+        missing += [("name", n) for n in names
+                    if any(not re.search(rf"(?<![a-z0-9]){re.escape(w.lower())}s?(?![a-z0-9])", evidence_lower)
+                           for w in n.split())]
+        missing += [("number", n) for n in sorted(numbers - find_numbers(evidence), key=float)]
+        missing += [("date", d) for d in sorted(dates - find_month_years(evidence))]
+        return missing
+
+    def _describe(self, kind: str, item: str) -> str:
+        if kind == "term":
+            return f"'{self._display(item)}'"
+        if kind == "number":
+            return f"The number {item}"
+        if kind == "date":
+            return f"The date {item.title()}"
+        return f"'{item}'"
+
+    def _source_hints(self, missing: list[tuple[str, str]], fact_ids: list[str], terms: set[str],
+                      names: list[str], text: str) -> list[SourceHint]:
+        """Other facts that would supply some of the missing items, best first (at most 3)."""
+        hints = []
+        for key, fact in self.facts.items():
+            if key in fact_ids:
+                continue
+            still_missing = self._missing(evidence_text([key], self.facts), terms, names,
+                                          find_numbers(text), find_month_years(text))
+            covers = [self._describe(kind, item).strip("'") for kind, item in missing
+                      if (kind, item) not in still_missing]
+            if covers:
+                hints.append(SourceHint(key=key, label=fact_label(fact, self.facts), covers=covers))
+        hints.sort(key=lambda hint: len(hint.covers), reverse=True)
+        return hints[:3]
 
     def _display(self, canonical: str) -> str:
         """The nicest spelling of a canonical term, for messages."""

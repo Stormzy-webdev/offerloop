@@ -132,3 +132,24 @@ def test_every_fact_passes_against_itself(checker):
         if text:
             result = checker.check(text, [fact.key])
             assert result.ok, (fact.key, result.problems)
+
+
+# Wrong citations and aliases (found while testing 1d with real jobs) --------
+
+def test_true_claim_with_the_wrong_source_points_to_the_right_fact(checker):
+    # FastAPI is true, but it's in job.lantern.b2, not the bullet this line cites.
+    result = checker.check("Built a React dashboard backed by FastAPI", ["job.lantern.b1"])
+    assert not result.ok
+    hinted = {hint.key: hint.covers for hint in result.found_in}
+    assert "FastAPI" in hinted["job.lantern.b2"]
+
+
+def test_invented_claims_get_no_source_hint(checker):
+    result = checker.check("Built a Kubernetes cluster", ["job.lantern.b1"])
+    assert not result.ok and result.found_in == []  # Kubernetes is only in an unapproved fact
+
+
+def test_short_form_in_brackets_matches_its_long_form():
+    facts = FactSet(facts=[Fact(key="proj.desk", kind="project", name="Desk Helper",
+                                stack=["TypeScript", "Model Context Protocol (MCP)"])])
+    assert FactChecker(facts).check("Desk Helper: TypeScript and MCP", ["proj.desk"]).ok
