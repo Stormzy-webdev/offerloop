@@ -6,6 +6,10 @@
  * that reads bundled demo data, and no screen has to change.
  */
 
+import type { InjectionFlag, Requirement } from "./types.gen";
+
+export type { InjectionFlag, Requirement };
+
 export interface Health {
   app: string;
   version: string;
@@ -118,6 +122,176 @@ export interface ClaudeStatus {
   message: string;
 }
 
+// ---- Jobs and the Job screen -----------------------------------------------
+// These mirror backend/offerloop/jobs.py, analyses.py, tailoring.py and
+// jobview.py. The analysis reply parts (Requirement, InjectionFlag, ...)
+// come from the generated types, so they always match the Pydantic schema.
+
+export interface Job {
+  id: number;
+  created_at: string;
+  raw_text: string;
+  company: string | null;
+  title: string | null;
+  location: string | null;
+  work_type: string | null;
+  salary: string | null;
+  date_posted: string | null;
+  date_posted_basis: string | null;
+  closing_date: string | null;
+  contact_person: string | null;
+  source: string | null;
+  status: string;
+  applied_at: string | null;
+  follow_up_on: string | null;
+  user_edits: string[];
+}
+
+/** Job fields the user may correct by hand (jobs.EDITABLE on the backend). */
+export type EditableJobField =
+  | "company" | "title" | "location" | "work_type" | "salary"
+  | "date_posted" | "closing_date" | "contact_person" | "source";
+
+export interface Duplicate {
+  job_id: number;
+  title: string | null;
+  company: string | null;
+  status: string;
+  reason: string;
+}
+
+export type AnalysisStatus = "queued" | "running" | "done" | "failed" | "cancelled";
+
+export interface Analysis {
+  id: number;
+  job_id: number;
+  status: AnalysisStatus;
+  engine: string;
+  model: string | null;
+  fact_version_id: number;
+  prompt_version: string;
+  schema_version: string;
+  error_kind: string | null;
+  error_text: string | null;
+  queued_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface QueueItem {
+  analysis_id: number;
+  job_id: number;
+  title: string | null;
+  company: string | null;
+  status: AnalysisStatus;
+}
+
+export interface FreshnessInfo {
+  label: "New" | "Recent" | "Old" | "Unknown";
+  posted: string | null;
+  basis: string | null;
+  days_ago: number | null;
+  closing: string | null;
+  closing_in_days: number | null;
+}
+
+export interface PartScore {
+  part: string;
+  label: string;
+  items: number;
+  average: number;
+  base_weight: number;
+  weight: number;
+  points: number;
+}
+
+export type Verdict = "Apply" | "Apply with changes" | "Skip";
+
+export interface Score {
+  total: number;
+  uncapped: number;
+  parts: PartScore[];
+  dealbreakers: string[];
+  verdict: Verdict;
+  weights_version: string;
+}
+
+export interface ScoreView {
+  score: Score;
+  sentence: string;
+  contact_chance: "Low" | "Fair" | "Good";
+}
+
+/** The result of checking one CV line against its facts. */
+export interface LineCheck {
+  ok: boolean;
+  problems: string[];
+  flags: string[];
+}
+
+export type LineState = "proposed" | "accepted" | "rejected" | "edited";
+
+export interface CVLine {
+  id: string;
+  section: string;
+  text: string;
+  proposed_text: string;
+  original_text: string;
+  fact_ids: string[];
+  change_type: string;
+  reason: string;
+  state: LineState;
+  check: LineCheck;
+  override_at: string | null;
+}
+
+export interface TailoredCV {
+  id: number;
+  job_id: number;
+  analysis_id: number;
+  fact_version_id: number;
+  headline: string;
+  headline_check: LineCheck;
+  lines: CVLine[];
+  updated_at: string;
+}
+
+export interface BestProjectView {
+  fact_id: string;
+  name: string;
+  link: string;
+  why: string;
+  pitch: string;
+  check: LineCheck;
+  no_link: boolean;
+}
+
+export interface Question {
+  id: number;
+  question: string;
+  answer: string | null;
+}
+
+export interface JobView {
+  job: Job;
+  freshness: FreshnessInfo;
+  duplicates: Duplicate[];
+  analysis: Analysis | null;
+  score: ScoreView | null;
+  requirements: Requirement[];
+  injection_flags: InjectionFlag[];
+  tailored: TailoredCV | null;
+  best_projects: BestProjectView[];
+  questions: Question[];
+}
+
+export type LineAction = "accept" | "reject" | "edit" | "override";
+
+/** A line is blocked when its fact check failed and nobody overrode it. */
+export function isBlocked(line: CVLine): boolean {
+  return !line.check.ok && line.override_at === null;
+}
+
 const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) });
 
 export const api = {
@@ -134,4 +308,32 @@ export const api = {
   saveSettings: (settings: Settings) => request<Settings>("/settings", { method: "PUT", ...json(settings) }),
   getUsage: () => request<Usage>("/usage"),
   getClaudeStatus: () => request<ClaudeStatus>("/claude-status"),
+
+  createJob: (rawText: string) =>
+    request<{ job: Job; duplicates: Duplicate[] }>("/jobs", { method: "POST", ...json({ raw_text: rawText }) }),
+  listJobs: () => request<Job[]>("/jobs"),
+  getJob: (id: number) => request<JobView>(`/jobs/${id}`),
+  editJob: (id: number, changes: Partial<Record<EditableJobField, string | null>>) =>
+    request<Job>(`/jobs/${id}`, { method: "PATCH", ...json(changes) }),
+
+  analyse: (jobId: number) => request<Analysis>(`/jobs/${jobId}/analyse`, { method: "POST" }),
+  cancelAnalysis: (analysisId: number) => request<Analysis>(`/analyses/${analysisId}/cancel`, { method: "POST" }),
+  getQueue: () => request<QueueItem[]>("/queue"),
+  getManualPrompt: (jobId: number) => request<{ text: string }>(`/jobs/${jobId}/manual-prompt`),
+  sendManualReply: (jobId: number, text: string) =>
+    request<Analysis>(`/jobs/${jobId}/manual-reply`, { method: "POST", ...json({ text }) }),
+
+  lineAction: (tailoredId: number, lineId: string, action: LineAction, text?: string) =>
+    request<TailoredCV>(`/tailored/${tailoredId}/lines/${encodeURIComponent(lineId)}`, {
+      method: "PATCH",
+      ...json({ action, text: text ?? null }),
+    }),
+  acceptAll: (tailoredId: number) =>
+    request<{ tailored: TailoredCV; left_blocked: number }>(`/tailored/${tailoredId}/accept-all`, { method: "POST" }),
+
+  answerQuestion: (questionId: number, answer: "yes" | "no", factText?: string) =>
+    request<{ new_fact_key: string | null }>(`/fact-questions/${questionId}/answer`, {
+      method: "POST",
+      ...json({ answer, fact_text: factText ?? null }),
+    }),
 };
