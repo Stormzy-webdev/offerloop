@@ -1,0 +1,9 @@
+# Pinned so a re-run of setup gives the same versions.
+# Runtime
+fastapi==0.168.1
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+
+# Tests
+pytest==8.4.2
+httpx==0.29.0

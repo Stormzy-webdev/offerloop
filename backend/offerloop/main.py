@@ -1,0 +1,67 @@
+"""FastAPI app: the API under /api, plus the built frontend at /.
+
+Run for development with:
+    backend\\.venv\\Scripts\\python -m uvicorn offerloop.main:app --app-dir backend --reload
+(scripts/dev.ps1 does this for you.)
+"""
+
+from __future__ import annotations
+
+import os
+import secrets
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+
+from . import APP_NAME, __version__
+from .paths import FRONTEND_DIST, DataPaths, data_paths
+
+# A random token made once per process. The launcher reads it from run.json
+# and compares it with /api/health, to be sure the program on that port is
+# really this copy of Offerloop and not something else.
+INSTANCE_TOKEN = secrets.token_hex(16)
+
+
+def create_app(paths: DataPaths | None = None) -> FastAPI:
+    paths = paths or data_paths()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        paths.ensure()
+        yield
+
+    app = FastAPI(title="Offerloop", version=__version__, lifespan=lifespan)
+    app.state.paths = paths
+
+    @app.get("/api/health")
+    def health() -> dict:
+        return {"app": APP_NAME, "version": __version__, "pid": os.getpid(), "token": INSTANCE_TOKEN}
+
+    _mount_frontend(app)
+    return app
+
+
+def _mount_frontend(app: FastAPI) -> None:
+    """Serve the built React app, so everything runs on one port.
+
+    Any path that isn't an API route or a real file gets index.html, so
+    links like /jobs/12 work after a page reload (the React router handles them).
+    """
+    index = FRONTEND_DIST / "index.html"
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def frontend(path: str):
+        if path.startswith("api/"):
+            # Unknown API path: a JSON 404, not the HTML page.
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = (FRONTEND_DIST / path).resolve()
+        # Only serve files that are really inside dist (blocks ../ tricks).
+        if path and candidate.is_file() and FRONTEND_DIST.resolve() in candidate.parents:
+            return FileResponse(candidate)
+        if index.is_file():
+            return FileResponse(index)
+        return {"message": "Frontend not built yet. Run: npm --prefix frontend run build"}
+
+
+app = create_app()
