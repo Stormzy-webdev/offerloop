@@ -1,0 +1,28 @@
+{
+  "_comment": "An invented person for tests. Not based on any real CV.",
+  "contact": {
+    "name": "Thandi Mokoena",
+    "headline": "Junior Web Developer",
+    "email": "thandi@example.com",
+    "phone": "+27 00 000 0000",
+    "location": "Durban, South Africa",
+    "linkedin": "linkedin.com/in/example-thandi",
+    "github": "github.com/example-thandi",
+    "portfolio": "thandi.example.com"
+  },
+  "facts": [
+    {"key": "profile", "kind": "profile", "text": "Web developer with two years at Lantern Logistics building internal tools in React and Python."},
+    {"key": "skill.frontend", "kind": "skill", "label": "Frontend", "items": ["JavaScript", "React", "HTML", "CSS"]},
+    {"key": "skill.backend", "kind": "skill", "label": "Backend", "items": ["Python", "FastAPI", "PostgreSQL", "REST APIs"]},
+    {"key": "job.lantern", "kind": "job", "title": "Junior Developer", "employer": "Lantern Logistics", "start": "Mar 2024", "end": "Present"},
+    {"key": "job.lantern.b1", "kind": "bullet", "parent": "job.lantern", "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries."},
+    {"key": "job.lantern.b2", "kind": "bullet", "parent": "job.lantern", "text": "Wrote a FastAPI service with PostgreSQL that replaced a shared spreadsheet."},
+    {"key": "job.lantern.b3", "kind": "bullet", "parent": "job.lantern", "text": "Led a team of 3 interns on a route-planning prototype."},
+    {"key": "proj.recipes", "kind": "project", "name": "Recipe Box", "note": "Personal project", "stack": ["React", "Node.js", "MongoDB"], "link": "github.com/example-thandi/recipe-box"},
+    {"key": "proj.recipes.b1", "kind": "bullet", "parent": "proj.recipes", "text": "Built a recipe app with search, tags and JWT login."},
+    {"key": "proj.weather", "kind": "project", "name": "Weather Bot", "stack": ["Python", "Telegram API"], "link": ""},
+    {"key": "proj.weather.b1", "kind": "bullet", "parent": "proj.weather", "text": "Sends a 5+ day forecast to a Telegram group every morning."},
+    {"key": "edu.diploma", "kind": "education", "title": "Diploma in IT", "institution": "Coastal College", "start": "2021", "end": "2023", "text": "Programming, databases and networking."},
+    {"key": "extra.languages", "kind": "extra", "label": "Languages", "text": "English, isiZulu"}
+  ]
+}

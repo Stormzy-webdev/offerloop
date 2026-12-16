@@ -9,7 +9,7 @@ Read them when a task touches scope, data model, scoring, tailoring or the launc
 
 ## Current phase
 
-**Phase 1, step 1a (foundations).** Stop for a user check after 1c and after 1e.
+**Phase 1, step 1b (master CV facts).** 1a done. Stop for a user check after 1c and after 1e.
 Steps: 1a foundations · 1b master CV facts · 1c AI engine · 1d core flow · 1e PDF + applied · 1f desktop launcher.
 Update this line when a step is done.
 

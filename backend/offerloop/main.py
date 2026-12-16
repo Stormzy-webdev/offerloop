@@ -15,6 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
 from . import APP_NAME, __version__
+from .api import cv as cv_api
 from .db import open_and_migrate
 from .paths import FRONTEND_DIST, DataPaths, data_paths
 
@@ -41,6 +42,9 @@ def create_app(paths: DataPaths | None = None) -> FastAPI:
     def health() -> dict:
         return {"app": APP_NAME, "version": __version__, "pid": os.getpid(), "token": INSTANCE_TOKEN}
 
+    app.include_router(cv_api.router)
+
+    # Must be last: it catches every path the routes above don't.
     _mount_frontend(app)
     return app
 
