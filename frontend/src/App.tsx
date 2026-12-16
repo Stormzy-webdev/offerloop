@@ -1,29 +1,38 @@
-import { useEffect, useState } from "react";
-import { api, type Health } from "./api/client";
+import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import { MasterCV } from "./screens/MasterCV";
+import "./App.css";
 
-type Status = { kind: "loading" } | { kind: "ok"; health: Health } | { kind: "error"; message: string };
-
-/** Placeholder home screen for step 1a: proves the frontend can reach the backend. */
+/** App shell: a slim top bar and the current screen. */
 export function App() {
-  const [status, setStatus] = useState<Status>({ kind: "loading" });
-
-  useEffect(() => {
-    api
-      .health()
-      .then((health) => setStatus({ kind: "ok", health }))
-      .catch((error: unknown) =>
-        setStatus({ kind: "error", message: error instanceof Error ? error.message : String(error) }),
-      );
-  }, []);
-
   return (
-    <main style={{ padding: "var(--space-8)", maxWidth: 720 }}>
-      <h1 style={{ fontSize: "var(--text-xl)", margin: 0 }}>Offerloop</h1>
-      <p style={{ color: "var(--text-muted)" }} role="status">
-        {status.kind === "loading" && "Connecting to the backend…"}
-        {status.kind === "ok" && `Backend OK · version ${status.health.version}`}
-        {status.kind === "error" && `Backend not reachable: ${status.message}`}
-      </p>
-    </main>
+    <BrowserRouter>
+      <header className="topbar">
+        <span className="brand">Offerloop</span>
+        <nav aria-label="Main">
+          <NavLink to="/" end>
+            Jobs
+          </NavLink>
+          <NavLink to="/cv">Master CV</NavLink>
+          <NavLink to="/settings">Settings</NavLink>
+        </nav>
+      </header>
+      <main className="screen">
+        <Routes>
+          <Route path="/" element={<Placeholder title="Jobs" text="The job list arrives in step 1e." />} />
+          <Route path="/cv" element={<MasterCV />} />
+          <Route path="/settings" element={<Placeholder title="Settings" text="Settings arrive in step 1c." />} />
+          <Route path="*" element={<Placeholder title="Not found" text="There's nothing at this address." />} />
+        </Routes>
+      </main>
+    </BrowserRouter>
+  );
+}
+
+function Placeholder({ title, text }: { title: string; text: string }) {
+  return (
+    <section>
+      <h1>{title}</h1>
+      <p className="muted">{text}</p>
+    </section>
   );
 }

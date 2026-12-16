@@ -43,6 +43,66 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+// ---- Master CV -------------------------------------------------------------
+// These mirror backend/offerloop/cv/facts.py and contact.py. They are small and
+// stable, so they're written by hand; the large analysis reply types are
+// generated from the Pydantic schema instead (step 1c).
+
+export type FactKind = "profile" | "skill" | "job" | "bullet" | "project" | "education" | "extra";
+
+export interface Fact {
+  key: string;
+  kind: FactKind;
+  parent: string | null;
+  proposed: boolean;
+  text: string;
+  label: string;
+  items: string[];
+  title: string;
+  employer: string;
+  institution: string;
+  name: string;
+  stack: string[];
+  link: string;
+  note: string;
+  start: string;
+  end: string;
+}
+
+export interface FactVersion {
+  id: number;
+  created_at: string;
+  note: string;
+  facts: Fact[];
+}
+
+export interface FactVersionSummary {
+  id: number;
+  created_at: string;
+  note: string;
+  fact_count: number;
+}
+
+export interface Contact {
+  name: string;
+  headline: string;
+  email: string;
+  phone: string;
+  location: string;
+  linkedin: string;
+  github: string;
+  portfolio: string;
+}
+
+const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) });
+
 export const api = {
   health: () => request<Health>("/health"),
+
+  getFacts: () => request<{ version: FactVersion | null }>("/cv/facts"),
+  saveFacts: (facts: Fact[], note: string) =>
+    request<FactVersion>("/cv/facts", { method: "PUT", ...json({ facts, note }) }),
+  getFactVersions: () => request<FactVersionSummary[]>("/cv/versions"),
+  getContact: () => request<Contact>("/cv/contact"),
+  saveContact: (contact: Contact) => request<Contact>("/cv/contact", { method: "PUT", ...json(contact) }),
 };

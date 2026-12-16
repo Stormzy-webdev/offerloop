@@ -1,0 +1,96 @@
+/* Shell and shared form styles. Plain for now: the Impeccable design pass
+   (step 1d) starts with the Job screen and then restyles the rest. */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.brand {
+  font-weight: 700;
+}
+.topbar nav {
+  display: flex;
+  gap: var(--space-4);
+}
+.topbar nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: var(--space-1) 0;
+  border-bottom: 2px solid transparent;
+}
+.topbar nav a.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.screen {
+  padding: var(--space-6);
+  max-width: 960px;
+  margin: 0 auto;
+}
+h1 {
+  font-size: var(--text-xl);
+  margin: 0 0 var(--space-4);
+}
+h2 {
+  font-size: var(--text-lg);
+  margin: var(--space-8) 0 var(--space-3);
+}
+.muted {
+  color: var(--text-muted);
+}
+
+input,
+textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+}
+textarea {
+  resize: vertical;
+  min-height: 2.6em;
+}
+label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  transition: background var(--transition);
+}
+button:hover {
+  background: var(--border);
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+button.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  padding: var(--space-1) var(--space-2);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
