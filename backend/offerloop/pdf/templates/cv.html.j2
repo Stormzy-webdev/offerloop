@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+{#
+  The CV page. Every size, colour and gap here was measured from the user's
+  original CV PDF (A4, made with WeasyPrint), so a tailored export looks the
+  same as the CV they already send. Units are points (pt), like the PDF.
+#}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ doc.contact.name }} CV</title>
+<style>
+{{ fonts | safe }}
+@page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Lato", sans-serif;
+  font-size: 9.4pt;
+  line-height: 1.38;
+  color: #111111;
+  /* Plain glyphs only: keeps the PDF's text exactly as written when an ATS copies it. */
+  font-kerning: none;
+  font-variant-ligatures: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+a { color: inherit; text-decoration: none; }
+
+.name { font-size: 23pt; font-weight: 700; color: #1f3a5f; line-height: 1.2; margin: 2.4pt 0 0; }
+.headline { font-size: 11pt; color: #555555; line-height: 1.2; margin: 0.1pt 0 0; }
+.contact { font-size: 8.3pt; color: #666666; line-height: 1.55; margin: 6.1pt 0 0; }
+.sep { padding: 0 4pt; }
+
+h2 {
+  font-size: 10.2pt;
+  font-weight: 700;
+  color: #1f3a5f;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  margin: 14.6pt 0 6.5pt;
+  padding-bottom: 3.5pt;
+  border-bottom: 0.75pt solid #1f3a5f;
+  break-after: avoid;
+}
+p { margin: 0; }
+
+ul { list-style: none; margin: 0; padding: 0 0 0 13pt; }
+li { position: relative; margin: 2.2pt 0 0; }
+li:first-child { margin-top: 0; }
+li::before { content: "•"; position: absolute; left: -7.2pt; }
+li ul { padding-left: 13pt; margin-top: 2.5pt; }
+li li::before { content: "◦"; left: -7.8pt; }
+.label { font-weight: 700; }
+
+.entry { margin-top: 7pt; break-inside: avoid-page; }
+.entry:first-of-type { margin-top: 0; }
+.entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
+.entry-title { font-weight: 700; }
+.entry-right { font-size: 8.8pt; color: #666666; white-space: nowrap; }
+.stack { font-size: 8.2pt; font-style: italic; color: #666666; line-height: 1.3; }
+.entry ul { margin-top: 1.9pt; }
+</style>
+</head>
+<body>
+<p class="name">{{ doc.contact.name }}</p>
+{% if doc.contact.headline %}<p class="headline">{{ doc.contact.headline }}</p>{% endif %}
+<div class="contact">
+  {% for row in contact_rows %}<div>{% for item in row %}{% if not loop.first %}<span class="sep">|</span>{% endif %}{% if item.href %}<a href="{{ item.href }}">{{ item.text }}</a>{% else %}{{ item.text }}{% endif %}{% endfor %}</div>{% endfor %}
+</div>
+
+{% if doc.profile %}
+<h2>Profile</h2>
+<p>{{ doc.profile }}</p>
+{% endif %}
+
+{% if doc.skills %}
+<h2>Technical Skills</h2>
+<ul>{% for s in doc.skills %}<li>{% if s.label %}<span class="label">{{ s.label }}:</span> {% endif %}{{ s.text }}</li>{% endfor %}</ul>
+{% endif %}
+
+{% macro entries(list) %}
+{% for e in list %}
+<div class="entry">
+  <div class="entry-head">
+    <span class="entry-title">{{ e.heading }}</span>
+    {% if e.right %}<span class="entry-right">{% if e.right_link %}<a href="{{ e.right_link }}">{{ e.right }}</a>{% else %}{{ e.right }}{% endif %}</span>{% endif %}
+  </div>
+  {% if e.stack %}<div class="stack">{{ e.stack }}</div>{% endif %}
+  {% if e.bullets %}
+  <ul>{% for b in e.bullets %}<li>{{ b.text }}{% if b.children %}<ul>{% for c in b.children %}<li>{{ c.text }}</li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% endfor %}
+{% endmacro %}
+
+{% if doc.experience %}<h2>Professional Experience</h2>{{ entries(doc.experience) }}{% endif %}
+{% if doc.projects %}<h2>Projects</h2>{{ entries(doc.projects) }}{% endif %}
+{% if doc.education %}<h2>Education</h2>{{ entries(doc.education) }}{% endif %}
+
+{% if doc.additional %}
+<h2>Additional</h2>
+<ul>{% for a in doc.additional %}<li>{% if a.label %}<span class="label">{{ a.label }}:</span> {% endif %}{{ a.text }}</li>{% endfor %}</ul>
+{% endif %}
+</body>
+</html>

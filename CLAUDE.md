@@ -9,7 +9,7 @@ Read them when a task touches scope, data model, scoring, tailoring or the launc
 
 ## Current phase
 
-**Phase 1, step 1e (PDF + applied) next.** 1a–1d done (1d tested by the user on 14 real jobs). Left over from 1d: restyle Master CV and Settings. The exported PDF must match the original CV in `private/cv-source/` exactly.
+**Phase 1, step 1e (PDF + applied) in progress.** 1a–1d done. Built: `backend/offerloop/pdf/` (document.py builds the page from facts + tailored lines; render.py prints via Edge and cuts to 2 pages by relevance_order; readability.py; templates/cv.html.j2 measured from the original CV, header matches within ~1pt). Next: tests for pdf/ (fictional fixture), POST /api/jobs/{id}/pdf saving `<Name>_CV_<Role>.pdf` to private/exports + cv_snapshots row, GET /api/exports/{file}, POST /api/exports/open-folder, POST/DELETE /api/jobs/{id}/applied (status, applied_at, follow_up_on +7d, event, undo), job list sorted by freshness, UI buttons (Make PDF, Open, Mark applied/Undo). Then STOP with a screenshot. Left over: restyle Master CV and Settings. The exported PDF must match the original CV in `private/cv-source/` exactly.
 Screenshots use fictional data only: `backend\.venv\Scripts\python scripts\load_demo.py <empty folder>`, then serve with `OFFERLOOP_DATA_DIR` set to that folder. Stop for a user check after 1c and after 1e.
 Steps: 1a foundations · 1b master CV facts · 1c AI engine · 1d core flow · 1e PDF + applied · 1f desktop launcher.
 Update this line when a step is done.
