@@ -1,0 +1,151 @@
+import { useState } from "react";
+import { api, type JobView, type Question, type Requirement } from "../../api/client";
+
+const CATEGORY_TEXT: Record<Requirement["category"], string> = {
+  must: "Must have",
+  experience: "Experience",
+  location_eligibility: "Location",
+  nice: "Nice to have",
+};
+
+/**
+ * What's missing, split the way it matters:
+ * - "Your CV hides it": your facts show it, the usual wording doesn't. Fixable now.
+ * - "Real gaps": nothing in your facts. Only you can say if that's true.
+ * Then questions about things you may have but never wrote down, and the
+ * two projects to talk about in an interview.
+ */
+export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () => Promise<void> }) {
+  const hidden = view.requirements.filter((req) => req.gap_type === "cv_hides_it");
+  // Must-haves first: those are the gaps that cost points.
+  const gaps = view.requirements
+    .filter((req) => req.gap_type === "real_gap")
+    .sort((a, b) => Number(a.category === "nice") - Number(b.category === "nice"));
+  const dealbreakers = view.requirements.filter((req) => req.dealbreaker);
+
+  return (
+    <section className="panel gaps" aria-labelledby="gaps-title">
+      <h2 id="gaps-title">What's missing</h2>
+
+      {dealbreakers.length > 0 && (
+        <div className="notice negative">
+          <strong>Dealbreaker</strong>
+          <ul>
+            {dealbreakers.map((req) => (
+              <li key={req.id}>
+                {req.text} <span className="muted">{req.evidence_note}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <h3>
+        Your CV hides it <span className="count num">{hidden.length}</span>
+      </h3>
+      {hidden.length === 0 ? (
+        <p className="muted">Nothing. What you have is already visible.</p>
+      ) : (
+        <ul className="gap-list">
+          {hidden.map((req) => (
+            <li key={req.id}>
+              <span className="gap-text">{req.text}</span>
+              {req.suggested_fix && <span className="gap-fix">{req.suggested_fix}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h3>
+        Real gaps <span className="count num">{gaps.length}</span>
+      </h3>
+      {gaps.length === 0 ? (
+        <p className="muted">None found.</p>
+      ) : (
+        <ul className="gap-list compact">
+          {gaps.map((req) => (
+            <li key={req.id} title={req.evidence_note || undefined}>
+              <span className="gap-text">{req.text}</span>
+              <span className={`gap-kind ${req.category === "nice" ? "" : "must"}`}>{CATEGORY_TEXT[req.category]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {view.questions.length > 0 && (
+        <>
+          <h3>Do you have these?</h3>
+          <p className="muted small">A yes adds it to your Master CV as a new fact, used from the next analysis.</p>
+          <ul className="questions">
+            {view.questions.map((question) => (
+              <QuestionItem key={question.id} question={question} onAnswered={onChanged} />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {view.best_projects.length > 0 && (
+        <>
+          <h3>Projects to talk about</h3>
+          {view.best_projects.map((project) => (
+            <details key={project.fact_id} className="project">
+              <summary>
+                <span className="project-name">{project.name}</span>
+                <span className="muted">{project.why}</span>
+              </summary>
+              <p className="pitch">{project.pitch}</p>
+              {!project.check.ok && (
+                <p className="error-text">Check this pitch. {project.check.problems.join(" ")}</p>
+              )}
+              {project.no_link ? (
+                <p className="muted small">No public link for this project in your facts.</p>
+              ) : (
+                <a href={project.link} target="_blank" rel="noreferrer">
+                  {project.link}
+                </a>
+              )}
+            </details>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}
+
+function QuestionItem({ question, onAnswered }: { question: Question; onAnswered: () => Promise<void> }) {
+  const [saying, setSaying] = useState(false);
+  const [fact, setFact] = useState("");
+  const [error, setError] = useState("");
+
+  async function send(answer: "yes" | "no") {
+    setError("");
+    try {
+      await api.answerQuestion(question.id, answer, answer === "yes" ? fact.trim() : undefined);
+      await onAnswered();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Couldn't save that answer.");
+    }
+  }
+
+  return (
+    <li>
+      <span>{question.question}</span>
+      {saying ? (
+        <form className="question-form" onSubmit={(event) => { event.preventDefault(); void send("yes"); }}>
+          <label>
+            Write it as one CV fact, in your own words
+            <input value={fact} onChange={(event) => setFact(event.target.value)} autoFocus />
+          </label>
+          <button type="submit" className="primary" disabled={!fact.trim()}>Add fact</button>
+          <button type="button" className="quiet" onClick={() => setSaying(false)}>Back</button>
+        </form>
+      ) : (
+        <span className="question-actions">
+          <button onClick={() => setSaying(true)}>Yes</button>
+          <button onClick={() => void send("no")}>No</button>
+        </span>
+      )}
+      {error && <span className="error-text" role="alert">{error}</span>}
+    </li>
+  );
+}

@@ -1,4 +1,5 @@
-import { BrowserRouter, NavLink, Route, Routes } from "react-router-dom";
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Jobs } from "./screens/Jobs";
 import { MasterCV } from "./screens/MasterCV";
 import { Settings } from "./screens/Settings";
 import "./App.css";
@@ -10,30 +11,44 @@ export function App() {
       <header className="topbar">
         <span className="brand">Offerloop</span>
         <nav aria-label="Main">
-          <NavLink to="/" end>
+          <NavLink to="/" end className={({ isActive }) => (isActive || isJobPath() ? "active" : "")}>
             Jobs
           </NavLink>
           <NavLink to="/cv">Master CV</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>
       </header>
-      <main className="screen">
-        <Routes>
-          <Route path="/" element={<Placeholder title="Jobs" text="The job list arrives in step 1e." />} />
-          <Route path="/cv" element={<MasterCV />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<Placeholder title="Not found" text="There's nothing at this address." />} />
-        </Routes>
-      </main>
+      <Screen />
     </BrowserRouter>
   );
 }
 
-function Placeholder({ title, text }: { title: string; text: string }) {
+function isJobPath(): boolean {
+  return window.location.pathname.startsWith("/jobs/");
+}
+
+/** The Jobs screen uses the full width and height; the others are a readable column. */
+function Screen() {
+  const { pathname } = useLocation();
+  const full = pathname === "/" || pathname.startsWith("/jobs/");
+  return (
+    <main className={full ? "screen-full" : "screen"}>
+      <Routes>
+        <Route path="/" element={<Jobs />} />
+        <Route path="/jobs/:id" element={<Jobs />} />
+        <Route path="/cv" element={<MasterCV />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </main>
+  );
+}
+
+function NotFound() {
   return (
     <section>
-      <h1>{title}</h1>
-      <p className="muted">{text}</p>
+      <h1>Not found</h1>
+      <p className="muted">There's nothing at this address.</p>
     </section>
   );
 }

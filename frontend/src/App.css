@@ -27,10 +27,46 @@
   border-bottom-color: var(--accent);
 }
 
+.topbar {
+  flex: none;
+}
+
+/* Master CV and Settings: one readable column that scrolls. */
 .screen {
-  padding: var(--space-6);
-  max-width: 960px;
-  margin: 0 auto;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-6) max(var(--space-6), calc((100% - 960px) / 2));
+}
+
+/* Jobs: the whole window; its columns scroll on their own. */
+.screen-full {
+  flex: 1;
+  min-height: 0;
+}
+
+.error-text {
+  color: var(--negative);
+}
+
+/* A message box: a full tinted border, never a bar down one side. */
+.notice {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+}
+.notice ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-6);
+}
+.notice.caution {
+  border-color: color-mix(in srgb, var(--caution) 55%, var(--border));
+  background: color-mix(in srgb, var(--caution) 8%, var(--surface));
+}
+.notice.negative {
+  border-color: color-mix(in srgb, var(--negative) 55%, var(--border));
+  background: color-mix(in srgb, var(--negative) 8%, var(--surface));
 }
 h1 {
   font-size: var(--text-xl);
