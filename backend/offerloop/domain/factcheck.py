@@ -313,7 +313,14 @@ class FactChecker:
 
     def _source_hints(self, missing: list[tuple[str, str]], fact_ids: list[str], terms: set[str],
                       names: list[str], text: str) -> list[SourceHint]:
-        """Other facts that would supply some of the missing items, best first (at most 3)."""
+        """Other facts that would supply some of the missing items, best first (at most 3).
+
+        Only named things (technologies, projects, employers) count: a number or
+        date showing up in some unrelated fact is a coincidence, not a source.
+        """
+        missing = [(kind, item) for kind, item in missing if kind in ("term", "name")]
+        if not missing:
+            return []
         hints = []
         for key, fact in self.facts.items():
             if key in fact_ids:

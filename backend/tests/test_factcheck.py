@@ -153,3 +153,9 @@ def test_short_form_in_brackets_matches_its_long_form():
     facts = FactSet(facts=[Fact(key="proj.desk", kind="project", name="Desk Helper",
                                 stack=["TypeScript", "Model Context Protocol (MCP)"])])
     assert FactChecker(facts).check("Desk Helper: TypeScript and MCP", ["proj.desk"]).ok
+
+
+def test_numbers_alone_never_suggest_a_source(checker):
+    # "40" appears in another bullet, but a shared number is a coincidence.
+    result = checker.check("Wrote a FastAPI service used by 40 people", ["job.lantern.b2"])
+    assert not result.ok and result.found_in == []

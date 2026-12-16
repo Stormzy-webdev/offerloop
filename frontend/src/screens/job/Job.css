@@ -530,3 +530,41 @@ button.big {
   padding: 2px var(--space-3);
   font-size: var(--text-sm);
 }
+
+/* Suggested vs original: the version that goes into the CV is full strength
+   and tagged; the other is dimmed. Labels sit in a fixed column so the two
+   texts line up for a quick side-by-side read. */
+.versions {
+  display: grid;
+  gap: var(--space-2);
+}
+.version {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+.version-label {
+  display: grid;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.in-cv-tag {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  color: var(--positive);
+  border: 1px solid color-mix(in srgb, var(--positive) 50%, transparent);
+}
+.version-text {
+  margin: 0;
+}
+.version.not-in-cv .version-text {
+  color: var(--text-muted);
+}
+.version.in-cv .version-label {
+  color: var(--text);
+}

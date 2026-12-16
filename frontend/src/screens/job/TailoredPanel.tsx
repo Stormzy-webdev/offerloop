@@ -107,6 +107,15 @@ function Line({ line, onAct }: { line: CVLine; onAct: (action: LineAction, text?
     return <li className="line unchanged">{line.text}</li>;
   }
 
+  // The new wording reaches the CV only once you accept or edit it and it passes
+  // the check (or you override). Otherwise the CV uses the original. This mirrors
+  // final_text() in backend/offerloop/tailoring.py.
+  const usesNew = (line.state === "accepted" || line.state === "edited") && !blocked;
+  // After "Keep original" the line's text is the original, so show Claude's version from proposed_text.
+  const newText = line.state === "edited" ? line.text : line.proposed_text;
+  // While a line waits for review, the suggestion stays fully readable: it's what you're deciding on.
+  const dimOld = line.state === "proposed";
+
   async function saveEdit() {
     await onAct("edit", draft.trim());
     setEditing(false);
@@ -125,7 +134,22 @@ function Line({ line, onAct }: { line: CVLine; onAct: (action: LineAction, text?
           </div>
         </form>
       ) : (
-        <p className="line-text">{line.text}</p>
+        <div className="versions">
+          <div className={`version ${usesNew ? "in-cv" : dimOld ? "" : "not-in-cv"}`}>
+            <span className="version-label">
+              {line.state === "edited" ? "Your edit" : "Suggested"}
+              {usesNew && <span className="in-cv-tag">In your CV</span>}
+            </span>
+            <p className="version-text">{newText}</p>
+          </div>
+          <div className={`version ${usesNew ? "not-in-cv" : "in-cv"}`}>
+            <span className="version-label">
+              Original
+              {!usesNew && <span className="in-cv-tag">In your CV</span>}
+            </span>
+            <p className="version-text">{line.original_text}</p>
+          </div>
+        </div>
       )}
 
       {blocked && (
@@ -149,12 +173,6 @@ function Line({ line, onAct }: { line: CVLine; onAct: (action: LineAction, text?
         </div>
       )}
       {line.check.flags.length > 0 && <p className="line-flags">{line.check.flags.join("; ")}</p>}
-
-      {line.state !== "rejected" && line.original_text !== line.text && (
-        <p className="line-source">
-          <span className="line-source-label">Your facts</span> {line.original_text}
-        </p>
-      )}
 
       {!editing && (
         <div className="line-actions">
