@@ -20,7 +20,7 @@ from pathlib import Path
 
 from .ai.engine import AIEngine, AIError
 from .ai.prompt import build_prompt
-from .analyses import fail_leftovers, get_analysis, mark_done, mark_failed, mark_running, validate_reply
+from .analyses import fail_leftovers, get_analysis, mark_done, mark_failed, mark_running, store_reply, validate_reply
 from .cv.facts import FactSet, get_version
 from .db import connect
 from .jobs import get_job
@@ -146,8 +146,9 @@ class AnalysisWorker:
                         continue
                     raise
                 finish_call(conn, call_id, "ok")
-                mark_done(conn, analysis_id, result, reply.raw_output)
+                store_reply(conn, analysis_id, result, reply.raw_output)
                 finish_analysis(conn, analysis_id)  # score, tailored CV lines, fact checks
+                mark_done(conn, analysis_id)        # last, so "done" always comes with results
                 return
             raise last_error or AIError("failed", "No reply.")
         except AIError as error:

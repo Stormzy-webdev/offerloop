@@ -153,11 +153,17 @@ def mark_running(conn: sqlite3.Connection, analysis_id: int) -> None:
     conn.commit()
 
 
-def mark_done(conn: sqlite3.Connection, analysis_id: int, reply: AnalysisReply, raw_output: str) -> None:
-    conn.execute(
-        "UPDATE analyses SET status = 'done', reply_json = ?, raw_output = ?, finished_at = ? WHERE id = ?",
-        (reply.model_dump_json(), raw_output, now_utc(), analysis_id),
-    )
+def store_reply(conn: sqlite3.Connection, analysis_id: int, reply: AnalysisReply, raw_output: str) -> None:
+    """Save a valid reply. The status stays 'running' until its results are built (see mark_done)."""
+    conn.execute("UPDATE analyses SET reply_json = ?, raw_output = ? WHERE id = ?",
+                 (reply.model_dump_json(), raw_output, analysis_id))
+    conn.commit()
+
+
+def mark_done(conn: sqlite3.Connection, analysis_id: int) -> None:
+    """Only called once the score and tailored CV exist, so a screen that sees
+    'done' always finds the results too."""
+    conn.execute("UPDATE analyses SET status = 'done', finished_at = ? WHERE id = ?", (now_utc(), analysis_id))
     conn.commit()
 
 
