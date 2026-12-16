@@ -1,0 +1,393 @@
+{
+  "title": "AnalysisReply",
+  "x-schema-version": "1",
+  "$defs": {
+    "AskUser": {
+      "additionalProperties": false,
+      "description": "Something the candidate probably has that isn't in the facts.",
+      "properties": {
+        "question": {
+          "description": "A yes/no question, e.g. \"Have you used Docker in a project?\"",
+          "type": "string"
+        },
+        "why": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "why"
+      ],
+      "title": "AskUser",
+      "type": "object"
+    },
+    "BestProject": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": {
+          "description": "Key of a project fact",
+          "type": "string"
+        },
+        "why": {
+          "description": "One sentence on why it proves the candidate can do this job",
+          "type": "string"
+        },
+        "pitch": {
+          "description": "About 30 seconds spoken (70-90 words), first person, facts only",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact_id",
+        "why",
+        "pitch"
+      ],
+      "title": "BestProject",
+      "type": "object"
+    },
+    "ExtractedJob": {
+      "additionalProperties": false,
+      "description": "Details read from the advert. Empty string when the advert doesn't say.",
+      "properties": {
+        "company": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "work_type": {
+          "enum": [
+            "onsite",
+            "hybrid",
+            "remote",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "salary_text": {
+          "description": "Salary exactly as written in the advert, or empty",
+          "type": "string"
+        },
+        "date_posted_text": {
+          "description": "Posting date phrase exactly as written, e.g. \"3 days ago\", or empty",
+          "type": "string"
+        },
+        "closing_date_text": {
+          "description": "Closing date exactly as written, or empty",
+          "type": "string"
+        },
+        "contact_person": {
+          "description": "Recruiter or contact named in the advert, or empty",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "linkedin",
+            "pnet",
+            "recruiter",
+            "referral",
+            "other",
+            "unknown"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "company",
+        "title",
+        "location",
+        "work_type",
+        "salary_text",
+        "date_posted_text",
+        "closing_date_text",
+        "contact_person",
+        "source"
+      ],
+      "title": "ExtractedJob",
+      "type": "object"
+    },
+    "InjectionFlag": {
+      "additionalProperties": false,
+      "description": "Text in the advert that tries to give instructions to an AI.",
+      "properties": {
+        "quote": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "quote",
+        "reason"
+      ],
+      "title": "InjectionFlag",
+      "type": "object"
+    },
+    "Outreach": {
+      "additionalProperties": false,
+      "description": "Shown from Phase 2; returned now so cached replies stay complete.",
+      "properties": {
+        "contact_type": {
+          "description": "Who to message, e.g. the recruiter named in the advert",
+          "type": "string"
+        },
+        "linkedin_search": {
+          "description": "What to type into LinkedIn search to find them",
+          "type": "string"
+        },
+        "note_draft": {
+          "description": "Under 80 words; mentions the role and one relevant project",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contact_type",
+        "linkedin_search",
+        "note_draft"
+      ],
+      "title": "Outreach",
+      "type": "object"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Short id, \"r1\", \"r2\", ...",
+          "type": "string"
+        },
+        "text": {
+          "description": "The requirement, in the advert's own words, shortened",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "must",
+            "nice",
+            "experience",
+            "location_eligibility"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "met",
+            "partial",
+            "missing"
+          ],
+          "type": "string"
+        },
+        "evidence_fact_ids": {
+          "description": "Fact keys that show the requirement is met; empty if missing",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "evidence_note": {
+          "description": "One short sentence on why this status",
+          "type": "string"
+        },
+        "dealbreaker": {
+          "description": "True only for a hard requirement the candidate clearly cannot meet",
+          "type": "boolean"
+        },
+        "gap_type": {
+          "description": "cv_hides_it: facts show it but the usual CV wording doesn't make it obvious. real_gap: nothing in the facts. none: met and visible.",
+          "enum": [
+            "cv_hides_it",
+            "real_gap",
+            "none"
+          ],
+          "type": "string"
+        },
+        "suggested_fix": {
+          "description": "For cv_hides_it: the change that makes it visible. Otherwise empty",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "category",
+        "status",
+        "evidence_fact_ids",
+        "evidence_note",
+        "dealbreaker",
+        "gap_type",
+        "suggested_fix"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "TailoredCV": {
+      "additionalProperties": false,
+      "properties": {
+        "headline": {
+          "description": "One-line headline under the name; built only from facts",
+          "type": "string"
+        },
+        "headline_fact_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/TailoredSection"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "headline",
+        "headline_fact_ids",
+        "sections"
+      ],
+      "title": "TailoredCV",
+      "type": "object"
+    },
+    "TailoredLine": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_ids": {
+          "description": "Every fact key this line is built from",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        },
+        "change_type": {
+          "enum": [
+            "unchanged",
+            "reworded",
+            "shortened",
+            "reordered"
+          ],
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why this line or change helps for this job; empty if unchanged",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact_ids",
+        "text",
+        "change_type",
+        "reason"
+      ],
+      "title": "TailoredLine",
+      "type": "object"
+    },
+    "TailoredSection": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "profile",
+            "skills",
+            "experience",
+            "projects",
+            "education",
+            "additional"
+          ],
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/TailoredLine"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "items"
+      ],
+      "title": "TailoredSection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "job": {
+      "$ref": "#/$defs/ExtractedJob"
+    },
+    "injection_flags": {
+      "items": {
+        "$ref": "#/$defs/InjectionFlag"
+      },
+      "type": "array"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "type": "array"
+    },
+    "top_strength": {
+      "description": "Short phrase, e.g. 'strong React and API match'",
+      "type": "string"
+    },
+    "top_gap": {
+      "description": "Short phrase, e.g. 'no Docker experience shown'; empty if none",
+      "type": "string"
+    },
+    "ask_user": {
+      "items": {
+        "$ref": "#/$defs/AskUser"
+      },
+      "type": "array"
+    },
+    "tailored_cv": {
+      "$ref": "#/$defs/TailoredCV"
+    },
+    "relevance_order": {
+      "description": "Fact keys of bullets and projects in the tailored CV, most relevant first. Used to cut to 2 pages.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "best_projects": {
+      "items": {
+        "$ref": "#/$defs/BestProject"
+      },
+      "maxItems": 2,
+      "type": "array"
+    },
+    "project_order": {
+      "description": "Project fact keys in the order they should appear",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outreach": {
+      "$ref": "#/$defs/Outreach"
+    }
+  },
+  "required": [
+    "job",
+    "injection_flags",
+    "requirements",
+    "top_strength",
+    "top_gap",
+    "ask_user",
+    "tailored_cv",
+    "relevance_order",
+    "best_projects",
+    "project_order",
+    "outreach"
+  ],
+  "type": "object"
+}
