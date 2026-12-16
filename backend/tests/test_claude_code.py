@@ -29,9 +29,44 @@ def test_command_uses_the_planned_flags():
     assert "--bare" not in cmd  # would bypass the subscription login
 
 
-def test_api_key_is_removed(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
-    assert "ANTHROPIC_API_KEY" not in clean_env()
+@pytest.mark.parametrize(
+    "name", ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"]
+)
+def test_billing_variables_are_removed(monkeypatch, name):
+    monkeypatch.setenv(name, "x")
+    assert name not in clean_env()
+
+
+def _auth_status(monkeypatch, status: dict):
+    """Make `claude auth status` return the given JSON."""
+    import subprocess
+
+    fake = subprocess.CompletedProcess(args=[], returncode=0, stdout=json.dumps(status).encode(), stderr=b"")
+    monkeypatch.setattr(claude_code.subprocess, "run", lambda *a, **k: fake)
+
+
+def test_subscription_login_is_accepted(monkeypatch):
+    _auth_status(monkeypatch, {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty", "subscriptionType": "pro"})
+    claude_code.check_subscription_login("claude")
+
+
+def test_api_account_login_is_refused(monkeypatch):
+    _auth_status(monkeypatch, {"loggedIn": True, "authMethod": "console", "apiProvider": "firstParty"})
+    with pytest.raises(AIError, match="paid API account"):
+        claude_code.check_subscription_login("claude")
+
+
+def test_cloud_provider_is_refused(monkeypatch):
+    _auth_status(monkeypatch, {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "bedrock"})
+    with pytest.raises(AIError, match="paid API account"):
+        claude_code.check_subscription_login("claude")
+
+
+def test_logged_out_is_reported(monkeypatch):
+    _auth_status(monkeypatch, {"loggedIn": False})
+    with pytest.raises(AIError) as caught:
+        claude_code.check_subscription_login("claude")
+    assert caught.value.kind == "not_logged_in"
 
 
 def test_structured_output_is_returned():
@@ -91,6 +126,7 @@ def _fake_claude(monkeypatch, tmp_path, script: str):
     fake = tmp_path / "fake_claude.py"
     fake.write_text(script, encoding="utf-8")
     monkeypatch.setattr(claude_code, "find_claude", lambda: sys.executable)
+    monkeypatch.setattr(claude_code, "check_subscription_login", lambda exe: None)
     monkeypatch.setattr(claude_code, "build_command", lambda exe, prompt: [exe, str(fake)])
 
 

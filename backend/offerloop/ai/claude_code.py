@@ -15,8 +15,10 @@ subscription login (it needs an API key), which is exactly what we avoid.
 
 Other safety measures:
 - The prompt goes in on stdin (job adverts are too long and messy for arguments).
-- ANTHROPIC_API_KEY is removed from the environment, so a key set elsewhere
-  on the PC can never switch this to paid API billing.
+- Subscription only, never paid API billing: before each call it checks
+  `claude auth status` says the login is a claude.ai subscription, and it
+  removes ANTHROPIC_API_KEY and every other variable that could redirect
+  billing (see _BILLING_ENV).
 - It runs in an empty folder (private/claude-workdir), so it doesn't load
   this project's CLAUDE.md.
 - CREATE_NO_WINDOW: no console window flashes up when the app runs it.
@@ -67,10 +69,52 @@ def build_command(exe: str, prompt: Prompt) -> list[str]:
     ]
 
 
+# Environment variables that could make the CLI bill something other than
+# the Claude subscription: an API key, a token or proxy URL for another
+# endpoint, or a cloud provider (Bedrock, Vertex, Foundry).
+_BILLING_ENV = (
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "CLAUDE_CODE_USE_BEDROCK",
+    "CLAUDE_CODE_USE_VERTEX",
+    "CLAUDE_CODE_USE_FOUNDRY",
+)
+
+
 def clean_env() -> dict[str, str]:
     env = dict(os.environ)
-    env.pop("ANTHROPIC_API_KEY", None)
+    for name in _BILLING_ENV:
+        env.pop(name, None)
     return env
+
+
+def check_subscription_login(exe: str) -> None:
+    """Refuse to run unless the CLI is logged in with a claude.ai subscription.
+
+    `claude auth status` only reads the local login (no model call, no
+    usage). If the CLI were logged in with an Anthropic Console (API) account,
+    every analysis would be billed per token. That must never happen.
+    """
+    try:
+        done = subprocess.run(
+            [exe, "auth", "status"],
+            capture_output=True,
+            timeout=30,
+            env=clean_env(),
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        status = json.loads(done.stdout.decode("utf-8", errors="replace"))
+    except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError):
+        raise AIError("failed", "Couldn't check how Claude Code is logged in. Run  claude auth status  in a terminal.")
+    if not status.get("loggedIn"):
+        raise AIError("not_logged_in", LOGIN_HELP)
+    if status.get("authMethod") != "claude.ai" or status.get("apiProvider", "firstParty") != "firstParty":
+        raise AIError(
+            "failed",
+            "Claude Code is logged in with a paid API account, not your Claude subscription, so Offerloop "
+            "won't use it. Run  claude  in a terminal, type /login and choose your Claude.ai account.",
+        )
 
 
 # ---- Recognising failures --------------------------------------------------
@@ -173,6 +217,9 @@ class ClaudeCodeEngine:
         exe = find_claude()
         if exe is None:
             raise AIError("not_installed", INSTALL_HELP)
+        # Checked before every call (it takes under a second and costs
+        # nothing), so a login change between calls is caught too.
+        check_subscription_login(exe)
         self.workdir.mkdir(parents=True, exist_ok=True)
 
         proc = subprocess.Popen(

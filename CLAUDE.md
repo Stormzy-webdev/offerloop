@@ -34,6 +34,9 @@ Update this line when a step is done.
 - Readable code for a junior developer; comment anything non-obvious. The user must be able
   to explain every part in an interview.
 - Ask before installing anything globally or anything that costs money.
+- **AI calls use the user's Claude Pro subscription only.** Never add or default to a
+  pay-per-token API path. ClaudeCodeEngine checks `claude auth status` is a claude.ai
+  login before every call and strips all billing env vars (`_BILLING_ENV`).
   Project-local installs (venv, `npm install` in `frontend/`) are fine.
 - If part of the brief is a bad idea or there is a simpler way, say so before building it.
 
