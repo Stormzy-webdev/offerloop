@@ -1,13 +1,65 @@
-"""Reads the tunable files in config/ (banned words now; weights etc. in 1d)."""
+"""Reads the tunable files in config/.
+
+Each loader is cached: the files are read once per process. Restart the app
+after editing them.
+"""
 
 from __future__ import annotations
 
+import tomllib
 from functools import cache
+
+from pydantic import BaseModel
 
 from .paths import CONFIG_DIR
 
 
+def _lines(name: str) -> list[str]:
+    """Non-empty, non-comment lines of a text config file."""
+    text = (CONFIG_DIR / name).read_text(encoding="utf-8")
+    return [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+
+
 @cache
 def banned_words() -> tuple[str, ...]:
-    lines = (CONFIG_DIR / "banned_words.txt").read_text(encoding="utf-8").splitlines()
-    return tuple(line.strip().lower() for line in lines if line.strip() and not line.startswith("#"))
+    return tuple(word.lower() for word in _lines("banned_words.txt"))
+
+
+@cache
+def tech_terms() -> tuple[str, ...]:
+    return tuple(_lines("tech_terms.txt"))
+
+
+@cache
+def term_aliases() -> dict[str, list[str]]:
+    """Canonical name -> other spellings."""
+    with open(CONFIG_DIR / "term_aliases.toml", "rb") as f:
+        return tomllib.load(f)
+
+
+class VerdictRules(BaseModel):
+    apply_at: int
+    apply_with_changes_at: int
+    dealbreaker_cap: int
+
+
+class ContactChanceRules(BaseModel):
+    good_min_score: int
+    good_max_days: int
+    low_below_score: int
+    low_after_days: int
+    unknown_days: int
+    referral_bonus_levels: int
+
+
+class ScoringConfig(BaseModel):
+    version: str
+    weights: dict[str, float]
+    verdict: VerdictRules
+    contact_chance: ContactChanceRules
+
+
+@cache
+def scoring_config() -> ScoringConfig:
+    with open(CONFIG_DIR / "scoring.toml", "rb") as f:
+        return ScoringConfig.model_validate(tomllib.load(f))

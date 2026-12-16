@@ -1,0 +1,32 @@
+# Different spellings of the same thing, for the fact check.
+# Left side: the canonical name. Right side: other ways to write it.
+# Matching in evidence is case-insensitive. In CV lines, single-word names are matched
+# with their capitalisation (so "Express" the framework, not "express" the verb); see factcheck.py.
+
+"JavaScript" = ["JS", "ECMAScript", "ES6", "ES6+"]
+"TypeScript" = ["TS"]
+"Node.js" = ["Node", "NodeJS", "Node JS"]
+"Express" = ["Express.js", "ExpressJS"]
+"React" = ["React.js", "ReactJS"]
+"React Native" = ["RN"]
+"Next.js" = ["NextJS"]
+"Vue" = ["Vue.js", "VueJS"]
+"PostgreSQL" = ["Postgres", "PG", "psql"]
+"MongoDB" = ["Mongo"]
+"Firebase Firestore" = ["Firestore"]
+"REST APIs" = ["REST API", "RESTful APIs", "RESTful API", "REST", "RESTful"]
+"JWT" = ["JSON Web Tokens", "JSON Web Token"]
+"Three.js" = ["ThreeJS"]
+"React Three Fiber" = ["R3F"]
+"C#" = ["CSharp", "C Sharp"]
+"Git/GitHub" = ["Git", "GitHub"]
+"GitHub Actions" = ["GH Actions"]
+"HTML5" = ["HTML"]
+"CSS3" = ["CSS"]
+"Claude API" = ["Anthropic API"]
+"Claude" = ["Anthropic Claude"]
+"Model Context Protocol (MCP)" = ["MCP", "Model Context Protocol"]
+"AR/VR" = ["AR", "VR", "XR", "virtual reality", "augmented reality"]
+"Docker Compose" = ["docker-compose"]
+"CI/CD" = ["CI", "CD", "continuous integration"]
+"LLMs" = ["LLM", "large language models"]

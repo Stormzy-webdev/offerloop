@@ -1,0 +1,241 @@
+# General technology vocabulary for the fact check.
+#
+# A tailored CV line that names one of these must find it in the facts the
+# line points to. This list exists so that a technology the candidate has
+# NEVER used (and so isn't in their facts) is still recognised as a claim.
+# Terms from the master CV facts are added automatically; this list covers
+# the rest. One per line, case-insensitive. Add freely.
+
+# Languages
+Python
+Java
+Kotlin
+Swift
+Objective-C
+C
+C++
+C#
+Go
+Golang
+Rust
+Ruby
+PHP
+Perl
+Scala
+R
+MATLAB
+Dart
+Elixir
+Haskell
+Lua
+SQL
+PL/SQL
+T-SQL
+PL/pgSQL
+Bash
+PowerShell
+Solidity
+COBOL
+VBA
+JavaScript
+TypeScript
+HTML5
+CSS3
+Sass
+SCSS
+Less
+
+# Frontend
+React
+React Native
+Next.js
+Remix
+Gatsby
+Vue
+Nuxt
+Angular
+AngularJS
+Svelte
+SvelteKit
+Solid
+jQuery
+Redux
+Redux Toolkit
+Zustand
+MobX
+Tailwind
+Tailwind CSS
+Bootstrap
+Material UI
+MUI
+Chakra UI
+Storybook
+Webpack
+Vite
+Babel
+Flutter
+Ionic
+Expo
+Electron
+WebGL
+Three.js
+
+# Backend and frameworks
+Node.js
+Express
+NestJS
+Fastify
+Django
+Flask
+FastAPI
+Spring
+Spring Boot
+.NET
+ASP.NET
+Laravel
+Rails
+Ruby on Rails
+GraphQL
+gRPC
+REST APIs
+WebSockets
+Kafka
+RabbitMQ
+Celery
+Microservices
+Serverless
+
+# Data
+PostgreSQL
+MySQL
+MariaDB
+SQLite
+SQL Server
+MS SQL
+Oracle
+MongoDB
+Redis
+Cassandra
+DynamoDB
+Elasticsearch
+Snowflake
+BigQuery
+Databricks
+Spark
+Hadoop
+Airflow
+dbt
+Pandas
+NumPy
+Power BI
+Tableau
+Excel
+Supabase
+Firebase
+Firebase Firestore
+Prisma
+Sequelize
+TypeORM
+SQLAlchemy
+Neon
+
+# Cloud and DevOps
+AWS
+Azure
+Azure DevOps
+GCP
+Google Cloud
+Heroku
+Vercel
+Netlify
+Render
+Cloudflare
+Docker
+Docker Compose
+Kubernetes
+Terraform
+Ansible
+Jenkins
+GitHub Actions
+GitLab CI
+CircleCI
+CI/CD
+Linux
+Nginx
+Apache
+
+# Testing
+Jest
+Vitest
+Mocha
+Cypress
+Playwright
+Selenium
+pytest
+JUnit
+Testing Library
+Postman
+
+# AI and data science
+TensorFlow
+PyTorch
+Keras
+scikit-learn
+Hugging Face
+LangChain
+LlamaIndex
+OpenAI
+ChatGPT
+GPT-4
+Claude
+Claude API
+Ollama
+FAISS
+Pinecone
+Chroma
+sentence-transformers
+RAG
+LLMs
+MCP
+Model Context Protocol (MCP)
+computer vision
+NLP
+
+# 3D, games and XR
+Unity
+Unreal Engine
+Unreal
+Blender
+Maya
+3ds Max
+Substance Painter
+Twinmotion
+Godot
+AR/VR
+JigSpace
+
+# Tools and platforms
+Git
+GitHub
+GitLab
+Bitbucket
+Jira
+Confluence
+Figma
+Agile
+Scrum
+Kanban
+Salesforce
+SAP
+PeopleSoft
+Shopify
+WordPress
+Cloudinary
+Stripe
+n8n
+Zapier
+Leaflet
+zod
+JWT
+OAuth
+SSO

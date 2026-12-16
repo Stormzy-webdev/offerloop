@@ -1,0 +1,30 @@
+# Match score, verdict and contact-chance rules.
+#
+# Change any number here and bump `version`: every score stores the version
+# it was calculated with, so old scores can still be explained.
+
+version = "1"
+
+# How much each part of the advert counts. Met = 1, partly met = 0.5,
+# missing = 0. A part's points = its average x its weight. If the advert has
+# nothing in a part, that weight is shared across the others in proportion.
+[weights]
+must = 50
+experience = 20
+location_eligibility = 15
+nice = 15
+
+[verdict]
+apply_at = 70              # 70 and above: Apply
+apply_with_changes_at = 50 # 50-69: Apply with changes; below 50: Skip
+dealbreaker_cap = 40       # a dealbreaker caps the score here and means Skip
+
+# Estimated chance of hearing back. Shown as Low / Fair / Good, labelled
+# "Estimate", never as a percentage.
+[contact_chance]
+good_min_score = 70        # Good needs at least this score...
+good_max_days = 7          # ...and a posting at most this many days old
+low_below_score = 50       # Low below this score
+low_after_days = 21        # Low if posted more than this many days ago
+unknown_days = 14          # what an unknown posting date counts as (between 8 and 21)
+referral_bonus_levels = 1  # a referral or contact raises the estimate this many levels
