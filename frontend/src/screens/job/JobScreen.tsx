@@ -8,6 +8,7 @@ import { JobHeader } from "./JobHeader";
 import { History } from "./History";
 import { Notes } from "./Notes";
 import { PeopleCard } from "./PeopleCard";
+import { PrepareCard } from "./PrepareCard";
 import { ScorePanel } from "./ScorePanel";
 import { SendBar } from "./SendBar";
 import { TailoredPanel } from "./TailoredPanel";
@@ -169,6 +170,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
           {view.tailored && <Steps view={view} />}
           <div className="job-columns">
             <div className="job-side">
+              {["replied", "interview", "offer"].includes(view.job.status) && <PrepareCard view={view} />}
               <ScorePanel score={view.score} requirements={view.requirements} />
               <GapsPanel view={view} onChanged={load} />
               <PeopleCard jobId={view.job.id} contactHint={view.job.contact_person} />

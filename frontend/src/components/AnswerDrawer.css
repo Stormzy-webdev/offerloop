@@ -63,3 +63,36 @@
 .drawer-add button {
   justify-self: start;
 }
+
+/* Keyboard shortcuts overlay (shares the backdrop with the drawer). */
+.shortcuts-backdrop {
+  justify-content: center;
+  align-items: center;
+}
+.shortcuts {
+  width: min(460px, 92vw);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.shortcuts dl {
+  margin: var(--space-4) 0 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.shortcuts dl div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+.shortcuts dt {
+  display: flex;
+  gap: var(--space-1);
+}
+.shortcuts dd {
+  margin: 0;
+  color: var(--text-muted);
+}

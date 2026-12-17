@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { VersionHistory } from "./VersionHistory";
 import { api, type Contact, type Fact, type FactKind, type FactVersion } from "../api/client";
 import "./MasterCV.css";
 
@@ -184,6 +185,16 @@ export function MasterCV() {
           Save contact details
         </button>
       </section>
+
+      <VersionHistory
+        currentId={version?.id}
+        canRestore={!factsDirty}
+        onRestored={(restored) => {
+          setVersion(restored);
+          setFacts(restored.facts);
+          setMessage({ tone: "ok", text: `Restored. Saved as version ${restored.id}.` });
+        }}
+      />
 
       {SECTIONS.map((section) => {
         const topLevel = facts.filter((f) => f.kind === section.kind && f.parent === null);

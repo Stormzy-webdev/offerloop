@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, type Summary, type Usage } from "./api/client";
 import { AnswerDrawer } from "./components/AnswerDrawer";
+import { ShortcutsHelp } from "./components/ShortcutsHelp";
 import { Jobs } from "./screens/Jobs";
 import { MasterCV } from "./screens/MasterCV";
 import { Pipeline } from "./screens/Pipeline";
@@ -59,6 +60,17 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
   const [summary, setSummary] = useState<Summary | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [answersOpen, setAnswersOpen] = useState(false);
+  const [keysOpen, setKeysOpen] = useState(false);
+
+  // "?" opens the shortcuts list, unless you're typing in a box.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (event.key === "?" && !["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) setKeysOpen((open) => !open);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     const load = () => {
@@ -125,6 +137,7 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
       </div>
     </header>
     {answersOpen && <AnswerDrawer onClose={() => setAnswersOpen(false)} />}
+    {keysOpen && <ShortcutsHelp onClose={() => setKeysOpen(false)} />}
     </>
   );
 }

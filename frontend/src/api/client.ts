@@ -508,6 +508,8 @@ export const api = {
   saveFacts: (facts: Fact[], note: string) =>
     request<FactVersion>("/cv/facts", { method: "PUT", ...json({ facts, note }) }),
   getFactVersions: () => request<FactVersionSummary[]>("/cv/versions"),
+  getVersionChanges: (id: number) => request<string[]>(`/cv/versions/${id}/changes`),
+  restoreVersion: (id: number) => request<FactVersion>(`/cv/versions/${id}/restore`, { method: "POST" }),
   getContact: () => request<Contact>("/cv/contact"),
   saveContact: (contact: Contact) => request<Contact>("/cv/contact", { method: "PUT", ...json(contact) }),
 
