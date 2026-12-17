@@ -18,6 +18,7 @@ from .config import scoring_config
 from .cv.facts import FactSet, get_version
 from .domain.factcheck import FactChecker, LineCheck
 from .domain.freshness import Freshness, freshness
+from .exports import Export, latest_export
 from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
 from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
 from .questions import Question, open_questions
@@ -64,6 +65,7 @@ class JobView(BaseModel):
     tailored: TailoredCV | None = None
     best_projects: list[BestProjectView] = []
     questions: list[Question] = []
+    export: Export | None = None      # the newest PDF made for this job
 
 
 def freshness_info(job: Job, today: date) -> FreshnessInfo:
@@ -100,7 +102,8 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
         return None
     today = local_now().date()
     info = freshness_info(job, today)
-    view = JobView(job=job, freshness=info, duplicates=find_duplicates(conn, job), analysis=latest_for_job(conn, job_id))
+    view = JobView(job=job, freshness=info, duplicates=find_duplicates(conn, job), analysis=latest_for_job(conn, job_id),
+                   export=latest_export(conn, job_id))
     analysis = view.analysis
     if analysis is None or analysis.status != "done" or analysis.reply is None:
         return view
@@ -147,4 +150,13 @@ def job_list(conn: sqlite3.Connection) -> list[JobListItem]:
     for job in list_jobs(conn):
         total, verdict = latest.get(job.id, (None, None))
         items.append(JobListItem(job=job, score=round(total) if total is not None else None, verdict=verdict))
+
+    # Jobs still to apply for come first, newest posting at the top (a job with no
+    # posting date counts from when it was pasted); applied jobs go to the bottom.
+    def order(item: JobListItem) -> tuple[bool, str]:
+        return (item.job.status == "applied", item.job.date_posted or item.job.created_at[:10])
+
+    items.sort(key=lambda item: item.job.id, reverse=True)       # tie-break: most recently pasted first
+    items.sort(key=lambda item: order(item)[1], reverse=True)     # newest posting first
+    items.sort(key=lambda item: order(item)[0])                  # applied last (sort is stable)
     return items

@@ -19,6 +19,7 @@ from . import APP_NAME, __version__
 from .ai.claude_code import ClaudeCodeEngine
 from .ai.engine import AIEngine
 from .api import cv as cv_api
+from .api import exports as exports_api
 from .api import jobs as jobs_api
 from .api import settings as settings_api
 from .db import open_and_migrate
@@ -60,6 +61,7 @@ def create_app(paths: DataPaths | None = None, engine_factory: Callable[[], AIEn
     app.include_router(cv_api.router)
     app.include_router(jobs_api.router)
     app.include_router(settings_api.router)
+    app.include_router(exports_api.router)
 
     # Must be last: it catches every path the routes above don't.
     _mount_frontend(app)

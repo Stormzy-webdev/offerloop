@@ -1,0 +1,75 @@
+"""CV PDF, export and "applied" tests, using the fictional demo person and advert.
+
+These print real PDFs with installed Edge, so they're skipped on a machine without it.
+"""
+
+import io
+import shutil
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from pypdf import PdfReader
+
+from offerloop.exports import file_name
+from offerloop.main import create_app
+from offerloop.paths import DataPaths
+from test_demo_fixture import _load_demo_module
+
+EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+pytestmark = pytest.mark.skipif(not EDGE.exists() and not shutil.which("msedge"), reason="needs Microsoft Edge")
+
+
+@pytest.fixture
+def demo(tmp_path):
+    job_id = _load_demo_module().load(tmp_path)
+    with TestClient(create_app(paths=DataPaths(tmp_path))) as client:
+        yield client, job_id, tmp_path
+
+
+def test_file_name_is_safe():
+    assert file_name("Thandi Mokoena", "Junior Full Stack Developer (React/Node)") == \
+        "Thandi_Mokoena_CV_Junior_Full_Stack_Developer_React_Node.pdf"
+    assert file_name("Thandi Mokoena", None) == "Thandi_Mokoena_CV.pdf"
+
+
+def test_pdf_is_made_readable_and_uses_reviewed_wording(demo):
+    client, job_id, folder = demo
+    tailored = client.get(f"/api/jobs/{job_id}").json()["tailored"]
+    # Accept the REST API rewording (l4); leave the blocked "5 interns" line (l5) unreviewed.
+    client.patch(f"/api/tailored/{tailored['id']}/lines/l4", json={"action": "accept"})
+
+    export = client.post(f"/api/jobs/{job_id}/pdf").json()
+    assert export["file"] == "Thandi_Mokoena_CV_Junior_Full_Stack_Developer.pdf"
+    assert export["pages"] <= 2 and export["readability"]["ok"], export["readability"]
+
+    pdf = (folder / "exports" / export["file"]).read_bytes()
+    text = " ".join((page.extract_text() or "") for page in PdfReader(io.BytesIO(pdf)).pages)
+    flat = " ".join(text.split())
+    assert "Built a REST API in FastAPI" in flat          # accepted suggestion
+    assert "Led a team of 3 interns" in flat              # blocked suggestion: original wording
+    assert "5 interns" not in flat and "TypeScript" not in flat
+    assert "PROFESSIONAL EXPERIENCE" in flat and "Lantern Logistics" in flat
+
+    # The view remembers the export, and the file can be opened.
+    assert client.get(f"/api/jobs/{job_id}").json()["export"]["file"] == export["file"]
+    assert client.get(f"/api/exports/{export['file']}").headers["content-type"] == "application/pdf"
+    assert client.get("/api/exports/..%2Foffer loop.db").status_code == 404
+
+
+def test_mark_applied_and_undo(demo):
+    client, job_id, folder = demo
+    assert client.post(f"/api/jobs/{job_id}/applied").status_code == 409  # no PDF yet
+    client.post(f"/api/jobs/{job_id}/pdf")
+
+    job = client.post(f"/api/jobs/{job_id}/applied").json()
+    assert job["status"] == "applied" and job["applied_at"] and job["follow_up_on"]
+    sent = list((folder / "exports" / "sent").glob("*.pdf"))
+    assert len(sent) == 1
+    assert client.post(f"/api/jobs/{job_id}/applied").status_code == 409  # not twice
+
+    job = client.delete(f"/api/jobs/{job_id}/applied").json()
+    assert job["status"] == "saved" and job["applied_at"] is None and job["follow_up_on"] is None
+    assert not list((folder / "exports" / "sent").glob("*.pdf"))
+    events = [e for e in client.get(f"/api/jobs/{job_id}/events").json() if e["type"] == "applied"]
+    assert events[0]["undone_at"]

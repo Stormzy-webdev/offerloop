@@ -1,0 +1,166 @@
+"""Making the CV PDF for a job, and marking the job as applied.
+
+Export: build the page from the latest tailored CV, print it, check it, save
+it as <Name>_CV_<Role>.pdf in private/exports, and keep a snapshot row with
+the exact HTML. Making the PDF again overwrites the file and adds a new snapshot.
+
+Applied: copy the latest export to private/exports/sent/, so the CV you
+sent is kept even if you make a new PDF later, then set the follow-up date.
+Undo puts the job back exactly as it was.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sqlite3
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from .analyses import get_analysis
+from .cv.contact import get_contact
+from .cv.facts import FactSet, get_version
+from .events import record_event
+from .jobs import Job, get_job
+from .paths import DataPaths
+from .pdf.document import from_tailored
+from .pdf.readability import Readability, check
+from .pdf.render import render
+from .tailoring import latest_tailored_cv
+from .usage import local_now
+
+FOLLOW_UP_DAYS = 7
+
+
+class ExportError(Exception):
+    """Why a PDF can't be made or a job can't be marked applied; shown to the user."""
+
+
+class Export(BaseModel):
+    snapshot_id: int
+    file: str                 # file name inside the exports folder
+    pages: int
+    cut: list[str]            # lines left out to fit two pages
+    readability: Readability
+    created_at: str
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _safe(text: str) -> str:
+    """Letters, digits and underscores only, so the name works everywhere: "Junior Dev (React)" -> "Junior_Dev_React"."""
+    return re.sub(r"[^A-Za-z0-9]+", "_", text).strip("_")
+
+
+def file_name(person: str, role: str | None) -> str:
+    name = _safe(person) or "CV"
+    role_part = _safe(role or "")[:50].strip("_")
+    return f"{name}_CV_{role_part}.pdf" if role_part else f"{name}_CV.pdf"
+
+
+def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths) -> Export:
+    job = get_job(conn, job_id)
+    if job is None:
+        raise ExportError("Job not found.")
+    row = conn.execute("SELECT id, analysis_id FROM tailored_cvs WHERE job_id = ? ORDER BY id DESC LIMIT 1",
+                       (job_id,)).fetchone()
+    if row is None:
+        raise ExportError("Analyse this job first: the PDF is made from its tailored CV.")
+    cv = latest_tailored_cv(conn, row["analysis_id"])
+    analysis = get_analysis(conn, row["analysis_id"])
+    assert cv is not None and analysis is not None and analysis.reply is not None
+    version = get_version(conn, cv.fact_version_id)
+    contact = get_contact(conn)
+    if not contact.name:
+        raise ExportError("Add your name and contact details on the Master CV screen first.")
+
+    doc = from_tailored(cv, FactSet(facts=version.facts if version else []), contact)
+    rendered = render(doc, analysis.reply.relevance_order)
+    readability = check(rendered.pdf, doc)
+
+    paths.exports.mkdir(parents=True, exist_ok=True)
+    name = file_name(contact.name, job.title)
+    target = paths.exports / name
+    try:
+        target.write_bytes(rendered.pdf)
+    except PermissionError:
+        raise ExportError(f"{name} is open in another program. Close it and try again.")
+
+    created = _now()
+    cursor = conn.execute(
+        "INSERT INTO cv_snapshots (job_id, tailored_cv_id, html, pdf_path, cut_items_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        (job_id, cv.id, rendered.html, str(target), json.dumps(rendered.cut), created),
+    )
+    conn.commit()
+    snapshot_id = int(cursor.lastrowid or 0)
+    record_event(conn, job_id, "pdf_made", {"snapshot_id": snapshot_id, "file": name, "pages": rendered.pages,
+                                            "cut": len(rendered.cut), "readable": readability.ok,
+                                            "problems": readability.problems})
+    return Export(snapshot_id=snapshot_id, file=name, pages=rendered.pages, cut=rendered.cut,
+                  readability=readability, created_at=created)
+
+
+def latest_export(conn: sqlite3.Connection, job_id: int) -> Export | None:
+    """The newest PDF made for a job, if its file still exists."""
+    row = conn.execute("SELECT * FROM cv_snapshots WHERE job_id = ? AND pdf_path IS NOT NULL ORDER BY id DESC LIMIT 1",
+                       (job_id,)).fetchone()
+    if row is None:
+        return None
+    path = Path(row["pdf_path"])
+    event = conn.execute("SELECT data_json FROM events WHERE type = 'pdf_made' AND json_extract(data_json, '$.snapshot_id') = ?",
+                         (row["id"],)).fetchone()
+    data = json.loads(event["data_json"]) if event else {}
+    return Export(snapshot_id=row["id"], file=path.name, pages=data.get("pages", 0),
+                  cut=json.loads(row["cut_items_json"]), created_at=row["created_at"],
+                  readability=Readability(ok=data.get("readable", True), problems=data.get("problems", [])))
+
+
+def mark_applied(conn: sqlite3.Connection, job_id: int, paths: DataPaths) -> Job:
+    job = get_job(conn, job_id)
+    if job is None:
+        raise ExportError("Job not found.")
+    if job.status == "applied":
+        raise ExportError("This job is already marked as applied.")
+    export = latest_export(conn, job_id)
+    if export is None:
+        raise ExportError("Make the PDF first, so Offerloop can keep a copy of the CV you sent.")
+    source = paths.exports / export.file
+    if not source.is_file():
+        raise ExportError("The PDF file is missing. Make the PDF again.")
+
+    # Keep the exact CV that was sent, even if a new PDF is made later.
+    today = local_now().date()
+    sent_dir = paths.exports / "sent"
+    sent_dir.mkdir(parents=True, exist_ok=True)
+    sent = sent_dir / f"{today.isoformat()}_job{job_id}_{export.file}"
+    shutil.copy2(source, sent)
+
+    follow_up = today + timedelta(days=FOLLOW_UP_DAYS)
+    conn.execute("UPDATE jobs SET status = 'applied', applied_at = ?, follow_up_on = ? WHERE id = ?",
+                 (_now(), follow_up.isoformat(), job_id))
+    conn.commit()
+    record_event(conn, job_id, "applied", {"snapshot_id": export.snapshot_id, "sent_file": str(sent),
+                                           "previous_status": job.status, "follow_up_on": follow_up.isoformat()})
+    return get_job(conn, job_id)  # type: ignore[return-value]
+
+
+def undo_applied(conn: sqlite3.Connection, job_id: int) -> Job:
+    row = conn.execute("SELECT id, data_json FROM events WHERE job_id = ? AND type = 'applied' AND undone_at IS NULL "
+                       "ORDER BY id DESC LIMIT 1", (job_id,)).fetchone()
+    if row is None:
+        raise ExportError("This job isn't marked as applied.")
+    data = json.loads(row["data_json"])
+    conn.execute("UPDATE jobs SET status = ?, applied_at = NULL, follow_up_on = NULL WHERE id = ?",
+                 (data.get("previous_status", "saved"), job_id))
+    conn.execute("UPDATE events SET undone_at = ? WHERE id = ?", (_now(), row["id"]))
+    conn.commit()
+    # The copy in exports/sent is removed too: nothing was sent after all.
+    sent = Path(data.get("sent_file", ""))
+    if sent.is_file():
+        sent.unlink()
+    return get_job(conn, job_id)  # type: ignore[return-value]
