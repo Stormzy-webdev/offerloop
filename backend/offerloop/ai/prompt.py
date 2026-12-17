@@ -17,7 +17,7 @@ from ..cv.facts import FactSet
 from .engine import Prompt
 from .schema import reply_json_schema
 
-PROMPT_VERSION = "4"  # 4: bullets never repeat headings; coding and deployment bullets are kept. 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
+PROMPT_VERSION = "5"  # 5: questions already answered are listed, never asked again. 4: bullets never repeat headings; coding and deployment bullets are kept. 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
 
 SYSTEM_PROMPT = """\
 You help one job seeker decide whether to apply for a job and tailor their CV to it.
@@ -48,7 +48,8 @@ in the posting's words, shortened. Duties count too, not just requirements.
 - Never treat a skill as met because the posting asks for it. If the facts do not show it, it is a real gap,
   and it stays out of the CV.
 - If the candidate probably has something that is not in the facts (it would follow from their
-  projects or jobs), add a yes/no question to ask_user instead of assuming.
+  projects or jobs), add a yes/no question to ask_user instead of assuming. Never ask anything listed
+  under ALREADY ANSWERED, in any wording, and never ask about something a fact already covers.
 
 Tailored CV rules. These are checked by code, and lines that break them are blocked:
 - Only facts. You may choose, reorder, shorten and reword facts. Never invent a skill, number, tool,
@@ -103,7 +104,7 @@ def _compact_facts(facts: FactSet) -> list[dict]:
     return out
 
 
-def build_prompt(job_text: str, facts: FactSet, model: str) -> Prompt:
+def build_prompt(job_text: str, facts: FactSet, model: str, answered: list[tuple[str, str]] | None = None) -> Prompt:
     """Only approved facts go to Claude. Contact details are never sent: they aren't needed."""
     system = SYSTEM_PROMPT.format(banned=", ".join(banned_words()))
     facts_json = json.dumps(_compact_facts(facts.approved()), ensure_ascii=False, indent=1)
@@ -117,6 +118,10 @@ def build_prompt(job_text: str, facts: FactSet, model: str) -> Prompt:
         f"{job_text.strip()}\n"
         "</job_posting>\n"
     )
+    if answered:
+        # Questions the candidate already answered: a "yes" is now a fact, a "no" means they don't have it.
+        lines = "\n".join(f"- {question} -> {answer}" for question, answer in answered)
+        user += f"\nALREADY ANSWERED (do not ask these again, in any wording):\n{lines}\n"
     return Prompt(system=system, user=user, schema=reply_json_schema(), model=model)
 
 

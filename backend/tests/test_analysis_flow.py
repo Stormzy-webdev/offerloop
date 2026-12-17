@@ -457,3 +457,40 @@ def test_left_out_bullets_can_be_added_back_and_removed(make_client):
     assert client.delete(f"/api/tailored/{tid}/lines/l1").status_code == 409   # Claude's lines can't be removed
     removed = client.delete(f"/api/tailored/{tid}/lines/{line['id']}").json()
     assert not any(ln["fact_ids"] == ["job.lantern.b2"] for ln in removed["lines"])
+
+
+def test_a_plain_yes_is_not_saved_as_a_fact(make_client):
+    reply = valid_reply()
+    reply["ask_user"] = [{"question": "Have you written a README for any of your projects?", "why": "Docs"}]
+    client, job_id, view = analysed_job(make_client, reply)
+    question = view["questions"][0]
+    for text in ("Yes", "yes i have", "Did it"):
+        assert client.post(f"/api/fact-questions/{question['id']}/answer", json={"answer": "yes", "fact_text": text}).status_code == 422
+    ok = client.post(f"/api/fact-questions/{question['id']}/answer",
+                     json={"answer": "yes", "fact_text": "Wrote the README for each of my GitHub projects"})
+    assert ok.status_code == 200
+
+
+def test_a_reworded_question_you_answered_is_not_asked_again(make_client):
+    first = valid_reply()
+    first["ask_user"] = [{"question": "Have you written documentation, such as a README or a how-to guide, for your projects?", "why": ""}]
+    again = valid_reply()
+    again["ask_user"] = [{"question": "Have you written documentation such as a README, API guide or how-to walkthrough for any of your projects?", "why": ""}]
+    client = make_client(FakeEngine([first, again]))
+    one = new_job(client, "Junior Developer at Acme. Docs matter here.")
+    wait_for(client, client.post(f"/api/jobs/{one}/analyse").json()["id"])
+    question = client.get(f"/api/jobs/{one}").json()["questions"][0]
+    client.post(f"/api/fact-questions/{question['id']}/answer", json={"answer": "no"})
+
+    two = new_job(client, "Web Developer at Bayside. Also wants documentation.")
+    wait_for(client, client.post(f"/api/jobs/{two}/analyse").json()["id"])
+    assert client.get(f"/api/jobs/{two}").json()["questions"] == []       # same question, other words
+
+
+def test_answered_questions_are_sent_to_claude():
+    from offerloop.ai.prompt import build_prompt
+    from offerloop.cv.facts import Fact, FactSet
+    prompt = build_prompt("An advert", FactSet(facts=[Fact(key="profile", kind="profile", text="Dev")]), "sonnet",
+                          [("Have you used Docker?", "no")])
+    assert "ALREADY ANSWERED" in prompt.user and "- Have you used Docker? -> no" in prompt.user
+    assert "ALREADY ANSWERED" in prompt.system   # the rule that refers to it

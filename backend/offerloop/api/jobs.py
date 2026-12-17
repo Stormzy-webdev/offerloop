@@ -29,7 +29,7 @@ from ..jobs import Duplicate, Job, delete_job, find_duplicates, get_job, set_not
 from ..jobs import create_job as create_job_row
 from ..jobview import JobListItem, JobView, job_list, job_view
 from ..postprocess import finish_analysis
-from ..questions import QuestionError, answer_question
+from ..questions import QuestionError, answer_question, answered_questions
 from ..settings import get_settings
 from ..tailoring import (LineError, TailoredCV, accept_all, add_fact_line, apply_action, get_tailored_cv, headline_action,
                          remove_added_line)
@@ -231,7 +231,7 @@ def manual_prompt(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> di
     version = current_version(conn)
     if version is None:
         raise HTTPException(status_code=409, detail="Add your master CV facts before analysing a job.")
-    prompt = build_prompt(job.raw_text, FactSet(facts=version.facts), get_settings(conn).model)
+    prompt = build_prompt(job.raw_text, FactSet(facts=version.facts), get_settings(conn).model, answered_questions(conn))
     return {"text": manual_prompt_text(prompt)}
 
 

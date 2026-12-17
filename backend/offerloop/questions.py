@@ -8,6 +8,7 @@ by its normalised text, so the same question is never asked twice:
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from datetime import datetime, timezone
 
@@ -39,11 +40,16 @@ def store_questions(conn: sqlite3.Connection, asked: list[AskUser]) -> None:
 
 
 def open_questions(conn: sqlite3.Connection, asked: list[AskUser]) -> list[Question]:
-    """The questions from this analysis that haven't been answered yet."""
+    """The questions from this analysis that haven't been answered yet.
+
+    A question worded differently from one you already answered (Claude rephrases them)
+    counts as answered too, so you aren't asked the same thing again.
+    """
+    done = [question for question, _ in answered_questions(conn, limit=500)]
     result = []
     for item in asked:
         row = conn.execute("SELECT * FROM fact_questions WHERE question_norm = ?", (normalise_text(item.question),)).fetchone()
-        if row and row["answer"] is None:
+        if row and row["answer"] is None and not any(similar(item.question, earlier) for earlier in done):
             result.append(Question(id=row["id"], question=row["question"], answer=None))
     return result
 
@@ -59,8 +65,11 @@ def answer_question(conn: sqlite3.Connection, question_id: int, answer: str, fac
         raise QuestionError("Question not found.")
     new_key = None
     if answer == "yes":
-        if not fact_text or not fact_text.strip():
-            raise QuestionError("Describe it in a short line, so it can become a fact.")
+        text = (fact_text or "").strip()
+        # It becomes a line Claude can use on your CV, so "yes" alone isn't enough: say what you did.
+        if len(text.split()) < 4 or text.lower().rstrip(".!") in {"yes", "yes i have", "yes i did", "yes i would"}:
+            raise QuestionError("Write what you did as a CV line, for example: \"Wrote the README for each of my "
+                                "GitHub projects.\" A plain yes can't go on a CV.")
         version = current_version(conn)
         facts = list(version.facts) if version else []
         used = {f.key for f in facts}
@@ -76,3 +85,28 @@ def answer_question(conn: sqlite3.Connection, question_id: int, answer: str, fac
     )
     conn.commit()
     return new_key
+
+
+# Words too common to tell two questions apart.
+_STOP = {"have", "your", "you", "used", "with", "such", "from", "that", "this", "them", "ever", "any", "for",
+         "and", "the", "for", "example", "projects", "project", "work", "while", "something", "like", "other"}
+
+
+def _words(question: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9+#.]+", question.lower()) if len(w) >= 3 and w not in _STOP}
+
+
+def similar(a: str, b: str, at: float = 0.6) -> bool:
+    """Claude rewords a question each time it asks it. Two questions are the same if most of the
+    shorter one's meaningful words are in the other (overlap coefficient)."""
+    wa, wb = _words(a), _words(b)
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / min(len(wa), len(wb)) >= at
+
+
+def answered_questions(conn: sqlite3.Connection, limit: int = 40) -> list[tuple[str, str]]:
+    """(question, answer) pairs you've answered, newest first: sent to Claude so it doesn't ask again."""
+    rows = conn.execute("SELECT question, answer FROM fact_questions WHERE answer IS NOT NULL ORDER BY answered_at DESC LIMIT ?",
+                        (limit,)).fetchall()
+    return [(r["question"], r["answer"]) for r in rows]

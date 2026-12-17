@@ -25,6 +25,7 @@ from .cv.facts import FactSet, get_version
 from .db import connect
 from .jobs import get_job
 from .postprocess import finish_analysis
+from .questions import answered_questions
 from .settings import get_settings
 from .usage import calls_today, finish_call, record_call
 
@@ -120,7 +121,8 @@ class AnalysisWorker:
             version = get_version(conn, analysis.fact_version_id)
             assert job is not None and version is not None
             settings = get_settings(conn)
-            prompt = build_prompt(job.raw_text, FactSet(facts=version.facts), analysis.model or settings.model)
+            prompt = build_prompt(job.raw_text, FactSet(facts=version.facts), analysis.model or settings.model,
+                                  answered_questions(conn))
 
             self.current_id = analysis_id
             mark_running(conn, analysis_id)
