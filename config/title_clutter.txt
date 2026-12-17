@@ -1,0 +1,29 @@
+﻿# Lines that are website clutter, not a job title (case-insensitive, whole line).
+# Used only to guess a title for a job that hasn't been analysed yet.
+home
+jobs
+my network
+messaging
+notifications
+skip to main content
+easy apply
+apply
+apply now
+save
+saved
+share
+about the job
+about us
+show more
+show less
+see more
+promoted
+actively recruiting
+reposted
+new
+sign in
+join now
+log in
+back to results
+similar jobs
+people also viewed

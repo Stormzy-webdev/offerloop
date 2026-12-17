@@ -17,9 +17,12 @@ from .analyses import Analysis, latest_for_job
 from .config import scoring_config
 from .cv.contact import get_contact
 from .cv.facts import FactSet, current_version, get_version
+from .cv.diff import describe, fact_diff
+from .events import job_events
 from .domain.factcheck import FactChecker, LineCheck
 from .domain.freshness import Freshness, freshness
 from .exports import Export, latest_export
+from .domain.title_guess import guess_title
 from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
 from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
 from .questions import Question, open_questions
@@ -83,6 +86,8 @@ class JobView(BaseModel):
     # The Master CV was saved again after this analysis, so the tailored CV may
     # be missing new facts. Re-analysing uses the new version.
     cv_changed: bool = False
+    cv_changes: list[str] = []            # what changed, in words ("Skills: Frontend changed")
+    cv_changes_touch_cv: bool = False     # a changed or removed fact is one this tailored CV used
     outreach: OutreachView | None = None
     own_headline: str = ""  # from your contact details; the PDF uses it unless you accept the tailored one
 
@@ -115,6 +120,12 @@ def _best_projects(reply: AnalysisReply, facts: FactSet) -> list[BestProjectView
     return views
 
 
+def _dismissed_for(conn: sqlite3.Connection, job_id: int, version_id: int) -> bool:
+    """Was the "Master CV changed" banner dismissed for this version? (A newer edit shows it again.)"""
+    return any(e["type"] == "cv_change_dismissed" and e["data"].get("fact_version_id") == version_id
+               for e in job_events(conn, job_id))
+
+
 def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
     job = get_job(conn, job_id)
     if job is None:
@@ -140,10 +151,21 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
     view.own_headline = get_contact(conn).headline or ""
     now_version = current_version(conn)
     view.cv_changed = now_version is not None and now_version.id != analysis.fact_version_id
+    diff = None
+    if view.cv_changed and now_version is not None:
+        if _dismissed_for(conn, job_id, now_version.id):
+            view.cv_changed = False   # "Not now" was clicked for exactly this Master CV version
+        else:
+            now_facts = FactSet(facts=now_version.facts)
+            diff = fact_diff(facts, now_facts)
+            view.cv_changes = describe(diff, facts, now_facts)
     view.requirements = reply.requirements
     view.injection_flags = reply.injection_flags
     tailored = latest_tailored_cv(conn, analysis.id)
     view.tailored = refresh_checks(conn, tailored, facts) if tailored else None
+    if diff is not None and view.tailored is not None:
+        used = {key for line in view.tailored.lines for key in line.fact_ids}
+        view.cv_changes_touch_cv = diff.touches(used)
     view.best_projects = _best_projects(reply, facts)
     if reply.outreach.note_draft.strip():
         every_fact = [fact.key for fact in facts.approved().facts]
@@ -165,6 +187,7 @@ class JobListItem(BaseModel):
     verdict: str | None
     follow_up_due: bool = False
     closes_in_days: int | None = None  # only for jobs not applied for yet
+    title_guess: str | None = None     # first title-like line of the advert; only while title is empty
 
 
 def job_list(conn: sqlite3.Connection) -> list[JobListItem]:
@@ -187,6 +210,7 @@ def job_list(conn: sqlite3.Connection) -> list[JobListItem]:
             verdict=verdict,
             follow_up_due=follow_up_due(job),
             closes_in_days=closes_in_days(job) if job.status == "saved" else None,
+            title_guess=None if job.title else guess_title(job.raw_text),
         ))
 
     # Jobs still to apply for come first, newest posting at the top (a job with no

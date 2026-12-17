@@ -172,6 +172,7 @@ export interface JobListItem {
   verdict: Verdict | null;
   follow_up_due: boolean;
   closes_in_days: number | null; // only for jobs not applied for yet
+  title_guess: string | null; // a guess from the pasted text while the title is empty
 }
 
 // ---- Tracking: statuses after applying, follow-ups, the weekly goal ---------------
@@ -374,7 +375,9 @@ export interface Outreach {
 }
 
 export interface JobView {
-  cv_changed: boolean; // the Master CV was saved again after this analysis
+  cv_changed: boolean; // the Master CV was saved again after this analysis (and the banner isn't dismissed)
+  cv_changes: string[]; // what changed, in words
+  cv_changes_touch_cv: boolean; // a changed or removed fact is one this tailored CV used
   outreach: Outreach | null;
   own_headline: string; // from your contact details
   job: Job;
@@ -427,6 +430,7 @@ export const api = {
   getJob: (id: number) => request<JobView>(`/jobs/${id}`),
   editJob: (id: number, changes: Partial<Record<EditableJobField, string | null>>) =>
     request<Job>(`/jobs/${id}`, { method: "PATCH", ...json(changes) }),
+  dismissCvChange: (id: number) => request<{ ok: boolean }>(`/jobs/${id}/cv-change/dismiss`, { method: "POST" }),
   deleteJob: (id: number) => request<{ ok: boolean }>(`/jobs/${id}`, { method: "DELETE" }),
   saveNotes: (id: number, text: string) => request<Job>(`/jobs/${id}/notes`, { method: "PUT", ...json({ text }) }),
   /** Every job as a spreadsheet (a plain link: the browser downloads it). */

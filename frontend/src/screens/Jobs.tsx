@@ -150,6 +150,7 @@ export function Jobs() {
             })}
           </div>
         )}
+        {!query && tab === "todo" && <AnalyseWaiting jobs={jobs} queue={queue} onQueued={refresh} />}
         <ol className="rail-list">
           {shown.map((item) => (
             <li key={item.job.id}>
@@ -175,6 +176,77 @@ export function Jobs() {
   );
 }
 
+/**
+ * "Analyse n waiting jobs": for when several adverts are saved but not analysed.
+ * Still a deliberate click, and it shows what it will cost (Claude calls left
+ * today) before anything runs. The queue then works through them one at a time.
+ */
+function AnalyseWaiting({ jobs, queue, onQueued }: { jobs: JobListItem[]; queue: QueueItem[]; onQueued: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const [left, setLeft] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
+
+  const waiting = jobs.filter(
+    (item) =>
+      item.job.status === "saved" &&
+      item.score === null &&
+      (item.closes_in_days === null || item.closes_in_days >= 0) &&
+      !queue.some((q) => q.job_id === item.job.id),
+  );
+  if (waiting.length < 2 && !message) return null;
+
+  async function ask() {
+    setMessage("");
+    try {
+      const usage = await api.getUsage();
+      setLeft(Math.max(usage.limit - usage.used_today - queue.length, 0));
+      setAsking(true);
+    } catch {
+      setMessage("Couldn't check your Claude usage.");
+    }
+  }
+
+  async function start() {
+    const batch = waiting.slice(0, left ?? 0);   // newest first, as listed; never more than today's calls left
+    setAsking(false);
+    for (const item of batch) {
+      try {
+        await api.analyse(item.job.id);
+      } catch (failure) {
+        setMessage(failure instanceof Error ? failure.message : "Couldn't queue a job.");
+        break;
+      }
+    }
+    onQueued();
+  }
+
+  if (asking && left !== null) {
+    const count = Math.min(waiting.length, left);
+    return (
+      <div className="analyse-waiting" role="alertdialog" aria-label="Confirm analysing waiting jobs">
+        {count === 0 ? (
+          <p className="small">You've used all of today's Claude calls. Try again after the limit resets.</p>
+        ) : (
+          <p className="small">
+            This analyses <strong>{count}</strong> {count === 1 ? "job" : "jobs"} and uses {count} of your {left} Claude calls left today.
+            {waiting.length > count && ` ${waiting.length - count} more will wait.`}
+          </p>
+        )}
+        <div className="analyse-waiting-actions">
+          {count > 0 && <button className="primary" onClick={() => void start()}>Analyse {count}</button>}
+          <button className="quiet" onClick={() => setAsking(false)}>Cancel</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="analyse-waiting">
+      {waiting.length >= 2 && <button onClick={() => void ask()}>Analyse {waiting.length} waiting jobs</button>}
+      {message && <p className="small error-text" role="alert">{message}</p>}
+    </div>
+  );
+}
+
 /** One job in the rail: a score tile, the title, and one line about where it stands. */
 function RailItem({ item, waiting }: { item: JobListItem; waiting?: QueueItem }) {
   const { job, score, verdict } = item;
@@ -188,9 +260,11 @@ function RailItem({ item, waiting }: { item: JobListItem; waiting?: QueueItem })
         <span className="score-tile empty">{waiting ? "…" : "new"}</span>
       )}
       <span className="rail-text">
-        <span className="rail-title">{job.title || "Untitled job"}</span>
+        <span className={`rail-title${!job.title && item.title_guess ? " guessed" : ""}`} title={!job.title && item.title_guess ? "Guessed from the pasted text. Analyse to read it properly." : undefined}>
+          {job.title || item.title_guess || "Untitled job"}
+        </span>
         <span className="rail-meta">
-          {job.company || "Company not read yet"}
+          {job.company || (item.title_guess && !job.title ? "not analysed yet" : "Company not read yet")}
           <RailState item={item} waiting={waiting} />
         </span>
       </span>

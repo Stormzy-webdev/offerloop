@@ -354,3 +354,27 @@ def test_a_newer_master_cv_flags_the_analysis(make_client):
     edited[0]["text"] = edited[0].get("text", "") + " Also enjoys pairing."
     client.put("/api/cv/facts", json={"facts": edited})  # saves a new version
     assert client.get(f"/api/jobs/{job_id}").json()["cv_changed"] is True
+
+
+def test_cv_change_banner_says_what_changed_and_can_be_dismissed(make_client):
+    client, job_id, _ = analysed_job(make_client)
+    edited = [dict(f) for f in FIXTURE["facts"]]
+    edited[0]["text"] = edited[0].get("text", "") + " Also enjoys pairing."
+    client.put("/api/cv/facts", json={"facts": edited})
+    view = client.get(f"/api/jobs/{job_id}").json()
+    assert view["cv_changed"] and view["cv_changes"] and "changed" in view["cv_changes"][0]
+    cited = {key for line in view["tailored"]["lines"] for key in line["fact_ids"]}
+    assert view["cv_changes_touch_cv"] is (edited[0]["key"] in cited)   # only facts the CV used count
+
+    # Changing a fact the tailored CV does use is flagged as touching it.
+    used = next(f for f in edited if f["key"] in cited and f["kind"] == "bullet")
+    used["text"] += " (updated)"
+    client.put("/api/cv/facts", json={"facts": edited})
+    assert client.get(f"/api/jobs/{job_id}").json()["cv_changes_touch_cv"] is True
+
+    client.post(f"/api/jobs/{job_id}/cv-change/dismiss")
+    assert client.get(f"/api/jobs/{job_id}").json()["cv_changed"] is False
+
+    edited[0]["text"] += " More."
+    client.put("/api/cv/facts", json={"facts": edited})   # a newer edit shows the banner again
+    assert client.get(f"/api/jobs/{job_id}").json()["cv_changed"] is True

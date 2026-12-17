@@ -145,9 +145,14 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
       {done && view.cv_changed && view.job.status === "saved" && (
         <div className="notice cv-changed" role="status">
           <span>
-            <strong>Your Master CV changed after this analysis.</strong> Re-analyse to use your new facts. The score
-            and tailored lines start again; it uses one Claude call.
+            <strong>Your Master CV changed after this analysis.</strong>{" "}
+            {view.cv_changes.length > 0 && <>{view.cv_changes.join(" · ")}. </>}
+            {view.cv_changes_touch_cv
+              ? "Some of these are facts this tailored CV uses, so it may be out of date. "
+              : "None of them are used in this tailored CV, so it is still accurate. "}
+            Re-analysing uses one Claude call and starts the score and lines again.
           </span>
+          <button className="quiet" onClick={async () => { await api.dismissCvChange(view.job.id); await load(); }}>Not now</button>
           <button onClick={async () => { await api.analyse(view.job.id); await load(); onChanged(); }}>Re-analyse</button>
         </div>
       )}

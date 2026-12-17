@@ -31,6 +31,11 @@ def tech_terms() -> tuple[str, ...]:
 
 
 @cache
+def title_clutter() -> frozenset[str]:
+    return frozenset(line.lower() for line in _lines("title_clutter.txt"))
+
+
+@cache
 def term_aliases() -> dict[str, list[str]]:
     """Canonical name -> other spellings."""
     with open(CONFIG_DIR / "term_aliases.toml", "rb") as f:

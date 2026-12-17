@@ -152,6 +152,16 @@ def remove_job(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> dict:
     return {"ok": True}
 
 
+@router.post("/jobs/{job_id}/cv-change/dismiss")
+def dismiss_cv_change(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> dict:
+    """"Not now" on the Master CV changed banner. A later edit of the Master CV shows it again."""
+    _job_or_404(conn, job_id)
+    version = current_version(conn)
+    if version is not None:
+        record_event(conn, job_id, "cv_change_dismissed", {"fact_version_id": version.id})
+    return {"ok": True}
+
+
 @router.get("/jobs/{job_id}/events")
 def events(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> list[dict]:
     _job_or_404(conn, job_id)
