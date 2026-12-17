@@ -87,3 +87,14 @@ def test_last_page_fill_measures_how_far_down_the_text_reaches():
     full = print_pdf(f"<html><body>{lines}</body></html>")
     reader = PdfReader(io.BytesIO(full))
     assert len(reader.pages) == 1 and last_page_fill(reader) > 0.6
+
+
+def test_fit_to_one_page_cuts_until_it_fits(demo):
+    """"Fit to one page" (?pages=1): the demo CV is one page already, so squeezing changes nothing but must work."""
+    client, job_id, _ = demo
+    tailored = client.get(f"/api/jobs/{job_id}").json()["tailored"]
+    client.patch(f"/api/tailored/{tailored['id']}/lines/l4", json={"action": "accept"})
+    one = client.post(f"/api/jobs/{job_id}/pdf?pages=1").json()
+    assert one["pages"] == 1 and 0 < one["last_page_fill"] <= 1
+    assert client.get(f"/api/jobs/{job_id}").json()["export"]["last_page_fill"] == one["last_page_fill"]
+    assert client.post(f"/api/jobs/{job_id}/pdf?pages=3").status_code == 422

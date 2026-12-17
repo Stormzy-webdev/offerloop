@@ -60,6 +60,8 @@ export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
   }
 
   const open = !applied && !skipped;
+  // A second page that's mostly empty looks unfinished: offer to squeeze it onto one (cuts the least relevant bullets).
+  const halfEmpty = open && exported !== null && exported.pages === 2 && exported.last_page_fill < 0.5;
   return (
     <div className="actionbar" role="region" aria-label="Send">
       <div className="actionbar-status">
@@ -73,6 +75,14 @@ export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
               {exported.cut.length > 0 && <> · <span title={exported.cut.join("\n")}>{exported.cut.length} cut to fit</span></>}
               {!exported.readability.ok && <> · <span className="caution-text" title={exported.readability.problems.join("\n")}>check before sending</span></>}
             </span>
+            {halfEmpty && (
+              <span className="small">
+                <span className="caution-text">Page 2 is {Math.round(exported.last_page_fill * 100)}% full.</span>{" "}
+                <button className="quiet" disabled={busy !== ""} onClick={() => run("pdf", () => api.makePdf(job.id, 1))}>
+                  Fit to one page
+                </button>
+              </span>
+            )}
           </>
         ) : toReview.length > 0 ? (
           <>

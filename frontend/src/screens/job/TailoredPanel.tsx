@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, isBlocked, type CVLine, type LineAction, type TailoredCV } from "../../api/client";
+import { api, isBlocked, type CVLine, type LineAction, type RuleResult, type TailoredCV } from "../../api/client";
 import { wordDiff } from "./diff";
 
 const SECTION_NAMES: Record<string, string> = {
@@ -45,9 +45,10 @@ function Tracked({ before, after }: { before: string; after: string }) {
  * the PDF in its original wording. Accept all and Make PDF are in the action
  * bar at the bottom of the screen (SendBar).
  */
-export function TailoredPanel({ tailored, ownHeadline, onChange }: {
+export function TailoredPanel({ tailored, ownHeadline, rules, onChange }: {
   tailored: TailoredCV;
   ownHeadline: string;
+  rules: RuleResult[];
   onChange: (cv: TailoredCV) => void;
 }) {
   const [error, setError] = useState("");
@@ -107,6 +108,7 @@ export function TailoredPanel({ tailored, ownHeadline, onChange }: {
         <span className="muted small">
           {changed} of {tailored.lines.length} lines changed
         </span>
+        <RulesChip rules={rules} />
         {toReview.length > 0 && (
           <span className="keys-hint muted small">
             <kbd>J</kbd> <kbd>K</kbd> move · <kbd>A</kbd> accept · <kbd>O</kbd> keep original
@@ -129,6 +131,40 @@ export function TailoredPanel({ tailored, ownHeadline, onChange }: {
         ))}
       </div>
     </section>
+  );
+}
+
+/**
+ * "Rules 5/7": how many of your tailoring rules the CV follows right now.
+ * Click for the checklist; a failed rule says what to fix. These only advise.
+ */
+function RulesChip({ rules }: { rules: RuleResult[] }) {
+  const [open, setOpen] = useState(false);
+  if (rules.length === 0) return null;
+  const passed = rules.filter((rule) => rule.ok).length;
+  return (
+    <span className="rules">
+      <button
+        className={`chip rules-chip ${passed === rules.length ? "all" : "some"}`}
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+      >
+        Rules {passed}/{rules.length}
+      </button>
+      {open && (
+        <ul className="rules-list" aria-label="Tailoring rules">
+          {rules.map((rule) => (
+            <li key={rule.id} className={rule.ok ? "ok" : "fail"}>
+              <span className="rule-mark" aria-hidden="true">{rule.ok ? "✓" : "!"}</span>
+              <span>
+                {rule.label}
+                {!rule.ok && rule.detail && <span className="rule-detail">{rule.detail}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </span>
   );
 }
 

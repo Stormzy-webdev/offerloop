@@ -364,6 +364,7 @@ export interface Export {
   cut: string[];
   readability: Readability;
   created_at: string;
+  last_page_fill: number; // how far down the last page the text reaches (0 empty, 1 full)
 }
 
 /** A message to the recruiter, drafted by Claude and fact-checked. Offerloop never sends it. */
@@ -374,12 +375,20 @@ export interface Outreach {
   check: LineCheck;
 }
 
+export interface RuleResult {
+  id: string;
+  label: string;
+  ok: boolean;
+  detail: string; // what to fix, when not ok
+}
+
 export interface JobView {
   cv_changed: boolean; // the Master CV was saved again after this analysis (and the banner isn't dismissed)
   cv_changes: string[]; // what changed, in words
   cv_changes_touch_cv: boolean; // a changed or removed fact is one this tailored CV used
   outreach: Outreach | null;
   own_headline: string; // from your contact details
+  rules: RuleResult[]; // your tailoring rules, checked on the wording that will go in the PDF
   job: Job;
   freshness: FreshnessInfo;
   duplicates: Duplicate[];
@@ -453,7 +462,7 @@ export const api = {
   acceptAll: (tailoredId: number) =>
     request<{ tailored: TailoredCV; left_blocked: number }>(`/tailored/${tailoredId}/accept-all`, { method: "POST" }),
 
-  makePdf: (jobId: number) => request<Export>(`/jobs/${jobId}/pdf`, { method: "POST" }),
+  makePdf: (jobId: number, pages = 2) => request<Export>(`/jobs/${jobId}/pdf?pages=${pages}`, { method: "POST" }),
   /** Where the browser can open a made PDF (a plain link, so it opens in a new tab). */
   exportUrl: (file: string) => `/api/exports/${encodeURIComponent(file)}`,
   openExportsFolder: () => request<{ ok: boolean }>("/exports/open-folder", { method: "POST" }),

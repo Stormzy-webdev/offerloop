@@ -67,7 +67,7 @@ def check(pdf: bytes, doc: CVDocument, max_pages: int = 2) -> Readability:
     if len(reader.pages) > max_pages:
         problems.append(f"The CV is {len(reader.pages)} pages; it should be at most {max_pages}.")
     fill = last_page_fill(reader)
-    if fill < MIN_LAST_PAGE_FILL:
+    if len(reader.pages) > 1 and fill < MIN_LAST_PAGE_FILL:   # a one-page CV is as long as it needs to be
         problems.append(
             f"Page {len(reader.pages)} is only about {round(fill * 100)}% full. Accept more suggestions or add a "
             "bullet back to fill it, or shorten the CV to fit fewer pages."

@@ -1,0 +1,26 @@
+# Checks run on the tailored CV (the wording that will actually go in the PDF).
+# They flag, never block: the fact check blocks, these only advise.
+
+[headline]
+min_skills = 2          # skills named after the job title in the headline
+max_skills = 3
+
+[profile]
+min_words = 25
+max_words = 75
+
+[junior]
+# Words in the job title that make it a junior role (then the skills list stays short).
+title_words = ["junior", "graduate", "intern", "entry", "trainee"]
+max_skill_groups = 4
+
+[built]
+# Word starts that show you built or coded something ("built", "develop", "implement"...).
+verb_starts = ["built", "build", "develop", "coded", "code ", "coding", "implement", "wrote", "write",
+               "creat", "design", "shipped", "ship", "programm", "automat", "engineer", "launch", "deploy"]
+
+[ai_dev]
+# If the advert contains any of these, the CV should mention building with Claude Code.
+advert_words = ["ai-assisted", "ai assisted", "copilot", "cursor", "claude", "ai coding", "ai tools",
+                "llm", "generative ai", "agentic"]
+cv_phrase = "claude code"

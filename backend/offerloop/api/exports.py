@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import sqlite3
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 
 from ..exports import Export, ExportError, export_pdf, mark_applied, undo_applied
@@ -17,10 +17,10 @@ router = APIRouter(prefix="/api", tags=["exports"])
 
 
 @router.post("/jobs/{job_id}/pdf")
-def make_pdf(job_id: int, request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Export:
+def make_pdf(job_id: int, request: Request, pages: int = Query(2, ge=1, le=2), conn: sqlite3.Connection = Depends(get_db)) -> Export:
     # A plain `def` route: FastAPI runs it in a worker thread, which Playwright's sync API needs.
     try:
-        return export_pdf(conn, job_id, request.app.state.paths)
+        return export_pdf(conn, job_id, request.app.state.paths, max_pages=pages)
     except (ExportError, PdfError) as error:
         raise HTTPException(status_code=409, detail=str(error))
 

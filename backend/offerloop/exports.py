@@ -11,6 +11,7 @@ Undo puts the job back exactly as it was.
 
 from __future__ import annotations
 
+import io
 import json
 import re
 import shutil
@@ -19,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from pydantic import BaseModel
+from pypdf import PdfReader
 
 from .analyses import get_analysis
 from .cv.contact import get_contact
@@ -27,7 +29,7 @@ from .events import record_event
 from .jobs import Job, get_job
 from .paths import DataPaths
 from .pdf.document import from_tailored
-from .pdf.readability import Readability, check
+from .pdf.readability import Readability, check, last_page_fill
 from .pdf.render import render
 from .tailoring import final_headline, latest_tailored_cv
 from .usage import local_now
@@ -48,6 +50,16 @@ class Export(BaseModel):
     cut: list[str]            # lines left out to fit two pages
     readability: Readability
     created_at: str
+    last_page_fill: float = 1.0   # how far down the last page the text reaches (0 empty, 1 full)
+
+
+def _fill_of(pdf: bytes | Path) -> float:
+    """last_page_fill of a PDF given as bytes or a path; 1.0 (no warning) if it can't be read."""
+    try:
+        reader = PdfReader(io.BytesIO(pdf) if isinstance(pdf, bytes) else str(pdf))
+        return last_page_fill(reader)
+    except Exception:
+        return 1.0
 
 
 def _now() -> str:
@@ -65,7 +77,8 @@ def file_name(person: str, role: str | None) -> str:
     return f"{name}_CV_{role_part}.pdf" if role_part else f"{name}_CV.pdf"
 
 
-def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths) -> Export:
+def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths, max_pages: int = 2) -> Export:
+    """Make the PDF. max_pages=1 cuts the least relevant bullets until the CV fits one page."""
     job = get_job(conn, job_id)
     if job is None:
         raise ExportError("Job not found.")
@@ -84,8 +97,8 @@ def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths) -> Expor
     # The headline under your name: the tailored one if you accepted it, else your own.
     contact = contact.model_copy(update={"headline": final_headline(cv, contact.headline)})
     doc = from_tailored(cv, FactSet(facts=version.facts if version else []), contact)
-    rendered = render(doc, analysis.reply.relevance_order)
-    readability = check(rendered.pdf, doc)
+    rendered = render(doc, analysis.reply.relevance_order, max_pages=max_pages)
+    readability = check(rendered.pdf, doc, max_pages=max_pages)
 
     paths.exports.mkdir(parents=True, exist_ok=True)
     name = file_name(contact.name, job.title)
@@ -106,7 +119,7 @@ def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths) -> Expor
                                             "cut": len(rendered.cut), "readable": readability.ok,
                                             "problems": readability.problems})
     return Export(snapshot_id=snapshot_id, file=name, pages=rendered.pages, cut=rendered.cut,
-                  readability=readability, created_at=created)
+                  readability=readability, created_at=created, last_page_fill=_fill_of(rendered.pdf))
 
 
 def latest_export(conn: sqlite3.Connection, job_id: int) -> Export | None:
@@ -121,7 +134,8 @@ def latest_export(conn: sqlite3.Connection, job_id: int) -> Export | None:
     data = json.loads(event["data_json"]) if event else {}
     return Export(snapshot_id=row["id"], file=path.name, pages=data.get("pages", 0),
                   cut=json.loads(row["cut_items_json"]), created_at=row["created_at"],
-                  readability=Readability(ok=data.get("readable", True), problems=data.get("problems", [])))
+                  readability=Readability(ok=data.get("readable", True), problems=data.get("problems", [])),
+                  last_page_fill=_fill_of(path) if path.is_file() else 1.0)
 
 
 def mark_applied(conn: sqlite3.Connection, job_id: int, paths: DataPaths) -> Job:

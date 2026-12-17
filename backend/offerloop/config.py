@@ -68,3 +68,19 @@ class ScoringConfig(BaseModel):
 def scoring_config() -> ScoringConfig:
     with open(CONFIG_DIR / "scoring.toml", "rb") as f:
         return ScoringConfig.model_validate(tomllib.load(f))
+
+
+class TailoringRules(BaseModel):
+    """Thresholds and word lists for the tailored-CV rules checklist (config/tailoring.toml)."""
+
+    headline: dict[str, int]
+    profile: dict[str, int]
+    junior: dict
+    built: dict
+    ai_dev: dict
+
+
+@cache
+def tailoring_rules() -> TailoringRules:
+    with open(CONFIG_DIR / "tailoring.toml", "rb") as f:
+        return TailoringRules.model_validate(tomllib.load(f))

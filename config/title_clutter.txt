@@ -1,4 +1,4 @@
-﻿# Lines that are website clutter, not a job title (case-insensitive, whole line).
+# Lines that are website clutter, not a job title (case-insensitive, whole line).
 # Used only to guess a title for a job that hasn't been analysed yet.
 home
 jobs

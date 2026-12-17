@@ -172,6 +172,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
               <TailoredPanel
                 tailored={view.tailored}
                 ownHeadline={view.own_headline}
+                rules={view.rules}
                 onChange={(tailored) => setView({ ...view, tailored })}
               />
             )}

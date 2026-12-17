@@ -880,3 +880,55 @@ kbd {
   border-color: var(--negative);
   color: var(--negative);
 }
+
+/* ---- Rules checklist chip ---------------------------------------------------- */
+
+.rules {
+  position: relative;
+}
+button.rules-chip {
+  min-height: 0;
+  cursor: pointer;
+  border: 0;
+}
+button.rules-chip.all {
+  color: var(--positive);
+  background: var(--positive-tint);
+}
+button.rules-chip.some {
+  color: var(--caution);
+  background: var(--caution-tint);
+}
+.rules-list {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  width: 380px;
+  margin: 0;
+  padding: var(--space-3);
+  list-style: none;
+  display: grid;
+  gap: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: var(--text-sm);
+}
+.rules-list li {
+  display: flex;
+  gap: var(--space-2);
+}
+.rule-mark {
+  flex: none;
+  width: 18px;
+  text-align: center;
+  font-weight: 700;
+}
+.rules-list .ok .rule-mark { color: var(--positive); }
+.rules-list .fail .rule-mark { color: var(--caution); }
+.rule-detail {
+  display: block;
+  color: var(--text-muted);
+}

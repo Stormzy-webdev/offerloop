@@ -124,14 +124,14 @@ def _least_relevant(doc: CVDocument, relevance: list[str]):
     return max(candidates, key=lambda c: (rank.get(c[2].fact_key, len(rank) + 1), position[id(c[2])]))
 
 
-def render(doc: CVDocument, relevance: list[str], max_rounds: int = 25) -> Rendered:
-    """Render, cutting the least relevant bullets until the CV fits on two pages."""
+def render(doc: CVDocument, relevance: list[str], max_pages: int = MAX_PAGES, max_rounds: int = 40) -> Rendered:
+    """Render, cutting the least relevant bullets until the CV fits on max_pages pages (two by default)."""
     cut: list[str] = []
     for _ in range(max_rounds):
         page_html = to_html(doc)
         pdf = print_pdf(page_html)
         pages = page_count(pdf)
-        if pages <= MAX_PAGES:
+        if pages <= max_pages:
             return Rendered(pdf=pdf, html=page_html, pages=pages, cut=cut)
         choice = _least_relevant(doc, relevance)
         if choice is None:

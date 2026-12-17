@@ -23,6 +23,7 @@ from .domain.factcheck import FactChecker, LineCheck
 from .domain.freshness import Freshness, freshness
 from .exports import Export, latest_export
 from .domain.title_guess import guess_title
+from .domain.rules import RuleResult, check_rules
 from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
 from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
 from .questions import Question, open_questions
@@ -90,6 +91,7 @@ class JobView(BaseModel):
     cv_changes_touch_cv: bool = False     # a changed or removed fact is one this tailored CV used
     outreach: OutreachView | None = None
     own_headline: str = ""  # from your contact details; the PDF uses it unless you accept the tailored one
+    rules: list[RuleResult] = []   # your tailoring rules, checked on the wording that will go in the PDF
 
 
 def freshness_info(job: Job, today: date) -> FreshnessInfo:
@@ -166,6 +168,8 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
     if diff is not None and view.tailored is not None:
         used = {key for line in view.tailored.lines for key in line.fact_ids}
         view.cv_changes_touch_cv = diff.touches(used)
+    if view.tailored is not None:
+        view.rules = check_rules(view.tailored, facts, job.title or reply.job.title, job.raw_text, view.own_headline)
     view.best_projects = _best_projects(reply, facts)
     if reply.outreach.note_draft.strip():
         every_fact = [fact.key for fact in facts.approved().facts]
