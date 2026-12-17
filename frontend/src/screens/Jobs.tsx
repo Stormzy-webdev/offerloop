@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import { api, STATUS_LABEL, type JobListItem, type QueueItem, type Summary, type Verdict } from "../api/client";
 import { usePasteAnywhere } from "../hooks/usePasteAnywhere";
@@ -48,6 +48,19 @@ export function Jobs() {
   }, []);
 
   useEffect(refresh, [refresh]);
+
+  // "/" jumps to the search box (as on GitHub and Gmail), unless you're typing somewhere.
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement;
+      if (event.key !== "/" || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // While anything is waiting or running, check the queue every 2 seconds.
   useEffect(() => {
@@ -105,7 +118,14 @@ export function Jobs() {
         )}
         <label className="rail-search">
           <span className="visually-hidden">Search jobs</span>
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search title or company" />
+          <input
+            ref={searchRef}
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setSearch("")}
+            placeholder="Search title or company  ( / )"
+          />
         </label>
         {!query && (
           <div className="rail-tabs" role="tablist" aria-label="Show jobs">
