@@ -130,3 +130,12 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
+/* A faded orange reads as brown and looks broken. A primary button that
+   can't be used yet drops to the plain style instead: "nothing to do yet". */
+button.primary:disabled {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--text-muted);
+  font-weight: 400;
+  opacity: 1;
+}
