@@ -527,7 +527,9 @@ kbd {
   position: relative; /* above the white page */
 }
 
+/* align-self: a tall margin note doesn't stretch the line's tint; the page behind stays continuous. */
 .paper {
+  align-self: start;
   margin: 0;
   padding: 3px 44px;
   font-family: var(--font-paper);
@@ -839,4 +841,20 @@ kbd {
     position: static;
     max-height: none;
   }
+}
+
+/* ---- Notes ---------------------------------------------------------------------- */
+
+.notes h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.notes textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+.job-notes-alone {
+  max-width: 760px;
 }

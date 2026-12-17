@@ -4,6 +4,7 @@ import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem } from "../
 import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
 import { GapsPanel } from "./GapsPanel";
 import { JobHeader } from "./JobHeader";
+import { Notes } from "./Notes";
 import { ScorePanel } from "./ScorePanel";
 import { SendBar } from "./SendBar";
 import { TailoredPanel } from "./TailoredPanel";
@@ -149,6 +150,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
             <div className="job-side">
               <ScorePanel score={view.score} requirements={view.requirements} />
               <GapsPanel view={view} onChanged={load} />
+              <Notes job={view.job} onSaved={(job) => setView({ ...view, job })} />
             </div>
             {view.tailored && (
               <TailoredPanel
@@ -169,11 +171,16 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
           )}
         </>
       ) : (
-        <AnalysePanel
-          jobId={view.job.id}
-          analysis={analysis}
-          onStarted={async () => { await load(); onChanged(); }}
-        />
+        <>
+          <AnalysePanel
+            jobId={view.job.id}
+            analysis={analysis}
+            onStarted={async () => { await load(); onChanged(); }}
+          />
+          <div className="job-notes-alone">
+            <Notes job={view.job} onSaved={(job) => setView({ ...view, job })} />
+          </div>
+        </>
       )}
     </div>
   );

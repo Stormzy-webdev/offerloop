@@ -12,6 +12,26 @@ function shortDate(iso: string): string {
 }
 
 /**
+ * A short, polite check-in to send yourself, a week after applying. Built
+ * from the job's own details in code (no Claude call), so nothing in it can
+ * be made up. "Lindiwe Dube, Talent Partner" becomes "Hi Lindiwe".
+ */
+export function followUpMessage(job: Job): string {
+  const firstName = job.contact_person?.split(/[,(]/)[0]?.trim().split(/\s+/)[0];
+  const role = job.title ? `the ${job.title} role` : "the role";
+  const at = job.company ? ` at ${job.company}` : "";
+  const when = job.applied_at ? ` on ${new Date(job.applied_at).toLocaleDateString("en-ZA", { day: "numeric", month: "long" })}` : "";
+  return [
+    `Hi ${firstName || "there"},`,
+    "",
+    `I applied for ${role}${at}${when} and wanted to check in. I'm still very interested, and I'm happy to send anything else that would help.`,
+    "",
+    "Thank you for your time.",
+    "Kind regards",
+  ].join("\n");
+}
+
+/**
  * Under the job title, once you've decided: when you applied, what happened
  * since (reply, interview, ...), and the follow-up reminder. Shown for every
  * job that isn't "to do", analysed or not.
@@ -19,6 +39,7 @@ function shortDate(iso: string): string {
 export function TrackingBar({ job, onChanged }: { job: Job; onChanged: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
@@ -72,7 +93,14 @@ export function TrackingBar({ job, onChanged }: { job: Job; onChanged: () => Pro
       {followUpDue && (
         <span className="tracking-due">
           <strong>Time to follow up.</strong> Send a short check-in yourself, then
-          <button disabled={busy} onClick={() => run(() => api.followUp(job.id, "done"))}>Done</button>
+          <button
+            className="quiet"
+            onClick={() => void navigator.clipboard.writeText(followUpMessage(job)).then(() => setCopied(true))}
+            title={followUpMessage(job)}
+          >
+            {copied ? "Message copied" : "Copy a message"}
+          </button>
+          <button className="primary" disabled={busy} onClick={() => run(() => api.followUp(job.id, "done"))}>Done</button>
           <button className="quiet" disabled={busy} onClick={() => run(() => api.followUp(job.id, "snooze"))} title="Remind me in 3 days">
             Later
           </button>

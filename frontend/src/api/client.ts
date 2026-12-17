@@ -156,6 +156,8 @@ export interface Job {
   applied_at: string | null;
   follow_up_on: string | null;
   user_edits: string[];
+  /** Private notes; never sent to Claude. */
+  notes: string;
 }
 
 /** Job fields the user may correct by hand (jobs.EDITABLE on the backend). */
@@ -425,6 +427,9 @@ export const api = {
   getJob: (id: number) => request<JobView>(`/jobs/${id}`),
   editJob: (id: number, changes: Partial<Record<EditableJobField, string | null>>) =>
     request<Job>(`/jobs/${id}`, { method: "PATCH", ...json(changes) }),
+  saveNotes: (id: number, text: string) => request<Job>(`/jobs/${id}/notes`, { method: "PUT", ...json({ text }) }),
+  /** Every job as a spreadsheet (a plain link: the browser downloads it). */
+  applicationsCsvUrl: "/api/applications.csv",
 
   analyse: (jobId: number) => request<Analysis>(`/jobs/${jobId}/analyse`, { method: "POST" }),
   cancelAnalysis: (analysisId: number) => request<Analysis>(`/analyses/${analysisId}/cancel`, { method: "POST" }),

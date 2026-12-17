@@ -210,6 +210,14 @@ export function Settings() {
           </span>
         </div>
         <div className="quit-row">
+          <a className="button-link" href={api.applicationsCsvUrl} download>
+            Export to spreadsheet
+          </a>
+          <span className="muted small">
+            Every job with its status, score, dates and notes, as a CSV file for Excel or Google Sheets.
+          </span>
+        </div>
+        <div className="quit-row">
           <button onClick={() => void quit()} disabled={!canQuit}>
             Quit Offerloop
           </button>

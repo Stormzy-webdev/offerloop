@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from ..ai.engine import AIError
@@ -23,7 +23,8 @@ from ..analyses import (
 )
 from ..cv.facts import FactSet, current_version, get_version
 from ..events import job_events, record_event
-from ..jobs import Duplicate, Job, find_duplicates, get_job, update_fields
+from ..csv_export import applications_csv
+from ..jobs import Duplicate, Job, find_duplicates, get_job, set_notes, update_fields
 from ..jobs import create_job as create_job_row
 from ..jobview import JobListItem, JobView, job_list, job_view
 from ..postprocess import finish_analysis
@@ -92,6 +93,29 @@ def new_job(body: NewJob, conn: sqlite3.Connection = Depends(get_db)) -> NewJobR
 @router.get("/jobs")
 def all_jobs(conn: sqlite3.Connection = Depends(get_db)) -> list[JobListItem]:
     return job_list(conn)
+
+
+@router.get("/applications.csv")
+def export_csv(conn: sqlite3.Connection = Depends(get_db)) -> Response:
+    """Every job as a spreadsheet; the browser downloads it."""
+    return Response(
+        content=applications_csv(conn),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="offerloop-applications.csv"'},
+    )
+
+
+class Notes(BaseModel):
+    text: str
+
+
+@router.put("/jobs/{job_id}/notes")
+def save_notes(job_id: int, body: Notes, conn: sqlite3.Connection = Depends(get_db)) -> Job:
+    _job_or_404(conn, job_id)
+    try:
+        return set_notes(conn, job_id, body.text)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
 
 
 @router.get("/jobs/{job_id}")

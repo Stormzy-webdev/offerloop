@@ -37,6 +37,7 @@ class Job(BaseModel):
     applied_at: str | None
     follow_up_on: str | None
     user_edits: list[str]
+    notes: str = ""  # private; never sent to Claude
 
 
 class Duplicate(BaseModel):
@@ -100,6 +101,19 @@ def update_fields(conn: sqlite3.Connection, job_id: int, changes: dict[str, str 
         conn.execute(f"UPDATE jobs SET {field} = ? WHERE id = ?", (value or None, job_id))  # field is whitelisted
         edits.add(field)
     conn.execute("UPDATE jobs SET user_edits_json = ? WHERE id = ?", (json.dumps(sorted(edits)), job_id))
+    conn.commit()
+    return get_job(conn, job_id)  # type: ignore[return-value]
+
+
+NOTES_MAX = 5000
+
+
+def set_notes(conn: sqlite3.Connection, job_id: int, text: str) -> Job:
+    """Replace the job's private notes (trimmed). Not a hand edit of the advert, so not in user_edits."""
+    text = text.strip()
+    if len(text) > NOTES_MAX:
+        raise ValueError(f"Notes can be at most {NOTES_MAX} characters.")
+    conn.execute("UPDATE jobs SET notes = ? WHERE id = ?", (text, job_id))
     conn.commit()
     return get_job(conn, job_id)  # type: ignore[return-value]
 
