@@ -19,6 +19,10 @@ export interface AnalysisReply {
    */
   relevance_order: string[];
   /**
+   * A short cover note for the application, under 150 words, first person, facts only: names the role, the two strongest matches, and one honest sentence on the top gap
+   */
+  cover_note?: string;
+  /**
    * @maxItems 2
    */
   best_projects: [] | [BestProject] | [BestProject, BestProject];

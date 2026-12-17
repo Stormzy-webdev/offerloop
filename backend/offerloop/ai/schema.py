@@ -19,7 +19,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 
 
 class _Strict(BaseModel):
@@ -121,6 +121,12 @@ class AnalysisReply(_Strict):
     tailored_cv: TailoredCV
     relevance_order: list[str] = Field(
         description="Fact keys of bullets and projects in the tailored CV, most relevant first. Used to cut to 2 pages."
+    )
+    # Default "" so analyses saved before this field existed still load.
+    cover_note: str = Field(
+        default="",
+        description="A short cover note for the application, under 150 words, first person, facts only: names the role, "
+        "the two strongest matches, and one honest sentence on the top gap",
     )
     best_projects: list[BestProject] = Field(max_length=2)
     project_order: list[str] = Field(description="Project fact keys in the order they should appear")

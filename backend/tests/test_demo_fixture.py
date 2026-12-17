@@ -60,3 +60,13 @@ def test_the_pdf_headline_is_the_suggestion_only_once_accepted():
     assert final_headline(cv, "Junior Web Developer") == "Junior Full Stack Developer"
     cv.headline_check = LineCheck(ok=False, problems=["x"], flags=[])
     assert final_headline(cv, "Junior Web Developer") == "Junior Web Developer"  # blocked: never used
+
+
+def test_cover_note_is_shown_and_fact_checked(tmp_path):
+    job_id = _load_demo_module().load(tmp_path)
+    with TestClient(create_app(paths=DataPaths(tmp_path))) as client:
+        note = client.get(f"/api/jobs/{job_id}").json()["cover_note"]
+        assert note["note"].startswith("Hello, I'd like to apply")
+        # It honestly names TypeScript as a gap, which the fact check reports; nothing else is flagged.
+        assert not note["check"]["ok"]
+        assert all("TypeScript" in problem for problem in note["check"]["problems"])

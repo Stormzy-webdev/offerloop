@@ -378,3 +378,29 @@ def test_cv_change_banner_says_what_changed_and_can_be_dismissed(make_client):
     edited[0]["text"] += " More."
     client.put("/api/cv/facts", json={"facts": edited})   # a newer edit shows the banner again
     assert client.get(f"/api/jobs/{job_id}").json()["cv_changed"] is True
+
+
+def test_reanalysing_keeps_the_decisions_you_already_made(make_client):
+    reply = with_lines(
+        ("Built a React dashboard used daily", ["job.lantern.b1"], "reworded"),
+        ("Wrote a FastAPI service backed by PostgreSQL", ["job.lantern.b2"], "reworded"),
+    )
+    client = make_client(FakeEngine([reply, reply]))
+    job_id = new_job(client, "Junior Developer at Acme. Posted 2 days ago.")
+    wait_for(client, client.post(f"/api/jobs/{job_id}/analyse").json()["id"])
+    first = client.get(f"/api/jobs/{job_id}").json()["tailored"]
+    accepted, kept = first["lines"][0]["id"], first["lines"][1]["id"]
+    client.patch(f"/api/tailored/{first['id']}/lines/{accepted}", json={"action": "accept"})
+    client.patch(f"/api/tailored/{first['id']}/lines/{kept}", json={"action": "reject"})
+
+    # A new Master CV version makes the second analysis a fresh one (not served from the cache).
+    edited = [dict(f) for f in FIXTURE["facts"]]
+    edited[0]["text"] = edited[0].get("text", "") + " Also enjoys pairing."
+    client.put("/api/cv/facts", json={"facts": edited})
+    wait_for(client, client.post(f"/api/jobs/{job_id}/analyse").json()["id"])
+
+    second = client.get(f"/api/jobs/{job_id}").json()["tailored"]
+    assert second["id"] != first["id"]
+    states = {line["proposed_text"]: line["state"] for line in second["lines"]}
+    assert states["Built a React dashboard used daily"] == "accepted"
+    assert states["Wrote a FastAPI service backed by PostgreSQL"] == "rejected"

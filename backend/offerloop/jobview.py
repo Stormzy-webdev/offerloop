@@ -90,6 +90,7 @@ class JobView(BaseModel):
     cv_changes: list[str] = []            # what changed, in words ("Skills: Frontend changed")
     cv_changes_touch_cv: bool = False     # a changed or removed fact is one this tailored CV used
     outreach: OutreachView | None = None
+    cover_note: OutreachView | None = None   # reuses the message shape: text in `note`, fact-checked
     own_headline: str = ""  # from your contact details; the PDF uses it unless you accept the tailored one
     rules: list[RuleResult] = []   # your tailoring rules, checked on the wording that will go in the PDF
 
@@ -178,6 +179,12 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
             linkedin_search=reply.outreach.linkedin_search,
             note=reply.outreach.note_draft.strip(),
             check=FactChecker(facts).check(reply.outreach.note_draft, every_fact, names_from=job.raw_text),
+        )
+    if reply.cover_note.strip():
+        every_fact = [fact.key for fact in facts.approved().facts]
+        view.cover_note = OutreachView(
+            contact_type="", linkedin_search="", note=reply.cover_note.strip(),
+            check=FactChecker(facts).check(reply.cover_note, every_fact, names_from=job.raw_text),
         )
     # Two questions at most: with more, people stop answering any of them.
     view.questions = open_questions(conn, reply.ask_user)[:MAX_QUESTIONS]

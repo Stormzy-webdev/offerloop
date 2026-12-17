@@ -1,6 +1,6 @@
 {
   "title": "AnalysisReply",
-  "x-schema-version": "2",
+  "x-schema-version": "3",
   "$defs": {
     "AskUser": {
       "additionalProperties": false,
@@ -363,6 +363,11 @@
         "type": "string"
       },
       "type": "array"
+    },
+    "cover_note": {
+      "default": "",
+      "description": "A short cover note for the application, under 150 words, first person, facts only: names the role, the two strongest matches, and one honest sentence on the top gap",
+      "type": "string"
     },
     "best_projects": {
       "items": {

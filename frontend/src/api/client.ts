@@ -387,6 +387,7 @@ export interface JobView {
   cv_changes: string[]; // what changed, in words
   cv_changes_touch_cv: boolean; // a changed or removed fact is one this tailored CV used
   outreach: Outreach | null;
+  cover_note: Outreach | null; // same shape as the recruiter message: the text is in `note`
   own_headline: string; // from your contact details
   rules: RuleResult[]; // your tailoring rules, checked on the wording that will go in the PDF
   job: Job;

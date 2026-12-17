@@ -120,6 +120,7 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
       )}
 
       {view.outreach && <RecruiterNote outreach={view.outreach} />}
+      {view.cover_note && <CoverNote note={view.cover_note} />}
     </section>
   );
 }
@@ -156,6 +157,39 @@ function RecruiterNote({ outreach }: { outreach: Outreach }) {
         </div>
       )}
       <button onClick={() => void copy()}>{copied ? "Copied" : "Copy message"}</button>
+    </>
+  );
+}
+
+/**
+ * A short cover note for the application, written from your facts. It names the one
+ * gap honestly, so the fact check may flag that tool: read the warning, it's expected.
+ */
+function CoverNote({ note }: { note: Outreach }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    await navigator.clipboard.writeText(note.note);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <>
+      <h3>Cover note</h3>
+      <blockquote className="note-draft">{note.note}</blockquote>
+      {!note.check.ok && (
+        <div className="notice caution">
+          <strong>Check before sending:</strong>
+          <ul>
+            {note.check.problems.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
+          <span className="muted small">A tool named here as something you haven't used yet is fine. Anything else should come out.</span>
+        </div>
+      )}
+      <button onClick={() => void copy()}>{copied ? "Copied" : "Copy cover note"}</button>
     </>
   );
 }

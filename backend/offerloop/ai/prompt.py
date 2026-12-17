@@ -17,7 +17,7 @@ from ..cv.facts import FactSet
 from .engine import Prompt
 from .schema import reply_json_schema
 
-PROMPT_VERSION = "2"  # 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
+PROMPT_VERSION = "3"  # 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
 
 SYSTEM_PROMPT = """\
 You help one job seeker decide whether to apply for a job and tailor their CV to it.
@@ -78,6 +78,10 @@ Tailored CV rules. These are checked by code, and lines that break them are bloc
 - reason: for every changed line, say in one short sentence what changed and which part of the
   posting it answers. These reasons are the list of changes shown to the candidate.
 - relevance_order lists the bullet and project keys you used, most relevant to this job first.
+
+cover_note: a short cover note under 150 words, first person, plain and specific. Name the role and company,
+give the two strongest matches between the facts and the posting, and add one honest sentence about the
+top gap (use the honest_answer you wrote for it). Facts only: no invented numbers, tools or experience.
 
 best_projects: the two project facts that best prove the candidate can do this job, with one
 sentence why and a first-person pitch of about 30 seconds spoken, using facts only.

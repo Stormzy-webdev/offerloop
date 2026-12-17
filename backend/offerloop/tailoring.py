@@ -114,11 +114,51 @@ def build_lines(reply: AnalysisReply, facts: FactSet) -> tuple[list[CVLine], Lin
     return lines, headline_check
 
 
+def _carry_over_decisions(old: TailoredCV, lines: list[CVLine], checker: FactChecker) -> int:
+    """Copy your Accept / Keep original / Edit decisions from the previous tailored CV.
+
+    A new line matches an old one when it has the same section, the same proposed wording
+    and the same facts, so only lines Claude produced again unchanged keep their state.
+    An edit is only kept if it still passes the fact check against the current facts.
+    Returns how many lines took over a decision.
+    """
+    def key(line: CVLine) -> tuple:
+        return (line.section, line.proposed_text.strip(), tuple(sorted(line.fact_ids)))
+
+    earlier = {key(line): line for line in old.lines if line.state != "proposed"}
+    carried = 0
+    for line in lines:
+        before = earlier.get(key(line))
+        if before is None or line.state != "proposed":
+            continue
+        if before.state == "rejected":
+            line.text, line.state = line.original_text, "rejected"
+        elif before.state in ("accepted", "edited"):
+            if before.state == "edited":
+                check = checker.check(before.text, line.fact_ids, free_label=line.section == "skills")
+                if not check.ok:
+                    continue   # the facts changed under your edit: ask again
+                line.text, line.check = before.text, check
+            line.state = before.state
+            if not line.check.ok and before.override_at:
+                line.override_at = before.override_at   # you had overridden this same block
+        carried += 1
+    return carried
+
+
 def create_tailored_cv(conn: sqlite3.Connection, job_id: int, analysis_id: int, fact_version_id: int,
                        reply: AnalysisReply, facts: FactSet) -> int:
     lines, headline_check = build_lines(reply, facts)
+    headline_state = "proposed"
+    previous = conn.execute("SELECT id FROM tailored_cvs WHERE job_id = ? ORDER BY id DESC LIMIT 1", (job_id,)).fetchone()
+    if previous is not None:
+        old = get_tailored_cv(conn, previous["id"])
+        if old is not None:
+            _carry_over_decisions(old, lines, FactChecker(facts))
+            if old.headline.strip() == reply.tailored_cv.headline.strip():
+                headline_state = old.headline_state
     payload = {"headline": reply.tailored_cv.headline, "headline_check": headline_check.model_dump(),
-               "lines": [line.model_dump() for line in lines]}
+               "headline_state": headline_state, "lines": [line.model_dump() for line in lines]}
     cursor = conn.execute(
         "INSERT INTO tailored_cvs (job_id, analysis_id, fact_version_id, lines_json, updated_at) VALUES (?, ?, ?, ?, ?)",
         (job_id, analysis_id, fact_version_id, json.dumps(payload), _now()),

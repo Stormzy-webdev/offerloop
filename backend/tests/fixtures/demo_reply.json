@@ -60,6 +60,7 @@
     ]
   },
   "relevance_order": ["job.lantern.b2", "job.lantern.b1", "job.lantern.b3", "proj.recipes", "proj.weather"],
+  "cover_note": "Hello, I'd like to apply for the Junior Full Stack Developer role at Harbourline Software. I build React frontends and FastAPI services backed by PostgreSQL at Lantern Logistics, and I have led a team of 3 interns. I haven't used TypeScript yet, but I write typed Python and I'm comfortable in JavaScript and React. I'm based in Durban and happy to be in the office two days a week.",
   "best_projects": [
     {"fact_id": "proj.recipes", "why": "A full React app with login, close to the frontend half of this job.", "pitch": "Recipe Box is a recipe app I built with React, Node.js and MongoDB. It has search, tags and JWT login. I built it to practise a full app end to end, from the data model to the login flow, and it's the project that taught me most about structuring a React frontend that talks to an API."},
     {"fact_id": "proj.weather", "why": "Python automation that runs every day without help.", "pitch": "Weather Bot is a small Python bot that sends a 5+ day forecast to a Telegram group every morning. It's simple, but it runs on its own every day, so I had to think about what happens when the Telegram API is slow or a forecast is missing."}
