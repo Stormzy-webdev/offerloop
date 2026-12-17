@@ -49,3 +49,24 @@ label.narrow input {
   align-items: center;
   gap: var(--space-3);
 }
+label.check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text);
+  font-size: var(--text-md);
+}
+label.check input {
+  width: auto;
+  accent-color: var(--accent);
+}
+.quit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.settings-card .settings-actions {
+  margin-top: var(--space-4);
+}

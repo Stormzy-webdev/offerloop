@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import sqlite3
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from ..ai.claude_code import INSTALL_HELP, check_subscription_login, find_claude
 from ..ai.engine import AIError
 from ..settings import Settings, get_settings, save_settings
+from ..startup import StartupError
 from ..usage import Usage, usage
 from .deps import get_db
 
@@ -22,7 +23,14 @@ def read_settings(conn: sqlite3.Connection = Depends(get_db)) -> Settings:
 
 
 @router.put("/settings")
-def write_settings(body: Settings, conn: sqlite3.Connection = Depends(get_db)) -> Settings:
+def write_settings(body: Settings, request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Settings:
+    # "Start with Windows" is a real shortcut, so change it before saving the
+    # setting: if Windows refuses, the setting stays as it was.
+    if body.start_with_windows != get_settings(conn).start_with_windows:
+        try:
+            request.app.state.startup.set(body.start_with_windows)
+        except StartupError as error:
+            raise HTTPException(500, str(error)) from error
     return save_settings(conn, body)
 
 

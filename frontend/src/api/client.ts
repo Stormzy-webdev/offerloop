@@ -122,6 +122,10 @@ export interface ClaudeStatus {
   message: string;
 }
 
+export interface SystemStatus {
+  can_quit: boolean; // false in developer mode, where the terminal stops the backend
+}
+
 // ---- Jobs and the Job screen -----------------------------------------------
 // These mirror backend/offerloop/jobs.py, analyses.py, tailoring.py and
 // jobview.py. The analysis reply parts (Requirement, InjectionFlag, ...)
@@ -340,6 +344,11 @@ export const api = {
   saveSettings: (settings: Settings) => request<Settings>("/settings", { method: "PUT", ...json(settings) }),
   getUsage: () => request<Usage>("/usage"),
   getClaudeStatus: () => request<ClaudeStatus>("/claude-status"),
+
+  // The window says "still open" every 30 s; the launched backend stops a
+  // few minutes after these stop (window closed), unless Claude is working.
+  heartbeat: () => request<SystemStatus>("/heartbeat", { method: "POST" }),
+  quitApp: () => request<{ ok: boolean }>("/system/quit", { method: "POST" }),
 
   createJob: (rawText: string) =>
     request<{ job: Job; duplicates: Duplicate[] }>("/jobs", { method: "POST", ...json({ raw_text: rawText }) }),

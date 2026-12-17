@@ -3,9 +3,8 @@ import { api, type ClaudeStatus, type ModelChoice, type Settings as SettingsData
 import "./Settings.css";
 
 /**
- * Settings, step 1c: Claude model, daily call limit and today's usage.
- * Weekly goals, theme, backup, start with Windows and Quit arrive with the
- * steps that use them.
+ * Settings: Claude model, daily call limit and today's usage; Start with
+ * Windows and Quit. Weekly goals, theme and backup arrive with later steps.
  */
 
 const MODELS: { value: ModelChoice; label: string; hint: string }[] = [
@@ -21,6 +20,9 @@ export function Settings() {
   const [claude, setClaude] = useState<ClaudeStatus | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [canQuit, setCanQuit] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [computerMessage, setComputerMessage] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([api.getSettings(), api.getUsage()])
@@ -31,9 +33,17 @@ export function Settings() {
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
     // Separate, because checking the login takes a moment.
+    api.heartbeat().then((s) => setCanQuit(s.can_quit)).catch(() => undefined);
     api.getClaudeStatus().then(setClaude).catch(() => setClaude({ ok: false, message: "Couldn't check Claude." }));
   }, []);
 
+  if (stopped)
+    return (
+      <div className="settings">
+        <h1>Offerloop has stopped</h1>
+        <p className="muted">You can close this window. Double-click the desktop icon to start it again.</p>
+      </div>
+    );
   if (error) return <p role="alert">Couldn't load settings: {error}</p>;
   if (!settings || !usage) return <p className="muted">Loading settings…</p>;
 
@@ -49,6 +59,28 @@ export function Settings() {
       setMessage("Settings saved.");
     } catch (e) {
       setMessage(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /** Applies at once (it makes or removes a real shortcut), keeping other unsaved edits. */
+  async function setStartWithWindows(on: boolean) {
+    const base: SettingsData = { ...(JSON.parse(saved) as SettingsData), start_with_windows: on };
+    try {
+      const result = await api.saveSettings(base);
+      setSettings((current) => (current ? { ...current, start_with_windows: result.start_with_windows } : result));
+      setSaved(JSON.stringify(result));
+      setComputerMessage(on ? "Offerloop will open when you sign in to Windows." : "Offerloop won't start with Windows.");
+    } catch (e) {
+      setComputerMessage(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function quit() {
+    try {
+      await api.quitApp();
+      setStopped(true);
+    } catch (e) {
+      setComputerMessage(e instanceof Error ? e.message : String(e));
     }
   }
 
@@ -97,14 +129,36 @@ export function Settings() {
             onChange={(e) => setSettings({ ...settings, daily_limit: Number(e.target.value) })}
           />
         </label>
+        <div className="settings-actions">
+          <button className="primary" onClick={save} disabled={!dirty}>
+            Save settings
+          </button>
+          {message && <span role="status">{message}</span>}
+        </div>
       </section>
 
-      <div className="settings-actions">
-        <button className="primary" onClick={save} disabled={!dirty}>
-          Save settings
-        </button>
-        {message && <span role="status">{message}</span>}
-      </div>
+      <section className="settings-card" aria-labelledby="computer-heading">
+        <h2 id="computer-heading">This computer</h2>
+        <label className="check">
+          <input type="checkbox" checked={settings.start_with_windows} onChange={(e) => void setStartWithWindows(e.target.checked)} />
+          <span>
+            Start with Windows
+            <span className="muted"> · opens Offerloop when you sign in</span>
+          </span>
+        </label>
+        <div className="quit-row">
+          <button onClick={() => void quit()} disabled={!canQuit}>
+            Quit Offerloop
+          </button>
+          <span className="muted small">
+            {canQuit
+              ? "Stops it now. It also stops by itself a few minutes after you close the window, but never while Claude is working."
+              : "Developer mode: stop it with Ctrl+C in the terminal."}
+          </span>
+        </div>
+        {computerMessage && <p role="status">{computerMessage}</p>}
+      </section>
+
     </div>
   );
 }

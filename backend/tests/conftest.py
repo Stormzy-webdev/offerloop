@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from offerloop.main import create_app  # noqa: E402
 from offerloop.paths import DataPaths  # noqa: E402
+from offerloop.startup import StartupShortcut  # noqa: E402
 
 
 @pytest.fixture
@@ -28,5 +29,6 @@ def paths(tmp_path: Path) -> DataPaths:
 
 @pytest.fixture
 def client(paths: DataPaths):
-    with TestClient(create_app(paths)) as c:
+    # A temporary Startup folder, so no test ever touches the real one.
+    with TestClient(create_app(paths, startup=StartupShortcut(paths.root / "startup"))) as c:
         yield c

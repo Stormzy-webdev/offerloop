@@ -22,18 +22,28 @@ from .api import cv as cv_api
 from .api import exports as exports_api
 from .api import jobs as jobs_api
 from .api import settings as settings_api
+from .api import system as system_api
 from .db import open_and_migrate
+from .lifecycle import Lifecycle
 from .paths import FRONTEND_DIST, DataPaths, data_paths
+from .startup import StartupShortcut
 from .worker import AnalysisWorker
 
 # A random token made once per process. The launcher reads it from run.json
 # and compares it with /api/health, to be sure the program on that port is
-# really this copy of Offerloop and not something else.
-INSTANCE_TOKEN = secrets.token_hex(16)
+# really this copy of Offerloop and not something else. The launcher makes the
+# token itself and passes it in OFFERLOOP_TOKEN, so it can recognise the backend
+# it started (the venv's pythonw.exe starts Python as a child process, so the
+# process ID the launcher sees isn't the one that writes run.json).
+INSTANCE_TOKEN = os.environ.get("OFFERLOOP_TOKEN") or secrets.token_hex(16)
 
 
-def create_app(paths: DataPaths | None = None, engine_factory: Callable[[], AIEngine] | None = None) -> FastAPI:
-    """Build the app. Tests pass their own data folder and a fake engine."""
+def create_app(
+    paths: DataPaths | None = None,
+    engine_factory: Callable[[], AIEngine] | None = None,
+    startup: StartupShortcut | None = None,
+) -> FastAPI:
+    """Build the app. Tests pass their own data folder, a fake engine and a temporary Startup folder."""
     paths = paths or data_paths()
     data = paths  # a non-optional name for the closures below
 
@@ -53,6 +63,8 @@ def create_app(paths: DataPaths | None = None, engine_factory: Callable[[], AIEn
 
     app = FastAPI(title="Offerloop", version=__version__, lifespan=lifespan)
     app.state.paths = paths
+    app.state.lifecycle = Lifecycle()  # heartbeat + quit; serve.py wires up the shutdown
+    app.state.startup = startup or StartupShortcut()
 
     @app.get("/api/health")
     def health() -> dict:
@@ -62,6 +74,7 @@ def create_app(paths: DataPaths | None = None, engine_factory: Callable[[], AIEn
     app.include_router(jobs_api.router)
     app.include_router(settings_api.router)
     app.include_router(exports_api.router)
+    app.include_router(system_api.router)
 
     # Must be last: it catches every path the routes above don't.
     _mount_frontend(app)
