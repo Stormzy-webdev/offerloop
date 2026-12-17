@@ -472,6 +472,14 @@ export interface LeftOut {
   shows_build: boolean; // it says you built or coded something
 }
 
+/** Your typed answer rewritten by Claude as a CV bullet in your Master CV's style (one call, on click). */
+export interface Polished {
+  text: string;
+  place: string; // the job or project key it belongs under, or empty
+  place_label: string;
+  check: LineCheck; // checked against what you typed
+}
+
 export interface RuleResult {
   id: string;
   label: string;
@@ -592,9 +600,11 @@ export const api = {
     request<Job>(`/jobs/${jobId}/follow-up`, { method: "POST", ...json({ action }) }),
   getSummary: () => request<Summary>("/summary"),
 
-  answerQuestion: (questionId: number, answer: "yes" | "no", factText?: string) =>
+  polishAnswer: (questionId: number, text: string) =>
+    request<Polished>(`/fact-questions/${questionId}/polish`, { method: "POST", ...json({ text }) }),
+  answerQuestion: (questionId: number, answer: "yes" | "no", factText?: string, place?: string) =>
     request<{ new_fact_key: string | null }>(`/fact-questions/${questionId}/answer`, {
       method: "POST",
-      ...json({ answer, fact_text: factText ?? null }),
+      ...json({ answer, fact_text: factText ?? null, place: place || null }),
     }),
 };

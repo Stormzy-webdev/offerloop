@@ -58,8 +58,13 @@ class QuestionError(Exception):
     pass
 
 
-def answer_question(conn: sqlite3.Connection, question_id: int, answer: str, fact_text: str | None) -> str | None:
-    """Record the answer. For "yes", add the user's description as a new fact. Returns the new fact key."""
+def answer_question(conn: sqlite3.Connection, question_id: int, answer: str, fact_text: str | None,
+                    place: str | None = None) -> str | None:
+    """Record the answer. For "yes", add the user's description as a new fact. Returns the new fact key.
+
+    With `place` (a job or project key) the answer becomes a bullet under that job or project,
+    so it sits on the CV where it belongs; without it, it's a standalone "Confirmed" fact.
+    """
     row = conn.execute("SELECT * FROM fact_questions WHERE id = ?", (question_id,)).fetchone()
     if row is None:
         raise QuestionError("Question not found.")
@@ -76,8 +81,16 @@ def answer_question(conn: sqlite3.Connection, question_id: int, answer: str, fac
         n = 1
         while f"extra.confirmed{n}" in used:
             n += 1
-        new_key = f"extra.confirmed{n}"
-        facts.append(Fact(key=new_key, kind="extra", label="Confirmed", text=fact_text.strip()))
+        owner = next((f for f in facts if f.key == place and f.kind in ("job", "project")), None) if place else None
+        if owner is not None:
+            n = 1
+            while f"{owner.key}.b{n}" in used:
+                n += 1
+            new_key = f"{owner.key}.b{n}"
+            facts.append(Fact(key=new_key, kind="bullet", parent=owner.key, text=text))
+        else:
+            new_key = f"extra.confirmed{n}"
+            facts.append(Fact(key=new_key, kind="extra", label="Confirmed", text=text))
         save_version(conn, FactSet(facts=facts), f"Added from question: {row['question']}")
     conn.execute(
         "UPDATE fact_questions SET answer = ?, created_fact_key = ?, answered_at = ? WHERE id = ?",

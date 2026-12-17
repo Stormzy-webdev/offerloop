@@ -33,7 +33,8 @@ from ..questions import QuestionError, answer_question, answered_questions
 from ..settings import get_settings
 from ..tailoring import (LineError, TailoredCV, accept_all, add_fact_line, apply_action, get_tailored_cv, headline_action,
                          remove_added_line)
-from ..usage import calls_today
+from ..ai.polish import Polished, polish
+from ..usage import calls_today, finish_call, record_call
 from .deps import get_db
 
 router = APIRouter(prefix="/api", tags=["jobs"])
@@ -74,6 +75,11 @@ class AcceptAllResult(BaseModel):
 class Answer(BaseModel):
     answer: Literal["yes", "no"]
     fact_text: str | None = None
+    place: str | None = None   # a job or project key: the answer becomes a bullet under it
+
+
+class PolishRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1000)
 
 
 def _job_or_404(conn: sqlite3.Connection, job_id: int) -> Job:
@@ -314,10 +320,35 @@ def line_accept_all(tailored_id: int, conn: sqlite3.Connection = Depends(get_db)
 
 # ---- Questions -------------------------------------------------------------
 
+@router.post("/fact-questions/{question_id}/polish")
+def polish_answer(question_id: int, body: PolishRequest, request: Request,
+                  conn: sqlite3.Connection = Depends(get_db)) -> Polished:
+    """Rewrite your answer as a CV bullet in your Master CV's style. One Claude call, only on click."""
+    row = conn.execute("SELECT question FROM fact_questions WHERE id = ?", (question_id,)).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Question not found")
+    worker = request.app.state.worker
+    if worker.busy:
+        raise HTTPException(status_code=409, detail="Claude is busy with an analysis. Polish once it has finished.")
+    settings = get_settings(conn)
+    if calls_today(conn) >= settings.daily_limit:
+        raise HTTPException(status_code=409, detail=f"You've used all {settings.daily_limit} Claude calls for today.")
+    version = current_version(conn)
+    if version is None:
+        raise HTTPException(status_code=409, detail="Add your Master CV first.")
+    call_id = record_call(conn, None, 1)   # counts toward the daily limit, like an analysis
+    try:
+        result = polish(worker.engine_factory(), row["question"], body.text, FactSet(facts=version.facts), settings.model)
+    except AIError as error:
+        finish_call(conn, call_id, error.kind)
+        raise HTTPException(status_code=409, detail=error.message)
+    finish_call(conn, call_id, "ok")
+    return result
+
 @router.post("/fact-questions/{question_id}/answer")
 def answer(question_id: int, body: Answer, conn: sqlite3.Connection = Depends(get_db)) -> dict:
     try:
-        new_key = answer_question(conn, question_id, body.answer, body.fact_text)
+        new_key = answer_question(conn, question_id, body.answer, body.fact_text, body.place)
     except QuestionError as error:
         raise HTTPException(status_code=422, detail=str(error))
     return {"new_fact_key": new_key}

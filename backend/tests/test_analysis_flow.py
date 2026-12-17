@@ -494,3 +494,61 @@ def test_answered_questions_are_sent_to_claude():
                           [("Have you used Docker?", "no")])
     assert "ALREADY ANSWERED" in prompt.user and "- Have you used Docker? -> no" in prompt.user
     assert "ALREADY ANSWERED" in prompt.system   # the rule that refers to it
+
+
+# ---- Polish: an answer rewritten as a CV bullet ------------------------------------------
+
+def _question(client, text="Have you written a README for any of your projects?"):
+    reply = valid_reply()
+    reply["ask_user"] = [{"question": text, "why": ""}]
+    return reply
+
+
+def test_polish_rewrites_in_cv_style_and_suggests_a_place(make_client):
+    polished = {"text": "Wrote the README for Recipe Box, with setup steps.", "place": "proj.recipes"}
+    client = make_client(FakeEngine([_question(client=None), polished]))
+    job = new_job(client, "Junior Developer at Acme. Docs matter.")
+    wait_for(client, client.post(f"/api/jobs/{job}/analyse").json()["id"])
+    question = client.get(f"/api/jobs/{job}").json()["questions"][0]
+
+    result = client.post(f"/api/fact-questions/{question['id']}/polish",
+                         json={"text": "yes i wrote the readme for recipe box with setup steps"}).json()
+    assert result["text"] == "Wrote the README for Recipe Box, with setup steps."
+    assert result["place"] == "proj.recipes" and result["place_label"] == "Recipe Box"
+    assert result["check"]["ok"], result["check"]["problems"]
+    assert client.get("/api/usage").json()["used_today"] == 2     # the analysis and the polish
+
+    # Saving it with the place makes it a bullet under that project, not a loose "Confirmed" line.
+    key = client.post(f"/api/fact-questions/{question['id']}/answer",
+                      json={"answer": "yes", "fact_text": result["text"], "place": result["place"]}).json()["new_fact_key"]
+    assert key.startswith("proj.recipes.b")
+    facts = {f["key"]: f for f in client.get("/api/cv/facts").json()["version"]["facts"]}
+    assert facts[key]["kind"] == "bullet" and facts[key]["parent"] == "proj.recipes"
+
+
+def test_polish_cannot_add_what_you_did_not_say(make_client):
+    invented = {"text": "Wrote Kubernetes docs for 12 services.", "place": ""}
+    client = make_client(FakeEngine([_question(client=None), invented]))
+    job = new_job(client, "Junior Developer at Acme. Docs matter again.")
+    wait_for(client, client.post(f"/api/jobs/{job}/analyse").json()["id"])
+    question = client.get(f"/api/jobs/{job}").json()["questions"][0]
+    result = client.post(f"/api/fact-questions/{question['id']}/polish", json={"text": "yes i wrote some docs"}).json()
+    assert not result["check"]["ok"]
+    problems = " ".join(result["check"]["problems"])
+    assert "Kubernetes" in problems and "12" in problems
+
+
+def test_polish_respects_the_daily_limit(make_client):
+    client = make_client(FakeEngine([_question(client=None)]))
+    job = new_job(client, "Junior Developer at Acme. Limits.")
+    wait_for(client, client.post(f"/api/jobs/{job}/analyse").json()["id"])
+    question = client.get(f"/api/jobs/{job}").json()["questions"][0]
+    settings = client.get("/api/settings").json()
+    client.put("/api/settings", json={**settings, "daily_limit": 1})
+    response = client.post(f"/api/fact-questions/{question['id']}/polish", json={"text": "yes"})
+    assert response.status_code == 409 and "calls" in response.json()["detail"]
+
+
+def test_polish_prompt_avoids_cmd_special_characters():
+    from offerloop.ai.polish import SYSTEM
+    assert not any(ch in SYSTEM for ch in "&<>|^%")
