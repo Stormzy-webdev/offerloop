@@ -169,6 +169,7 @@ def delete_job(conn: sqlite3.Connection, job_id: int) -> None:
         conn.execute(f"DELETE FROM scores WHERE analysis_id IN ({analyses})", (job_id,))
         conn.execute(f"UPDATE claude_calls SET analysis_id = NULL WHERE analysis_id IN ({analyses})", (job_id,))
         conn.execute("DELETE FROM analyses WHERE job_id = ?", (job_id,))
+        conn.execute("DELETE FROM people WHERE job_id = ?", (job_id,))
         conn.execute("DELETE FROM events WHERE job_id = ?", (job_id,))
         conn.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
         conn.commit()

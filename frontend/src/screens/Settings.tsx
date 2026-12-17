@@ -141,6 +141,16 @@ export function Settings() {
             onChange={(e) => setSettings({ ...settings, weekly_goal_applications: Number(e.target.value) })}
           />
         </label>
+        <label className="narrow">
+          Weekly goal (messages you send yourself)
+          <input
+            type="number"
+            min={0}
+            max={100}
+            value={settings.weekly_goal_messages}
+            onChange={(e) => setSettings({ ...settings, weekly_goal_messages: Number(e.target.value) })}
+          />
+        </label>
         <p className="muted small">Shown in the top bar and on the home screen. Saved with the button in the Claude card below.</p>
       </section>
 

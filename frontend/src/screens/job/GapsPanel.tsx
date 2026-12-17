@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { announceChange } from "../../theme/theme";
 import { api, type JobView, type Outreach, type Question, type Requirement } from "../../api/client";
 
 const CATEGORY_TEXT: Record<Requirement["category"], string> = {
@@ -119,7 +120,7 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
         </>
       )}
 
-      {view.outreach && <RecruiterNote outreach={view.outreach} />}
+      {view.outreach && <RecruiterNote outreach={view.outreach} jobId={view.job.id} />}
       {view.cover_note && <CoverNote note={view.cover_note} />}
     </section>
   );
@@ -129,8 +130,16 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
  * A short message to the recruiter, ready to copy. Offerloop never sends it and
  * never looks anyone up: the LinkedIn search is a phrase for you to type.
  */
-function RecruiterNote({ outreach }: { outreach: Outreach }) {
+function RecruiterNote({ outreach, jobId }: { outreach: Outreach; jobId: number }) {
   const [copied, setCopied] = useState(false);
+  const [logged, setLogged] = useState(false);
+
+  // You sent it yourself: log it so it counts toward this week's message goal (undo it in the People card).
+  async function markSent() {
+    await api.logMessage(jobId, null);
+    announceChange();
+    setLogged(true);
+  }
 
   async function copy() {
     await navigator.clipboard.writeText(outreach.note);
@@ -156,7 +165,10 @@ function RecruiterNote({ outreach }: { outreach: Outreach }) {
           </ul>
         </div>
       )}
-      <button onClick={() => void copy()}>{copied ? "Copied" : "Copy message"}</button>
+      <div className="people-actions">
+        <button onClick={() => void copy()}>{copied ? "Copied" : "Copy message"}</button>
+        <button className="quiet" disabled={logged} onClick={() => void markSent()}>{logged ? "Logged" : "Message sent"}</button>
+      </div>
     </>
   );
 }

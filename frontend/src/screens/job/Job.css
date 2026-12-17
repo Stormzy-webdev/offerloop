@@ -932,3 +932,42 @@ button.rules-chip.some {
   display: block;
   color: var(--text-muted);
 }
+
+/* ---- People ---------------------------------------------------------------------- */
+
+.people-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.people-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-top: var(--space-2);
+}
+.people-list .people-actions {
+  margin-top: 0;
+  flex: none;
+}
+.people-form {
+  display: grid;
+  gap: var(--space-2);
+}
+.people-log {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+}
+.people-log summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.people-log li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0;
+}

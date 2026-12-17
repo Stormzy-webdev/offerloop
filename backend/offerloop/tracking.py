@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from .events import record_event
 from .exports import AFTER_APPLYING as EXPORTS_AFTER_APPLYING
 from .jobs import Job, get_job, list_jobs
+from .people import messages_since
 from .settings import get_settings
 from .usage import local_now
 
@@ -118,6 +119,8 @@ class Summary(BaseModel):
     applied_total: int
     heard_back: int
     interviews: int  # interview or offer
+    messages_this_week: int = 0   # "message sent" logged since Monday (undone ones don't count)
+    message_goal: int = 0
 
 
 def summary(conn: sqlite3.Connection) -> Summary:
@@ -141,4 +144,6 @@ def summary(conn: sqlite3.Connection) -> Summary:
         applied_total=len(applied),
         heard_back=sum(1 for j in applied if j.status in HEARD_BACK),
         interviews=sum(1 for j in applied if j.status in ("interview", "offer")),
+        messages_this_week=messages_since(conn, monday),
+        message_goal=get_settings(conn).weekly_goal_messages,
     )

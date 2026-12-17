@@ -6,6 +6,7 @@ import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
 import { GapsPanel } from "./GapsPanel";
 import { JobHeader } from "./JobHeader";
 import { Notes } from "./Notes";
+import { PeopleCard } from "./PeopleCard";
 import { ScorePanel } from "./ScorePanel";
 import { SendBar } from "./SendBar";
 import { TailoredPanel } from "./TailoredPanel";
@@ -166,6 +167,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
             <div className="job-side">
               <ScorePanel score={view.score} requirements={view.requirements} />
               <GapsPanel view={view} onChanged={load} />
+              <PeopleCard jobId={view.job.id} contactHint={view.job.contact_person} />
               <Notes job={view.job} onSaved={(job) => setView({ ...view, job })} />
             </div>
             {view.tailored && (

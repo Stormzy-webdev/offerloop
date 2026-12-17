@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, type Summary, type Usage } from "./api/client";
+import { AnswerDrawer } from "./components/AnswerDrawer";
 import { Jobs } from "./screens/Jobs";
 import { MasterCV } from "./screens/MasterCV";
 import { Settings } from "./screens/Settings";
@@ -55,6 +56,7 @@ export function App() {
 function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => void }) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
+  const [answersOpen, setAnswersOpen] = useState(false);
 
   useEffect(() => {
     const load = () => {
@@ -73,6 +75,7 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
   const goal = summary?.weekly_goal ?? 0;
   const done = summary?.applied_this_week ?? 0;
   return (
+    <>
     <header className="topbar">
       <span className="brand">
         <BrandMark />
@@ -94,11 +97,19 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
             </span>
           </span>
         )}
+        {summary && summary.message_goal > 0 && (
+          <span className="topbar-stat" title="Messages you sent since Monday, logged with Message sent on a job">
+            Messages <span className="num strong">{summary.messages_this_week} / {summary.message_goal}</span>
+          </span>
+        )}
         {usage && (
           <span className="topbar-stat" title="Claude calls today; resets at midnight">
             Claude <span className="num strong">{usage.used_today} / {usage.limit}</span> today
           </span>
         )}
+        <button className="quiet" onClick={() => setAnswersOpen(true)} title="Saved answers to common application questions">
+          Answers
+        </button>
         <button
           className="icon-button"
           onClick={() => onTheme(theme === "dark" ? "light" : "dark")}
@@ -109,6 +120,8 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
         </button>
       </div>
     </header>
+    {answersOpen && <AnswerDrawer onClose={() => setAnswersOpen(false)} />}
+    </>
   );
 }
 

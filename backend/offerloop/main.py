@@ -19,9 +19,11 @@ from fastapi.responses import FileResponse
 from . import APP_NAME, __version__
 from .ai.claude_code import ClaudeCodeEngine
 from .ai.engine import AIEngine
+from .api import answers as answers_api
 from .api import cv as cv_api
 from .api import exports as exports_api
 from .api import jobs as jobs_api
+from .api import people as people_api
 from .api import settings as settings_api
 from .api import system as system_api
 from .api import tracking as tracking_api
@@ -84,6 +86,8 @@ def create_app(
     app.include_router(exports_api.router)
     app.include_router(system_api.router)
     app.include_router(tracking_api.router)
+    app.include_router(answers_api.router)
+    app.include_router(people_api.router)
 
     # Must be last: it catches every path the routes above don't.
     _mount_frontend(app)

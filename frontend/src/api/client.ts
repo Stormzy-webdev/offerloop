@@ -219,6 +219,8 @@ export interface Summary {
   applied_total: number;
   heard_back: number;
   interviews: number;
+  messages_this_week: number; // "message sent" logged since Monday
+  message_goal: number;
 }
 
 export interface Duplicate {
@@ -375,6 +377,37 @@ export interface Outreach {
   check: LineCheck;
 }
 
+/** A saved answer to a question application forms keep asking. Starts empty; you fill it in. */
+export interface BankAnswer {
+  id: number;
+  question: string;
+  answer: string;
+  position: number;
+}
+
+/** Someone you contact about a job. Added by hand: Offerloop never looks anyone up. */
+export interface Person {
+  id: number;
+  job_id: number;
+  name: string;
+  role: string;
+  link: string;
+  note: string;
+}
+
+export interface SentMessage {
+  id: number; // the event id, used to undo
+  at: string;
+  person_id: number | null;
+}
+
+export interface People {
+  people: Person[];
+  messages: SentMessage[]; // not undone, oldest first
+}
+
+export type PersonInput = Pick<Person, "name" | "role" | "link" | "note">;
+
 export interface RuleResult {
   id: string;
   label: string;
@@ -441,6 +474,16 @@ export const api = {
   editJob: (id: number, changes: Partial<Record<EditableJobField, string | null>>) =>
     request<Job>(`/jobs/${id}`, { method: "PATCH", ...json(changes) }),
   dismissCvChange: (id: number) => request<{ ok: boolean }>(`/jobs/${id}/cv-change/dismiss`, { method: "POST" }),
+  getPeople: (jobId: number) => request<People>(`/jobs/${jobId}/people`),
+  addPerson: (jobId: number, body: PersonInput) => request<Person>(`/jobs/${jobId}/people`, { method: "POST", ...json(body) }),
+  updatePerson: (id: number, body: PersonInput) => request<Person>(`/people/${id}`, { method: "PUT", ...json(body) }),
+  deletePerson: (id: number) => request<{ ok: boolean }>(`/people/${id}`, { method: "DELETE" }),
+  logMessage: (jobId: number, personId: number | null) => request<People>(`/jobs/${jobId}/messages`, { method: "POST", ...json({ person_id: personId }) }),
+  undoMessage: (eventId: number) => request<{ ok: boolean }>(`/messages/${eventId}`, { method: "DELETE" }),
+  getAnswers: () => request<BankAnswer[]>("/answers"),
+  saveAnswer: (id: number, text: string) => request<BankAnswer>(`/answers/${id}`, { method: "PUT", ...json({ text }) }),
+  addAnswer: (question: string) => request<BankAnswer>("/answers", { method: "POST", ...json({ question }) }),
+  deleteAnswer: (id: number) => request<{ ok: boolean }>(`/answers/${id}`, { method: "DELETE" }),
   deleteJob: (id: number) => request<{ ok: boolean }>(`/jobs/${id}`, { method: "DELETE" }),
   saveNotes: (id: number, text: string) => request<Job>(`/jobs/${id}/notes`, { method: "PUT", ...json({ text }) }),
   /** Every job as a spreadsheet (a plain link: the browser downloads it). */

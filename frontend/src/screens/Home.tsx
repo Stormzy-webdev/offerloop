@@ -110,6 +110,21 @@ function Stats({ summary }: { summary: Summary }) {
           <span style={{ width: `${share * 100}%` }} className={share >= 1 ? "met" : ""} />
         </dd>
       </div>
+      {summary.message_goal > 0 && (
+        <div className="card stat">
+          <dt>Messages this week</dt>
+          <dd className="stat-number num">
+            {summary.messages_this_week}
+            <span className="stat-of"> / {summary.message_goal}</span>
+          </dd>
+          <dd className="stat-bar" aria-hidden="true">
+            <span
+              style={{ width: `${Math.min(summary.messages_this_week / summary.message_goal, 1) * 100}%` }}
+              className={summary.messages_this_week >= summary.message_goal ? "met" : ""}
+            />
+          </dd>
+        </div>
+      )}
       <div className="card stat">
         <dt>To do</dt>
         <dd className="stat-number num">{summary.to_do}</dd>
