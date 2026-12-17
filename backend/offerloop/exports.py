@@ -33,6 +33,8 @@ from .tailoring import latest_tailored_cv
 from .usage import local_now
 
 FOLLOW_UP_DAYS = 7
+# The statuses a job can have once it's applied for (tracking.py uses the same list).
+AFTER_APPLYING = ("applied", "replied", "interview", "offer", "rejected", "no_reply")
 
 
 class ExportError(Exception):
@@ -124,7 +126,7 @@ def mark_applied(conn: sqlite3.Connection, job_id: int, paths: DataPaths) -> Job
     job = get_job(conn, job_id)
     if job is None:
         raise ExportError("Job not found.")
-    if job.status == "applied":
+    if job.status in AFTER_APPLYING:
         raise ExportError("This job is already marked as applied.")
     export = latest_export(conn, job_id)
     if export is None:
@@ -154,6 +156,10 @@ def undo_applied(conn: sqlite3.Connection, job_id: int) -> Job:
                        "ORDER BY id DESC LIMIT 1", (job_id,)).fetchone()
     if row is None:
         raise ExportError("This job isn't marked as applied.")
+    job = get_job(conn, job_id)
+    if job is None or job.status != "applied":
+        # Undo is for a mistaken click. Once there's a reply or an interview it's a real application.
+        raise ExportError("Set the status back to Applied before undoing.")
     data = json.loads(row["data_json"])
     conn.execute("UPDATE jobs SET status = ?, applied_at = NULL, follow_up_on = NULL WHERE id = ?",
                  (data.get("previous_status", "saved"), job_id))

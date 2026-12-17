@@ -88,18 +88,74 @@
   color: var(--text);
   border: 1px solid var(--border);
 }
+/* Applied / Replied: just a fact, so quiet. Interview and offer: good news. */
 .rail-badge.done {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.rail-badge.positive {
   color: var(--positive);
   border-color: color-mix(in srgb, var(--positive) 50%, transparent);
+}
+.rail-badge.accent {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.rail-badge.caution {
+  color: var(--caution);
+  border-color: color-mix(in srgb, var(--caution) 50%, transparent);
+}
+.rail-company {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail-item.skipped .rail-title {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* Tabs above the list: To do, Follow up, Applied, All. */
+.rail-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 var(--space-3) var(--space-3);
+}
+.rail-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+.rail-tab.active {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--text);
+}
+.rail-tab-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.rail-tab.alert .rail-tab-count {
+  color: var(--accent);
+  font-weight: 700;
 }
 .rail-empty {
   padding: 0 var(--space-4);
   color: var(--text-muted);
 }
-.rail-usage {
-  margin: 0;
+.rail-foot {
+  display: grid;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--border);
+}
+.rail-usage {
+  margin: 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -111,10 +167,114 @@
   flex-direction: column;
 }
 
-/* Empty state: the paste box. */
-.newjob {
+/* Weekly goal: a line of text and a thin bar. */
+.week {
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.week-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+.week-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.week-bar span.met {
+  background: var(--positive);
+}
+
+/* Home: paste box, follow-ups due, and how the search is going. */
+.home {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-8);
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+.home > * {
   max-width: 760px;
-  padding: var(--space-8) var(--space-8);
+}
+.home-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-6);
+}
+.home-card h2 {
+  margin: 0 0 var(--space-2);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.home-count {
+  font-size: var(--text-md);
+  color: var(--accent);
+}
+.followups {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+.followups li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.followup-job {
+  display: grid;
+  color: var(--text);
+  text-decoration: none;
+}
+.followup-job:hover strong {
+  text-decoration: underline;
+}
+.followup-job .muted {
+  font-size: var(--text-sm);
+}
+.followup-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex: none;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+.stats dt {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.stats dd {
+  margin: 0;
+}
+.stats dd.num {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--data);
+}
+.stats-note {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.stats-note.caution {
+  color: var(--caution);
+}
+
+.newjob {
   display: grid;
   gap: var(--space-4);
   justify-items: start;
@@ -130,5 +290,5 @@
   width: 100%;
 }
 .newjob-box textarea {
-  min-height: 18rem;
+  min-height: 11rem;
 }

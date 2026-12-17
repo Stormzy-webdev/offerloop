@@ -23,6 +23,7 @@ from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
 from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
 from .questions import Question, open_questions
 from .tailoring import TailoredCV, latest_tailored_cv, refresh_checks
+from .tracking import closes_in_days, follow_up_due
 from .usage import local_now
 
 
@@ -133,6 +134,8 @@ class JobListItem(BaseModel):
     job: Job
     score: int | None
     verdict: str | None
+    follow_up_due: bool = False
+    closes_in_days: int | None = None  # only for jobs not applied for yet
 
 
 def job_list(conn: sqlite3.Connection) -> list[JobListItem]:
@@ -149,14 +152,20 @@ def job_list(conn: sqlite3.Connection) -> list[JobListItem]:
     items = []
     for job in list_jobs(conn):
         total, verdict = latest.get(job.id, (None, None))
-        items.append(JobListItem(job=job, score=round(total) if total is not None else None, verdict=verdict))
+        items.append(JobListItem(
+            job=job,
+            score=round(total) if total is not None else None,
+            verdict=verdict,
+            follow_up_due=follow_up_due(job),
+            closes_in_days=closes_in_days(job) if job.status == "saved" else None,
+        ))
 
     # Jobs still to apply for come first, newest posting at the top (a job with no
-    # posting date counts from when it was pasted); applied jobs go to the bottom.
+    # posting date counts from when it was pasted); applied and skipped jobs go to the bottom.
     def order(item: JobListItem) -> tuple[bool, str]:
-        return (item.job.status == "applied", item.job.date_posted or item.job.created_at[:10])
+        return (item.job.status != "saved", item.job.date_posted or item.job.created_at[:10])
 
     items.sort(key=lambda item: item.job.id, reverse=True)       # tie-break: most recently pasted first
     items.sort(key=lambda item: order(item)[1], reverse=True)     # newest posting first
-    items.sort(key=lambda item: order(item)[0])                  # applied last (sort is stable)
+    items.sort(key=lambda item: order(item)[0])                  # not to-do last (sort is stable)
     return items

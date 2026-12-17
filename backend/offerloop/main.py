@@ -23,6 +23,7 @@ from .api import exports as exports_api
 from .api import jobs as jobs_api
 from .api import settings as settings_api
 from .api import system as system_api
+from .api import tracking as tracking_api
 from .db import open_and_migrate
 from .lifecycle import Lifecycle
 from .paths import FRONTEND_DIST, DataPaths, data_paths
@@ -75,6 +76,7 @@ def create_app(
     app.include_router(settings_api.router)
     app.include_router(exports_api.router)
     app.include_router(system_api.router)
+    app.include_router(tracking_api.router)
 
     # Must be last: it catches every path the routes above don't.
     _mount_frontend(app)

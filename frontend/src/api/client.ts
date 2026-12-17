@@ -145,7 +145,7 @@ export interface Job {
   closing_date: string | null;
   contact_person: string | null;
   source: string | null;
-  status: string;
+  status: JobStatus;
   applied_at: string | null;
   follow_up_on: string | null;
   user_edits: string[];
@@ -161,6 +161,54 @@ export interface JobListItem {
   job: Job;
   score: number | null;
   verdict: Verdict | null;
+  follow_up_due: boolean;
+  closes_in_days: number | null; // only for jobs not applied for yet
+}
+
+// ---- Tracking: statuses after applying, follow-ups, the weekly goal ---------------
+// Mirrors backend/offerloop/tracking.py.
+
+export type JobStatus = "saved" | "skipped" | "applied" | "replied" | "interview" | "offer" | "rejected" | "no_reply";
+
+/** Statuses you can pick once a job is applied for, in the order they're offered. */
+export const AFTER_APPLYING: { value: JobStatus; label: string }[] = [
+  { value: "applied", label: "Applied, waiting" },
+  { value: "replied", label: "They replied" },
+  { value: "interview", label: "Interview" },
+  { value: "offer", label: "Offer" },
+  { value: "rejected", label: "Rejected" },
+  { value: "no_reply", label: "No reply" },
+];
+
+export const STATUS_LABEL: Record<JobStatus, string> = {
+  saved: "To do",
+  skipped: "Skipped",
+  applied: "Applied",
+  replied: "Replied",
+  interview: "Interview",
+  offer: "Offer",
+  rejected: "Rejected",
+  no_reply: "No reply",
+};
+
+export interface FollowUp {
+  job_id: number;
+  title: string | null;
+  company: string | null;
+  due: string;
+  applied_on: string | null;
+}
+
+export interface Summary {
+  week_start: string;
+  applied_this_week: number;
+  weekly_goal: number;
+  to_do: number;
+  closing_soon: number;
+  follow_ups: FollowUp[];
+  applied_total: number;
+  heard_back: number;
+  interviews: number;
 }
 
 export interface Duplicate {
@@ -378,6 +426,11 @@ export const api = {
   openExportsFolder: () => request<{ ok: boolean }>("/exports/open-folder", { method: "POST" }),
   markApplied: (jobId: number) => request<Job>(`/jobs/${jobId}/applied`, { method: "POST" }),
   undoApplied: (jobId: number) => request<Job>(`/jobs/${jobId}/applied`, { method: "DELETE" }),
+  setStatus: (jobId: number, status: JobStatus) =>
+    request<Job>(`/jobs/${jobId}/status`, { method: "PUT", ...json({ status }) }),
+  followUp: (jobId: number, action: "done" | "snooze") =>
+    request<Job>(`/jobs/${jobId}/follow-up`, { method: "POST", ...json({ action }) }),
+  getSummary: () => request<Summary>("/summary"),
 
   answerQuestion: (questionId: number, answer: "yes" | "no", factText?: string) =>
     request<{ new_fact_key: string | null }>(`/fact-questions/${questionId}/answer`, {

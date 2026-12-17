@@ -7,6 +7,7 @@ import { JobHeader } from "./JobHeader";
 import { ScorePanel } from "./ScorePanel";
 import { SendBar } from "./SendBar";
 import { TailoredPanel } from "./TailoredPanel";
+import { TrackingBar } from "./TrackingBar";
 import "./Job.css";
 
 interface Props {
@@ -70,6 +71,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
   return (
     <div className="job">
       <JobHeader view={view} onEdited={async () => { await load(); onChanged(); }} />
+      <TrackingBar job={view.job} onChanged={async () => { await load(); onChanged(); }} />
 
       {view.duplicates.length > 0 && (
         <div className="notice caution" role="status">

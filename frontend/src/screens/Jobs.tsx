@@ -1,15 +1,27 @@
 import { useCallback, useEffect, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
-import { api, type JobListItem, type QueueItem, type Usage, type Verdict } from "../api/client";
-import { MIN_ADVERT_LENGTH, usePasteAnywhere } from "../hooks/usePasteAnywhere";
+import { api, STATUS_LABEL, type JobListItem, type QueueItem, type Summary, type Usage, type Verdict } from "../api/client";
+import { usePasteAnywhere } from "../hooks/usePasteAnywhere";
+import { Home } from "./Home";
 import { JobScreen } from "./job/JobScreen";
 import "./Jobs.css";
 
 /** Score colour follows the verdict, the same as on the Job screen. */
 const VERDICT_CLASS: Record<Verdict, string> = { Apply: "positive", "Apply with changes": "caution", Skip: "negative" };
 
+/** The rail's tabs. "To do" is the default: jobs still to decide on or apply for. */
+type Tab = "todo" | "followup" | "applied" | "all";
+const TABS: { value: Tab; label: string; matches: (item: JobListItem) => boolean }[] = [
+  { value: "todo", label: "To do", matches: (i) => i.job.status === "saved" },
+  { value: "followup", label: "Follow up", matches: (i) => i.follow_up_due },
+  { value: "applied", label: "Applied", matches: (i) => !["saved", "skipped"].includes(i.job.status) },
+  { value: "all", label: "All", matches: () => true },
+];
+const TAB_KEY = "offerloop.rail-tab";
+
 /**
- * The Jobs area: a rail of saved jobs on the left, the selected job on the right.
+ * The Jobs area: a rail of saved jobs on the left, the selected job (or the
+ * home summary) on the right.
  *
  * Ctrl+V anywhere outside a text field saves the clipboard as a new job and
  * opens it. Saving never calls Claude: the user clicks Analyse for that.
@@ -22,13 +34,16 @@ export function Jobs() {
   const [jobs, setJobs] = useState<JobListItem[]>([]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [usage, setUsage] = useState<Usage | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
   const [notice, setNotice] = useState("");
+  const [tab, setTab] = useState<Tab>(() => (localStorage.getItem(TAB_KEY) as Tab | null) ?? "todo");
 
   // Reload the rail. Called on start, after a paste, and whenever the open job changes.
   const refresh = useCallback(() => {
     api.listJobs().then(setJobs).catch(() => setNotice("Couldn't load your jobs. Is the backend running?"));
     api.getQueue().then(setQueue).catch(() => undefined);
     api.getUsage().then(setUsage).catch(() => undefined);
+    api.getSummary().then(setSummary).catch(() => undefined);
   }, []);
 
   useEffect(refresh, [refresh]);
@@ -63,6 +78,15 @@ export function Jobs() {
     setNotice("That paste was too short to be a job advert. Copy the whole advert and paste again."),
   );
 
+  function chooseTab(value: Tab) {
+    setTab(value);
+    localStorage.setItem(TAB_KEY, value);
+  }
+
+  // An unknown saved tab (from an older version) falls back to "All".
+  const current = TABS.find((t) => t.value === tab) ?? TABS[TABS.length - 1]!;
+  const shown = jobs.filter(current.matches);
+
   return (
     <div className="jobs">
       <aside className="rail" aria-label="Saved jobs">
@@ -77,12 +101,30 @@ export function Jobs() {
             {notice}
           </p>
         )}
+        <div className="rail-tabs" role="tablist" aria-label="Show jobs">
+          {TABS.map((t) => {
+            const count = jobs.filter(t.matches).length;
+            return (
+              <button
+                key={t.value}
+                role="tab"
+                aria-selected={t.value === tab}
+                className={`rail-tab${t.value === tab ? " active" : ""}${t.value === "followup" && count > 0 ? " alert" : ""}`}
+                onClick={() => chooseTab(t.value)}
+              >
+                {t.label}
+                {t.value !== "all" && count > 0 && <span className="rail-tab-count num">{count}</span>}
+              </button>
+            );
+          })}
+        </div>
         <ol className="rail-list">
-          {jobs.map(({ job, score, verdict }) => {
-            const waiting = queue.find((item) => item.job_id === job.id);
+          {shown.map((item) => {
+            const { job, score, verdict } = item;
+            const waiting = queue.find((q) => q.job_id === job.id);
             return (
               <li key={job.id}>
-                <NavLink to={`/jobs/${job.id}`} className="rail-item">
+                <NavLink to={`/jobs/${job.id}`} className={`rail-item${job.status === "skipped" ? " skipped" : ""}`}>
                   <span className="rail-title">{job.title || "Untitled job"}</span>
                   {score !== null && verdict && (
                     <span className={`rail-score num ${VERDICT_CLASS[verdict]}`} title={`${verdict}: ${score} out of 100`}>
@@ -90,27 +132,31 @@ export function Jobs() {
                     </span>
                   )}
                   <span className="rail-meta">
-                    {job.company || "Company not read yet"}
+                    <span className="rail-company">{job.company || "Company not read yet"}</span>
                     {waiting && <span className="rail-badge">{waiting.status === "running" ? "Analysing" : "Waiting"}</span>}
-                    {job.status === "applied" && <span className="rail-badge done">Applied</span>}
+                    <RailTags item={item} />
                   </span>
                 </NavLink>
               </li>
             );
           })}
         </ol>
-        {jobs.length === 0 && <p className="rail-empty">No jobs yet.</p>}
-        {usage && (
-          <p className="rail-usage" title={`Resets at midnight`}>
-            Claude calls today: <span className="num">{usage.used_today}</span> of{" "}
-            <span className="num">{usage.limit}</span>
-          </p>
+        {shown.length === 0 && (
+          <p className="rail-empty">{jobs.length === 0 ? "No jobs yet." : `Nothing in ${current.label}.`}</p>
         )}
+        <div className="rail-foot">
+          {summary && <WeekProgress done={summary.applied_this_week} goal={summary.weekly_goal} />}
+          {usage && (
+            <p className="rail-usage" title="Resets at midnight">
+              Claude calls today: <span className="num">{usage.used_today}</span> of <span className="num">{usage.limit}</span>
+            </p>
+          )}
+        </div>
       </aside>
 
       <section className="jobs-main">
         {jobId === null ? (
-          <NewJob onSave={saveAdvert} />
+          <Home summary={summary} onSave={saveAdvert} onChanged={refresh} />
         ) : (
           <JobScreen key={jobId} jobId={jobId} queue={queue} onChanged={refresh} />
         )}
@@ -119,37 +165,43 @@ export function Jobs() {
   );
 }
 
-/** The empty state: one big paste box. Ctrl+V anywhere does the same thing. */
-function NewJob({ onSave }: { onSave: (text: string) => Promise<void> }) {
-  const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
-  const tooShort = text.trim().length < MIN_ADVERT_LENGTH;
-
-  async function save() {
-    setSaving(true);
-    await onSave(text.trim());
-    setSaving(false);
+/** Small tags after the company: status, follow-up due, closing soon. */
+function RailTags({ item }: { item: JobListItem }) {
+  const { job, follow_up_due, closes_in_days } = item;
+  const tags: { text: string; tone: string }[] = [];
+  if (follow_up_due) tags.push({ text: "Follow up", tone: "accent" });
+  else if (job.status === "interview" || job.status === "offer") tags.push({ text: STATUS_LABEL[job.status], tone: "positive" });
+  else if (job.status !== "saved") tags.push({ text: STATUS_LABEL[job.status], tone: job.status === "applied" || job.status === "replied" ? "done" : "" });
+  if (closes_in_days !== null && closes_in_days <= 3) {
+    tags.push(
+      closes_in_days < 0
+        ? { text: "Closed", tone: "" }
+        : { text: closes_in_days === 0 ? "Closes today" : `Closes in ${closes_in_days}d`, tone: "caution" },
+    );
   }
-
   return (
-    <div className="newjob">
-      <h1>Paste a job advert</h1>
-      <p className="muted">
-        Copy the whole advert from LinkedIn, PNet or an email, then press Ctrl+V anywhere on this page.
-        It's saved straight away; Claude only runs when you click Analyse.
-      </p>
-      <label className="newjob-box">
-        <span className="visually-hidden">Job advert text</span>
-        <textarea
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Or paste it here and click Save job"
-          rows={14}
-        />
-      </label>
-      <button className="primary" disabled={tooShort || saving} onClick={save}>
-        {saving ? "Saving…" : "Save job"}
-      </button>
+    <>
+      {tags.map((tag) => (
+        <span key={tag.text} className={`rail-badge ${tag.tone}`}>
+          {tag.text}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** "This week 3 of 8" with a thin bar. The goal is set in Settings. */
+export function WeekProgress({ done, goal }: { done: number; goal: number }) {
+  if (goal === 0) return null;
+  const share = Math.min(done / goal, 1);
+  return (
+    <div className="week" title="Applications marked applied since Monday">
+      <span>
+        This week <span className="num">{done}</span> of <span className="num">{goal}</span> applications
+      </span>
+      <span className="week-bar" aria-hidden="true">
+        <span style={{ width: `${share * 100}%` }} className={done >= goal ? "met" : ""} />
+      </span>
     </div>
   );
 }

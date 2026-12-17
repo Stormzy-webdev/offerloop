@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, type Export, type Job } from "../../api/client";
+import { AFTER_APPLYING, api, type Export, type Job } from "../../api/client";
 
 function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
@@ -10,6 +10,7 @@ function shortDate(iso: string): string {
  *
  * Offerloop never sends anything. "Mark applied" keeps a copy of the PDF you
  * sent and sets a follow-up date a week later; Undo puts everything back.
+ * What happens after that (status, follow-up) is in TrackingBar, under the job title.
  */
 export function SendBar({ job, exported, toReview, onChanged }: {
   job: Job;
@@ -17,11 +18,12 @@ export function SendBar({ job, exported, toReview, onChanged }: {
   toReview: number;
   onChanged: () => Promise<void>;
 }) {
-  const [busy, setBusy] = useState<"" | "pdf" | "applied">("");
+  const [busy, setBusy] = useState<"" | "pdf" | "applied" | "status">("");
   const [error, setError] = useState("");
-  const applied = job.status === "applied";
+  const applied = AFTER_APPLYING.some((s) => s.value === job.status);
+  const skipped = job.status === "skipped";
 
-  async function run(kind: "pdf" | "applied", action: () => Promise<unknown>) {
+  async function run(kind: "pdf" | "applied" | "status", action: () => Promise<unknown>) {
     setBusy(kind);
     setError("");
     try {
@@ -37,7 +39,7 @@ export function SendBar({ job, exported, toReview, onChanged }: {
   return (
     <div className="sendbar">
       <div className="sendbar-row">
-        {!applied && (
+        {!applied && !skipped && (
           <button className={exported ? "" : "primary"} disabled={busy !== ""} onClick={() => run("pdf", () => api.makePdf(job.id))}>
             {busy === "pdf" ? "Making PDF…" : exported ? "Make PDF again" : "Make PDF"}
           </button>
@@ -54,27 +56,22 @@ export function SendBar({ job, exported, toReview, onChanged }: {
           </>
         )}
         <span className="sendbar-end">
-          {applied ? (
+          {!applied && !skipped && (
             <>
-              <span className="applied-note">
-                Applied {job.applied_at ? shortDate(job.applied_at) : ""}
-                {job.follow_up_on && <> · follow up {shortDate(job.follow_up_on)}</>}
-              </span>
-              <button className="quiet" disabled={busy !== ""} onClick={() => run("applied", () => api.undoApplied(job.id))}>
-                Undo
+              <button className="quiet" disabled={busy !== ""} onClick={() => run("status", () => api.setStatus(job.id, "skipped"))}>
+                Not applying
               </button>
+              {exported && (
+                <button className="primary" disabled={busy !== ""} onClick={() => run("applied", () => api.markApplied(job.id))}>
+                  {busy === "applied" ? "Saving…" : "Mark applied"}
+                </button>
+              )}
             </>
-          ) : (
-            exported && (
-              <button className="primary" disabled={busy !== ""} onClick={() => run("applied", () => api.markApplied(job.id))}>
-                {busy === "applied" ? "Saving…" : "Mark applied"}
-              </button>
-            )
           )}
         </span>
       </div>
 
-      {!exported && !applied && toReview > 0 && (
+      {!exported && !applied && !skipped && toReview > 0 && (
         <p className="muted small">
           {toReview} {toReview === 1 ? "change is" : "changes are"} still to review. Unreviewed lines go into the PDF in
           your original wording.
