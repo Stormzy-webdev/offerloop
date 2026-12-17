@@ -100,3 +100,12 @@ def test_verdict_sentence_combines_strength_and_gap():
 def test_contact_chance(statuses, days, referral, chance):
     score = score_requirements([req("must", s) for s in statuses], CONFIG)
     assert contact_chance(score, days, referral, CONFIG) == chance
+
+
+def test_duties_are_listed_but_not_scored():
+    """Duties are mapped to evidence (shown as gaps) but scoring.toml gives them no weight."""
+    with_duties = [req("must", "met"), req("duty", "missing"), req("duty", "missing", dealbreaker=True)]
+    score = score_requirements(with_duties, CONFIG)
+    assert score.total == 100
+    assert score.dealbreakers == []  # a duty never caps the score
+    assert "duty" not in {part.part for part in score.parts}

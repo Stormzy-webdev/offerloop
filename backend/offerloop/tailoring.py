@@ -106,7 +106,11 @@ def build_lines(reply: AnalysisReply, facts: FactSet) -> tuple[list[CVLine], Lin
                     check=checker.check(item.text, item.fact_ids),
                 )
             )
-    headline_check = checker.check(reply.tailored_cv.headline, reply.tailored_cv.headline_fact_ids)
+    # The headline names the role you're applying for ("Junior Full Stack Developer, React, Python"),
+    # not a job you've held, so the advert's job title is allowed in it. Only its names, though:
+    # a technology in the title (".NET Developer") must still be in your facts.
+    headline_check = checker.check(reply.tailored_cv.headline, reply.tailored_cv.headline_fact_ids,
+                                   names_from=reply.job.title)
     return lines, headline_check
 
 

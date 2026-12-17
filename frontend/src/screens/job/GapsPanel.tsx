@@ -6,6 +6,7 @@ const CATEGORY_TEXT: Record<Requirement["category"], string> = {
   experience: "Experience",
   location_eligibility: "Location",
   nice: "Nice to have",
+  duty: "Duty",
 };
 
 /**
@@ -18,9 +19,11 @@ const CATEGORY_TEXT: Record<Requirement["category"], string> = {
 export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () => Promise<void> }) {
   const hidden = view.requirements.filter((req) => req.gap_type === "cv_hides_it");
   // Must-haves first: those are the gaps that cost points.
+  // Then partial matches that come with an honest answer: worth a line in the cover note too.
+  const weight = (req: Requirement) => (req.category === "nice" ? 2 : req.category === "duty" ? 1 : 0);
   const gaps = view.requirements
-    .filter((req) => req.gap_type === "real_gap")
-    .sort((a, b) => Number(a.category === "nice") - Number(b.category === "nice"));
+    .filter((req) => req.gap_type === "real_gap" || (req.status === "partial" && req.gap_type !== "cv_hides_it" && req.honest_answer))
+    .sort((a, b) => Number(a.gap_type !== "real_gap") - Number(b.gap_type !== "real_gap") || weight(a) - weight(b));
   const dealbreakers = view.requirements.filter((req) => req.dealbreaker);
 
   return (
@@ -66,7 +69,14 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
           {gaps.map((req) => (
             <li key={req.id} title={req.evidence_note || undefined}>
               <span className="gap-text">{req.text}</span>
-              <span className={`gap-kind ${req.category === "nice" ? "" : "must"}`}>{CATEGORY_TEXT[req.category]}</span>
+              <span className={`gap-kind ${req.category === "nice" || req.category === "duty" ? "" : "must"}`}>
+                {req.gap_type === "real_gap" ? CATEGORY_TEXT[req.category] : "Partly"}
+              </span>
+              {req.honest_answer && (
+                <span className="gap-answer">
+                  <span className="gap-answer-label">Say honestly</span> {req.honest_answer}
+                </span>
+              )}
             </li>
           ))}
         </ul>

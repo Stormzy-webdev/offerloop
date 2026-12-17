@@ -31,11 +31,47 @@ def _squash(text: str) -> str:
     return re.sub(r"\s+", "", text).lower()
 
 
+# "No empty half page": the text on the last page should reach at least this
+# far down it (0.5 = halfway). A CV that stops near the top of page 2 looks unfinished.
+MIN_LAST_PAGE_FILL = 0.5
+
+
+def last_page_fill(reader: PdfReader) -> float:
+    """How far down the last page the text reaches: 0 = empty, 1 = to the bottom edge.
+
+    pypdf reports each piece of text with two matrices: tm (position inside the
+    text) and cm (the page's own transform, which Chromium uses to flip the
+    y axis). Applying cm to tm's position gives the real point on the page,
+    measured from the bottom, so the lowest text is the smallest y.
+    """
+    page = reader.pages[-1]
+    height = float(page.mediabox.height)
+    lowest = height
+
+    def visit(text: str, cm: list[float], tm: list[float], _font: object, _size: object) -> None:
+        nonlocal lowest
+        if not text.strip():
+            return
+        x, y = tm[4], tm[5]
+        page_y = cm[1] * x + cm[3] * y + cm[5]
+        if 0 <= page_y <= height:
+            lowest = min(lowest, page_y)
+
+    page.extract_text(visitor_text=visit)
+    return round((height - lowest) / height, 3)
+
+
 def check(pdf: bytes, doc: CVDocument, max_pages: int = 2) -> Readability:
     reader = PdfReader(io.BytesIO(pdf))
     problems: list[str] = []
     if len(reader.pages) > max_pages:
         problems.append(f"The CV is {len(reader.pages)} pages; it should be at most {max_pages}.")
+    fill = last_page_fill(reader)
+    if fill < MIN_LAST_PAGE_FILL:
+        problems.append(
+            f"Page {len(reader.pages)} is only about {round(fill * 100)}% full. Accept more suggestions or add a "
+            "bullet back to fill it, or shorten the CV to fit fewer pages."
+        )
 
     text = "\n".join(page.extract_text() or "" for page in reader.pages)
     flat = _squash(text)

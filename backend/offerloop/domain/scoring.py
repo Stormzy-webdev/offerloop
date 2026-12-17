@@ -48,6 +48,7 @@ class Score(BaseModel):
 def score_requirements(requirements: list[Requirement], config: ScoringConfig) -> Score:
     by_part: dict[str, list[float]] = {part: [] for part in config.weights}
     for req in requirements:
+        # Categories without a weight in scoring.toml (duties) are collected but not counted below.
         by_part.setdefault(req.category, []).append(STATUS_VALUE[req.status])
 
     # Share out the weight of parts the advert says nothing about, in
@@ -68,7 +69,8 @@ def score_requirements(requirements: list[Requirement], config: ScoringConfig) -
         )
 
     uncapped = round(sum(p.points for p in parts))
-    dealbreakers = [r.text for r in requirements if r.dealbreaker]
+    # Only scored parts can be dealbreakers: a duty (not scored) never caps the score.
+    dealbreakers = [r.text for r in requirements if r.dealbreaker and r.category in config.weights]
     rules = config.verdict
     total = min(uncapped, rules.dealbreaker_cap) if dealbreakers else uncapped
 

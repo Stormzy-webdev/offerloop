@@ -73,3 +73,17 @@ def test_mark_applied_and_undo(demo):
     assert not list((folder / "exports" / "sent").glob("*.pdf"))
     events = [e for e in client.get(f"/api/jobs/{job_id}/events").json() if e["type"] == "applied"]
     assert events[0]["undone_at"]
+
+
+def test_last_page_fill_measures_how_far_down_the_text_reaches():
+    """The "no empty half page" check: a line at the top is nearly empty, a full page is nearly full."""
+    from offerloop.pdf.readability import last_page_fill
+    from offerloop.pdf.render import print_pdf
+
+    top_only = print_pdf("<html><body><p>Only one line, at the top.</p></body></html>")
+    assert last_page_fill(PdfReader(io.BytesIO(top_only))) < 0.2
+
+    lines = "".join(f"<p style='margin:0;line-height:20px'>Line {n}</p>" for n in range(36))  # about 720px of text
+    full = print_pdf(f"<html><body>{lines}</body></html>")
+    reader = PdfReader(io.BytesIO(full))
+    assert len(reader.pages) == 1 and last_page_fill(reader) > 0.6

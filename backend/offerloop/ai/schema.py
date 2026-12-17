@@ -19,7 +19,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"
 
 
 class _Strict(BaseModel):
@@ -52,7 +52,9 @@ class InjectionFlag(_Strict):
 class Requirement(_Strict):
     id: str = Field(description='Short id, "r1", "r2", ...')
     text: str = Field(description="The requirement, in the advert's own words, shortened")
-    category: Literal["must", "nice", "experience", "location_eligibility"]
+    # "duty": something the job holder will do (from the duties list), mapped to evidence like a requirement.
+    # Duties are listed and checked but not scored: scoring.toml has no weight for them.
+    category: Literal["must", "nice", "experience", "location_eligibility", "duty"]
     status: Literal["met", "partial", "missing"]
     evidence_fact_ids: list[str] = Field(description="Fact keys that show the requirement is met; empty if missing")
     evidence_note: str = Field(description="One short sentence on why this status")
@@ -62,6 +64,12 @@ class Requirement(_Strict):
         "real_gap: nothing in the facts. none: met and visible."
     )
     suggested_fix: str = Field(description="For cv_hides_it: the change that makes it visible. Otherwise empty")
+    # Default "" so analyses saved before this field existed still load.
+    honest_answer: str = Field(
+        default="",
+        description="For real_gap and partial: one honest first-person sentence for a cover note or interview, "
+        "built only from facts (a related skill, an equivalent such as a bootcamp plus shipped projects). Otherwise empty",
+    )
 
 
 class AskUser(_Strict):

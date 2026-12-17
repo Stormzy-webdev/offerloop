@@ -7,6 +7,7 @@ const CATEGORY_TEXT: Record<Requirement["category"], string> = {
   experience: "Experience",
   location_eligibility: "Location and eligibility",
   nice: "Nice to have",
+  duty: "Duty (not scored)",
 };
 
 /**

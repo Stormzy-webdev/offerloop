@@ -70,7 +70,7 @@ export interface Requirement {
    * The requirement, in the advert's own words, shortened
    */
   text: string;
-  category: "must" | "nice" | "experience" | "location_eligibility";
+  category: "must" | "nice" | "experience" | "location_eligibility" | "duty";
   status: "met" | "partial" | "missing";
   /**
    * Fact keys that show the requirement is met; empty if missing
@@ -92,6 +92,10 @@ export interface Requirement {
    * For cv_hides_it: the change that makes it visible. Otherwise empty
    */
   suggested_fix: string;
+  /**
+   * For real_gap and partial: one honest first-person sentence for a cover note or interview, built only from facts (a related skill, an equivalent such as a bootcamp plus shipped projects). Otherwise empty
+   */
+  honest_answer?: string;
 }
 /**
  * Something the candidate probably has that isn't in the facts.

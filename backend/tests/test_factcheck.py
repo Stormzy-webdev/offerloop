@@ -159,3 +159,14 @@ def test_numbers_alone_never_suggest_a_source(checker):
     # "40" appears in another bullet, but a shared number is a coincidence.
     result = checker.check("Wrote a FastAPI service used by 40 people", ["job.lantern.b2"])
     assert not result.ok and result.found_in == []
+
+
+def test_headline_may_name_the_advert_title_but_not_its_missing_tech():
+    """Rule 2: the headline is the advert's job title plus skills you have (names_from = the title)."""
+    checker = FactChecker(FactSet(facts=[Fact(**f) for f in FIXTURE["facts"]]))
+    skills = [f["key"] for f in FIXTURE["facts"] if f["kind"] == "skill"]
+    title = "Junior Full Stack Developer"
+    assert not checker.check(f"{title}, React, Python", skills).ok             # without the title allowed
+    assert checker.check(f"{title}, React, Python", skills, names_from=title).ok
+    dotnet = checker.check("Junior .NET Developer, React", skills, names_from="Junior .NET Developer")
+    assert not dotnet.ok and "'.NET'" in dotnet.problems[0]                   # tech in the title still checked

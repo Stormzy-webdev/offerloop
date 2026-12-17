@@ -1,6 +1,6 @@
 {
   "title": "AnalysisReply",
-  "x-schema-version": "1",
+  "x-schema-version": "2",
   "$defs": {
     "AskUser": {
       "additionalProperties": false,
@@ -168,7 +168,8 @@
             "must",
             "nice",
             "experience",
-            "location_eligibility"
+            "location_eligibility",
+            "duty"
           ],
           "type": "string"
         },
@@ -206,6 +207,11 @@
         },
         "suggested_fix": {
           "description": "For cv_hides_it: the change that makes it visible. Otherwise empty",
+          "type": "string"
+        },
+        "honest_answer": {
+          "default": "",
+          "description": "For real_gap and partial: one honest first-person sentence for a cover note or interview, built only from facts (a related skill, an equivalent such as a bootcamp plus shipped projects). Otherwise empty",
           "type": "string"
         }
       },

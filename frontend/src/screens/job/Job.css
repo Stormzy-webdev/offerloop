@@ -422,6 +422,17 @@ button.big {
   color: var(--text-muted);
   white-space: nowrap;
 }
+/* The honest line for a cover note or interview, under its gap. */
+.gap-answer {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+}
+.gap-answer-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-right: var(--space-1);
+}
 .gap-kind.must {
   color: var(--caution);
   font-weight: 600;
