@@ -287,6 +287,22 @@ export interface Question {
   answer: string | null;
 }
 
+/** How the PDF reads when copied, the way an applicant tracking system reads it. */
+export interface Readability {
+  ok: boolean;
+  problems: string[];
+}
+
+/** A CV PDF made for a job (backend/offerloop/exports.py). */
+export interface Export {
+  snapshot_id: number;
+  file: string;
+  pages: number;
+  cut: string[];
+  readability: Readability;
+  created_at: string;
+}
+
 export interface JobView {
   job: Job;
   freshness: FreshnessInfo;
@@ -298,6 +314,7 @@ export interface JobView {
   tailored: TailoredCV | null;
   best_projects: BestProjectView[];
   questions: Question[];
+  export: Export | null;
 }
 
 export type LineAction = "accept" | "reject" | "edit" | "override" | "add_source";
@@ -345,6 +362,13 @@ export const api = {
     }),
   acceptAll: (tailoredId: number) =>
     request<{ tailored: TailoredCV; left_blocked: number }>(`/tailored/${tailoredId}/accept-all`, { method: "POST" }),
+
+  makePdf: (jobId: number) => request<Export>(`/jobs/${jobId}/pdf`, { method: "POST" }),
+  /** Where the browser can open a made PDF (a plain link, so it opens in a new tab). */
+  exportUrl: (file: string) => `/api/exports/${encodeURIComponent(file)}`,
+  openExportsFolder: () => request<{ ok: boolean }>("/exports/open-folder", { method: "POST" }),
+  markApplied: (jobId: number) => request<Job>(`/jobs/${jobId}/applied`, { method: "POST" }),
+  undoApplied: (jobId: number) => request<Job>(`/jobs/${jobId}/applied`, { method: "DELETE" }),
 
   answerQuestion: (questionId: number, answer: "yes" | "no", factText?: string) =>
     request<{ new_fact_key: string | null }>(`/fact-questions/${questionId}/answer`, {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { api, isBlocked, type CVLine, type LineAction, type TailoredCV } from "../../api/client";
 
 const SECTION_NAMES: Record<string, string> = {
@@ -24,7 +24,12 @@ const STATE_TEXT: Record<CVLine["state"], string> = {
  * you edit it or override the check. Anything left "To review" goes into the
  * PDF in its original wording.
  */
-export function TailoredPanel({ tailored, onChange }: { tailored: TailoredCV; onChange: (cv: TailoredCV) => void }) {
+export function TailoredPanel({ tailored, onChange, sendBar }: {
+  tailored: TailoredCV;
+  onChange: (cv: TailoredCV) => void;
+  /** The PDF and "applied" controls; given how many lines are still to review. */
+  sendBar?: (toReview: number, canAcceptAll: boolean) => ReactNode;
+}) {
   const [error, setError] = useState("");
   const toReview = tailored.lines.filter((line) => line.state === "proposed");
   const blocked = tailored.lines.filter(isBlocked);
@@ -63,6 +68,7 @@ export function TailoredPanel({ tailored, onChange }: { tailored: TailoredCV; on
 
   return (
     <section className="panel tailored" aria-labelledby="tailored-title">
+      <div className="tailored-top">
       <div className="tailored-head">
         <h2 id="tailored-title">Tailored CV</h2>
         <span className="muted small">
@@ -70,11 +76,13 @@ export function TailoredPanel({ tailored, onChange }: { tailored: TailoredCV; on
           {toReview.length > 0 && <> · <strong className="to-review">{toReview.length} to review</strong></>}
           {blocked.length > 0 && <> · <strong className="blocked-count">{blocked.length} blocked</strong></>}
         </span>
-        <button className="primary" onClick={acceptAll} disabled={acceptable === 0}>
+        <button className={acceptable > 0 ? "primary" : ""} onClick={acceptAll} disabled={acceptable === 0}>
           Accept all
         </button>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
+      {sendBar?.(toReview.length, acceptable > 0)}
+      </div>
 
       <div className="cv-paper">
         <p className={`cv-headline ${tailored.headline_check.ok ? "" : "line-blocked"}`}>

@@ -5,6 +5,7 @@ import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
 import { GapsPanel } from "./GapsPanel";
 import { JobHeader } from "./JobHeader";
 import { ScorePanel } from "./ScorePanel";
+import { SendBar } from "./SendBar";
 import { TailoredPanel } from "./TailoredPanel";
 import "./Job.css";
 
@@ -107,7 +108,20 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
         <div className="job-columns">
           <ScorePanel score={view.score} requirements={view.requirements} />
           <GapsPanel view={view} onChanged={load} />
-          {view.tailored && <TailoredPanel tailored={view.tailored} onChange={(tailored) => setView({ ...view, tailored })} />}
+          {view.tailored && (
+            <TailoredPanel
+              tailored={view.tailored}
+              onChange={(tailored) => setView({ ...view, tailored })}
+              sendBar={(toReview) => (
+                <SendBar
+                  job={view.job}
+                  exported={view.export}
+                  toReview={toReview}
+                  onChanged={async () => { await load(); onChanged(); }}
+                />
+              )}
+            />
+          )}
         </div>
       ) : (
         <AnalysePanel
