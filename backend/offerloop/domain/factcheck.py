@@ -44,7 +44,7 @@ from functools import cache
 
 from pydantic import BaseModel
 
-from ..config import banned_words, tech_terms, term_aliases
+from ..config import banned_words, common_capitals, tech_terms, term_aliases
 from ..cv.facts import Fact, FactSet
 
 _NUMBER_WORDS = {
@@ -200,9 +200,20 @@ def find_names(text: str) -> list[str]:
     return names
 
 
+# "one" is often a pronoun, not a count: "each one", "every one", "the one that", "one of the".
+_ONE_BEFORE = re.compile(r"\b(each|every|any|no|the|this|that|which|another|someone|anyone|everyone)\s+$", re.IGNORECASE)
+_ONE_AFTER = re.compile(r"^\s+(of|another)\b", re.IGNORECASE)
+
+
+def _pronoun_one(text: str, match: re.Match[str]) -> bool:
+    if match.group(1).lower() != "one":
+        return False
+    return bool(_ONE_BEFORE.search(text[: match.start()]) or _ONE_AFTER.match(text[match.end():]))
+
+
 def find_numbers(text: str) -> set[str]:
     numbers = {m.group(1).replace(",", "") for m in _NUMBER.finditer(text)}
-    numbers |= {_NUMBER_WORDS[m.group(1).lower()] for m in _NUMBER_WORD.finditer(text)}
+    numbers |= {_NUMBER_WORDS[m.group(1).lower()] for m in _NUMBER_WORD.finditer(text) if not _pronoun_one(text, m)}
     return numbers
 
 
@@ -294,7 +305,7 @@ class FactChecker:
             # rest_of_line has the same length as text (terms are blanked, not removed).
             colon = rest_of_line.index(":")
             rest_of_line = " " * colon + rest_of_line[colon:]
-        names = find_names(rest_of_line)
+        names = [n for n in find_names(rest_of_line) if n.lower() not in common_capitals()]
         if names_from:
             allowed = names_from.lower()
             names = [n for n in names if not all(w.lower() in allowed for w in n.split())]

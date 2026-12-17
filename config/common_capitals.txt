@@ -1,0 +1,19 @@
+# Capitalised words and acronyms that are ordinary words, not names or claims.
+# The fact check never asks for these to appear in your facts. Whole names only (one per line).
+CV
+CVs
+PDF
+CSV
+AI
+UI
+UX
+URL
+ID
+FAQ
+README
+MVP
+KPI
+HR
+IT
+OK
+QA

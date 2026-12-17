@@ -179,3 +179,12 @@ def test_skills_heading_is_a_label_not_a_claim(checker):
     assert checker.check("Tools & Cloud: React, Python", skills, free_label=True).ok
     blocked = checker.check("Kubernetes & Cloud: React, Python", skills, free_label=True)
     assert not blocked.ok and "'Kubernetes'" in blocked.problems[0]
+
+
+def test_common_capitals_and_pronoun_one_are_not_claims(checker):
+    """"CV" isn't a name, and "each one" isn't the number 1. A real count still is."""
+    skills = [f["key"] for f in FIXTURE["facts"] if f["kind"] == "skill"]
+    assert checker.check("Tailors a CV for each one of the jobs, in React", skills).ok
+    assert checker.check("Built a PDF export and one of the React screens", skills).ok
+    counted = checker.check("Built one React app with Python", skills)
+    assert not counted.ok and "number 1" in counted.problems[0]

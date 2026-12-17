@@ -31,6 +31,12 @@ def tech_terms() -> tuple[str, ...]:
 
 
 @cache
+def common_capitals() -> frozenset[str]:
+    """Capitalised words that are ordinary words, not names (CV, PDF, AI...): never fact-checked as names."""
+    return frozenset(line.lower() for line in _lines("common_capitals.txt"))
+
+
+@cache
 def title_clutter() -> frozenset[str]:
     return frozenset(line.lower() for line in _lines("title_clutter.txt"))
 
