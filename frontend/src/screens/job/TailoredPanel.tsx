@@ -212,18 +212,48 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
   onChange: (cv: TailoredCV) => void;
   onError: (message: string) => void;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
   const suggested = tailored.headline.trim();
+  const blocked = !tailored.headline_check.ok;
+  const usesNew = tailored.headline_state === "accepted" && !blocked;
+
+  async function saveEdit() {
+    try {
+      onChange(await api.headlineEdit(tailored.id, draft));
+      setEditing(false);
+    } catch (failure) {
+      onError(failure instanceof Error ? failure.message : "Couldn't save the headline.");
+    }
+  }
+
+  // Writing your own headline: replaces the line on the page until you save or cancel.
+  if (editing) {
+    return (
+      <>
+        <form className="paper line-edit" onSubmit={(event) => { event.preventDefault(); void saveEdit(); }}>
+          <input value={draft} onChange={(event) => setDraft(event.target.value)} autoFocus aria-label="Headline" />
+          <div className="note-actions">
+            <button type="submit" className="primary" disabled={!draft.trim()}>Save headline</button>
+            <button type="button" className="quiet" onClick={() => setEditing(false)}>Cancel</button>
+          </div>
+        </form>
+        <aside className="margin note"><span className="note-state">Headline · your own wording, fact-checked</span></aside>
+      </>
+    );
+  }
+  const startEditing = () => { setDraft(usesNew ? tailored.headline : ownHeadline); setEditing(true); };
+
   if (!suggested || suggested === ownHeadline.trim()) {
     return (
       <>
         <p className="paper paper-headline">{ownHeadline}</p>
-        <div className="margin" />
+        <aside className="margin note">
+          <div className="note-actions"><button className="quiet" onClick={startEditing}>Edit headline</button></div>
+        </aside>
       </>
     );
   }
-
-  const blocked = !tailored.headline_check.ok;
-  const usesNew = tailored.headline_state === "accepted" && !blocked;
 
   async function act(action: "accept" | "reject") {
     try {
@@ -254,6 +284,7 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
             </button>
           )}
           {tailored.headline_state !== "rejected" && <button onClick={() => void act("reject")}>Keep mine</button>}
+          <button className="quiet" onClick={startEditing}>Edit</button>
         </div>
       </aside>
     </>

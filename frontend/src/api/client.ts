@@ -589,6 +589,9 @@ export const api = {
     }),
   headlineAction: (tailoredId: number, action: "accept" | "reject") =>
     request<TailoredCV>(`/tailored/${tailoredId}/headline`, { method: "PATCH", ...json({ action }) }),
+  /** Write the headline yourself; it's fact-checked and used once it passes. */
+  headlineEdit: (tailoredId: number, text: string) =>
+    request<TailoredCV>(`/tailored/${tailoredId}/headline`, { method: "PATCH", ...json({ action: "edit", text }) }),
   acceptAll: (tailoredId: number) =>
     request<{ tailored: TailoredCV; left_blocked: number }>(`/tailored/${tailoredId}/accept-all`, { method: "POST" }),
 

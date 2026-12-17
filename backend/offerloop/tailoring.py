@@ -286,6 +286,22 @@ def accept_all(conn: sqlite3.Connection, cv: TailoredCV) -> tuple[TailoredCV, in
     return cv, left
 
 
+def edit_headline(conn: sqlite3.Connection, cv: TailoredCV, text: str, facts: FactSet, job_title: str) -> TailoredCV:
+    """Write the headline yourself. It's checked like Claude's (the advert's job title is allowed)
+    and used in the PDF once it passes."""
+    text = text.strip()
+    if not text:
+        raise LineError("The headline is empty.")
+    # Your own headline may draw on any of your facts, so it's checked against all of them.
+    every_fact = [f.key for f in facts.approved().facts]
+    cv.headline = text
+    cv.headline_check = FactChecker(facts).check(text, every_fact, names_from=job_title)
+    cv.headline_state = "accepted"
+    _save(conn, cv)
+    record_event(conn, cv.job_id, "headline_edited", {"tailored_cv_id": cv.id})
+    return cv
+
+
 def headline_action(conn: sqlite3.Connection, cv: TailoredCV, action: Literal["accept", "reject"]) -> TailoredCV:
     """Use the suggested headline, or keep the one from your contact details."""
     if action == "accept" and not cv.headline_check.ok:

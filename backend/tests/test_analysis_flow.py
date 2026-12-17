@@ -569,3 +569,15 @@ def test_projects_can_be_moved_up_and_down(make_client):
     same = client.post(f"/api/tailored/{tid}/projects/proj.weather/move", json={"direction": "up"}).json()
     assert order(same) == ["proj.weather.b1", "proj.recipes.b1"]          # already first: nothing changes
     assert client.post(f"/api/tailored/{tid}/projects/proj.nope/move", json={"direction": "up"}).status_code == 409
+
+
+def test_you_can_write_the_headline_yourself(make_client):
+    client, _, view = analysed_job(make_client)
+    tid = view["tailored"]["id"]
+    edited = client.patch(f"/api/tailored/{tid}/headline",
+                          json={"action": "edit", "text": "Junior Developer – React and Python"}).json()
+    assert edited["headline"] == "Junior Developer – React and Python"
+    assert edited["headline_state"] == "accepted" and edited["headline_check"]["ok"]
+    blocked = client.patch(f"/api/tailored/{tid}/headline", json={"action": "edit", "text": "Junior Developer – Kubernetes"}).json()
+    assert not blocked["headline_check"]["ok"]          # still fact-checked
+    assert client.patch(f"/api/tailored/{tid}/headline", json={"action": "edit", "text": " "}).status_code == 409

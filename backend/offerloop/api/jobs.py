@@ -32,7 +32,7 @@ from ..postprocess import finish_analysis
 from ..questions import QuestionError, answer_question, answered_questions
 from ..settings import get_settings
 from ..tailoring import (LineError, TailoredCV, accept_all, add_fact_line, apply_action, get_tailored_cv, headline_action,
-                         move_project, remove_added_line)
+                         edit_headline, move_project, remove_added_line)
 from ..ai.polish import Polished, polish
 from ..usage import calls_today, finish_call, record_call
 from .deps import get_db
@@ -313,13 +313,17 @@ def project_move(tailored_id: int, project_key: str, body: MoveProject, conn: sq
 
 
 class HeadlineAction(BaseModel):
-    action: Literal["accept", "reject"]
+    action: Literal["accept", "reject", "edit"]
+    text: str | None = None   # for "edit": your own headline
 
 
 @router.patch("/tailored/{tailored_id}/headline")
 def headline(tailored_id: int, body: HeadlineAction, conn: sqlite3.Connection = Depends(get_db)) -> TailoredCV:
-    cv, _ = _cv_and_facts(conn, tailored_id)
+    cv, facts = _cv_and_facts(conn, tailored_id)
     try:
+        if body.action == "edit":
+            job = get_job(conn, cv.job_id)
+            return edit_headline(conn, cv, body.text or "", facts, (job.title if job else "") or "")
         return headline_action(conn, cv, body.action)
     except LineError as error:
         raise HTTPException(status_code=409, detail=str(error))
