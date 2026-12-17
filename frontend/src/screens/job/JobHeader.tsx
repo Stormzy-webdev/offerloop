@@ -75,8 +75,8 @@ export function JobHeader({ view, onEdited }: { view: JobView; onEdited: () => P
   return (
     <header className="job-head">
       <div className="job-head-main">
-        <h1>{job.title || "Untitled job"}</h1>
         <p className="job-meta">{meta.length > 0 ? meta.join(" · ") : "Details are read from the advert when you analyse it."}</p>
+        <h1>{job.title || "Untitled job"}</h1>
       </div>
       <div className="job-head-side">
         <FreshnessChip info={freshness} userSet={job.user_edits.includes("date_posted")} />

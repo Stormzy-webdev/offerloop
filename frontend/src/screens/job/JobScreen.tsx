@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, ApiError, type JobView, type QueueItem } from "../../api/client";
+import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem } from "../../api/client";
 import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
 import { GapsPanel } from "./GapsPanel";
 import { JobHeader } from "./JobHeader";
@@ -9,6 +9,32 @@ import { SendBar } from "./SendBar";
 import { TailoredPanel } from "./TailoredPanel";
 import { TrackingBar } from "./TrackingBar";
 import "./Job.css";
+
+/**
+ * Where this job is: Analysed → Review → Make PDF → Mark applied. A step is
+ * done once its result exists; the first step not done is the current one.
+ */
+function Steps({ view }: { view: JobView }) {
+  const left = view.tailored?.lines.filter((line) => line.state === "proposed").length ?? 0;
+  const applied = AFTER_APPLYING.some((s) => s.value === view.job.status);
+  const steps = [
+    { label: "Analysed", done: true },
+    { label: left > 0 ? `Review · ${left} left` : "Reviewed", done: left === 0 },
+    { label: view.export ? "PDF made" : "Make PDF", done: view.export !== null },
+    { label: applied ? "Applied" : "Mark applied", done: applied },
+  ];
+  const current = steps.findIndex((step) => !step.done);
+  return (
+    <ol className="steps" aria-label="Progress">
+      {steps.map((step, index) => (
+        <li key={step.label} className={step.done ? "done" : index === current ? "current" : ""} aria-current={index === current ? "step" : undefined}>
+          <span className="step-mark" aria-hidden="true">{step.done ? "✓" : index + 1}</span>
+          {step.label}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 interface Props {
   jobId: number;
@@ -117,25 +143,31 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
       {active && analysis ? (
         <ProgressPanel analysis={analysis} queue={queue} onCancelled={load} />
       ) : done && view.score ? (
-        <div className="job-columns">
-          <ScorePanel score={view.score} requirements={view.requirements} />
-          <GapsPanel view={view} onChanged={load} />
+        <>
+          {view.tailored && <Steps view={view} />}
+          <div className="job-columns">
+            <div className="job-side">
+              <ScorePanel score={view.score} requirements={view.requirements} />
+              <GapsPanel view={view} onChanged={load} />
+            </div>
+            {view.tailored && (
+              <TailoredPanel
+                tailored={view.tailored}
+                ownHeadline={view.own_headline}
+                onChange={(tailored) => setView({ ...view, tailored })}
+              />
+            )}
+          </div>
           {view.tailored && (
-            <TailoredPanel
+            <SendBar
+              job={view.job}
+              exported={view.export}
               tailored={view.tailored}
-              ownHeadline={view.own_headline}
-              onChange={(tailored) => setView({ ...view, tailored })}
-              sendBar={(toReview) => (
-                <SendBar
-                  job={view.job}
-                  exported={view.export}
-                  toReview={toReview}
-                  onChanged={async () => { await load(); onChanged(); }}
-                />
-              )}
+              onTailored={(tailored) => setView({ ...view, tailored })}
+              onChanged={async () => { await load(); onChanged(); }}
             />
           )}
-        </div>
+        </>
       ) : (
         <AnalysePanel
           jobId={view.job.id}

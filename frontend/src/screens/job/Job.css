@@ -1,14 +1,16 @@
-/* The Job screen: header and notices on top, then three working columns
-   (Score | What's missing | Tailored CV) that each scroll on their own, so
-   the whole job fits one 1920x1080 window without the page scrolling. */
+/* The Job screen: header, step tracker, then two columns
+   (Fit and Gaps cards | the CV as a sheet of paper), with the action bar
+   pinned to the bottom. The page scrolls as one; the left column stays in
+   view (sticky) while you read down the CV. */
 
 .job {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-6) 0;
+  padding: var(--space-6) var(--space-8) 0;
 }
 .job > .notice {
   flex: none;
@@ -25,17 +27,17 @@
   flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  align-items: end;
   gap: var(--space-2) var(--space-6);
 }
 .job-head h1 {
-  margin: 0;
-  font-size: var(--text-xl);
-  line-height: 1.2;
+  margin: var(--space-1) 0 0;
+  font-size: 1.875rem;
+  line-height: 1.15;
   text-wrap: balance;
 }
 .job-meta {
-  margin: var(--space-1) 0 0;
+  margin: 0;
   color: var(--text-muted);
 }
 .job-head-side {
@@ -47,31 +49,30 @@
 }
 
 .chip {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  padding: 2px var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  background: var(--surface-raised);
   color: var(--text-muted);
   white-space: nowrap;
   cursor: default;
 }
 .chip.fresh-new {
   color: var(--positive);
-  border-color: color-mix(in srgb, var(--positive) 50%, transparent);
+  background: var(--positive-tint);
 }
 .chip.fresh-recent {
   color: var(--text);
-  border-color: var(--border);
 }
 .chip.fresh-old,
 .chip.closing-soon {
   color: var(--caution);
-  border-color: color-mix(in srgb, var(--caution) 50%, transparent);
+  background: var(--caution-tint);
 }
 .chip.closed {
   color: var(--negative);
-  border-color: color-mix(in srgb, var(--negative) 50%, transparent);
+  background: var(--negative-tint);
 }
 
 .job-edit {
@@ -81,7 +82,7 @@
   gap: var(--space-3) var(--space-4);
   padding: var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .job-edit-actions {
@@ -97,12 +98,64 @@
   margin: 0;
   padding: var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   font: inherit;
   font-size: var(--text-sm);
   white-space: pre-wrap;
   color: var(--text-muted);
+}
+
+/* ---- Step tracker -------------------------------------------------------- */
+
+.steps {
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.step-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.steps li.done {
+  color: var(--text);
+}
+.steps li.done .step-mark {
+  border-color: transparent;
+  background: var(--positive-tint);
+  color: var(--positive);
+}
+.steps li.current {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+  font-weight: 600;
+}
+.steps li.current .step-mark {
+  border-color: transparent;
+  background: var(--accent-strong);
+  color: var(--accent-contrast);
 }
 
 /* ---- Before and during analysis ------------------------------------------- */
@@ -112,7 +165,10 @@
   max-width: 760px;
   display: grid;
   gap: var(--space-4);
-  padding-top: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 .analyse-main {
   display: flex;
@@ -160,30 +216,40 @@ button.big {
   width: 30%;
   height: 100%;
   border-radius: inherit;
-  background: var(--data);
+  background: var(--accent);
   animation: sweep 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 @keyframes sweep {
   from { transform: translateX(-100%); }
   to { transform: translateX(340%); }
 }
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar span { animation-duration: 6s; }
+}
 
-/* ---- The three columns ------------------------------------------------------ */
+/* ---- The two columns ------------------------------------------------------- */
 
 .job-columns {
-  flex: 1;
-  min-height: 0;
+  flex: none;
   display: grid;
-  grid-template-columns: 340px 400px minmax(0, 1fr);
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+/* Fit and Gaps stay in view while the CV scrolls past; they scroll on their own if taller. */
+.job-side {
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  display: grid;
   gap: var(--space-4);
+  padding-bottom: var(--space-4);
 }
 .panel {
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--space-4) var(--space-4) var(--space-6);
+  padding: var(--space-6);
   border: 1px solid var(--border);
-  border-bottom: none;
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .panel h2 {
@@ -203,7 +269,7 @@ button.big {
   list-style: none;
 }
 
-/* ---- Score ------------------------------------------------------------------ */
+/* ---- Fit (score) ------------------------------------------------------------- */
 
 .score-top {
   display: flex;
@@ -211,10 +277,11 @@ button.big {
   gap: var(--space-4);
 }
 .score-total {
-  font-size: 4rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 3.5rem;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.04em;
 }
 .score-of {
   display: block;
@@ -222,38 +289,40 @@ button.big {
   color: var(--text-muted);
 }
 .verdict {
-  font-weight: 700;
-  font-size: var(--text-lg);
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: var(--text-sm);
 }
-.verdict.positive { color: var(--positive); }
-.verdict.caution { color: var(--caution); }
-.verdict.negative { color: var(--negative); }
+.verdict.positive { color: var(--positive); background: var(--positive-tint); }
+.verdict.caution { color: var(--caution); background: var(--caution-tint); }
+.verdict.negative { color: var(--negative); background: var(--negative-tint); }
 .score-sentence {
-  margin: var(--space-3) 0 var(--space-4);
+  margin: var(--space-4) 0;
 }
 
 /* The weighted bar: one segment per part, as wide as its weight. */
 .weightbar {
   display: flex;
   gap: 3px;
-  height: 12px;
+  height: 8px;
 }
 .weightbar-part {
   flex-basis: 0;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--surface-raised);
-  box-shadow: inset 0 0 0 1px var(--border);
   overflow: hidden;
 }
 .weightbar-fill {
   display: block;
   height: 100%;
-  background: var(--data);
+  background: var(--accent);
 }
 
 .parts {
   width: 100%;
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   border-collapse: collapse;
   font-size: var(--text-sm);
 }
@@ -269,6 +338,7 @@ button.big {
 }
 .parts .num {
   text-align: right;
+  white-space: nowrap;
 }
 .parts tbody th {
   color: var(--text);
@@ -285,7 +355,7 @@ button.big {
 }
 .estimate {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline dotted;
   text-underline-offset: 3px;
   color: var(--text-muted);
@@ -307,7 +377,7 @@ button.big {
   border-bottom: 1px solid var(--border);
 }
 .req-status {
-  font-weight: 700;
+  font-weight: 600;
 }
 .req-status.met { color: var(--positive); }
 .req-status.partial { color: var(--caution); }
@@ -321,7 +391,7 @@ button.big {
   font-size: 0.75rem;
 }
 
-/* ---- What's missing --------------------------------------------------------- */
+/* ---- Gaps ------------------------------------------------------------------- */
 
 .count {
   font-size: var(--text-sm);
@@ -354,13 +424,15 @@ button.big {
 }
 .gap-kind.must {
   color: var(--caution);
-  font-weight: 700;
+  font-weight: 600;
 }
 .questions li {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--accent-tint);
 }
 .question-actions {
   display: flex;
@@ -383,238 +455,296 @@ button.big {
   font-size: var(--text-sm);
 }
 .project-name {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-md);
 }
 .pitch {
   margin: var(--space-2) 0;
   font-size: var(--text-sm);
 }
-
-/* ---- Tailored CV ------------------------------------------------------------ */
-
-/* The panel's top stays in view while you scroll the CV: title, counts, Accept all, then the PDF bar. */
-.tailored-top {
-  position: sticky;
-  top: calc(-1 * var(--space-4));
-  z-index: 1;
-  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
-  padding: var(--space-4);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  display: grid;
-  gap: var(--space-3);
+/* Message to the recruiter. */
+.note-draft {
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  white-space: pre-wrap;
 }
+
+/* ---- Tailored CV: a sheet of paper with notes in the margin --------------- */
+
 .tailored-head {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
 }
 .tailored-head h2 {
   margin: 0;
+  font-size: var(--text-lg);
 }
-.tailored-head button {
+.keys-hint {
   margin-left: auto;
 }
-.to-review { color: var(--accent); }
-.blocked-count { color: var(--negative); }
-
-.cv-paper {
-  max-width: 80ch;
-  padding-top: var(--space-4);
-}
-.cv-headline {
-  margin: 0 0 var(--space-2);
-  font-weight: 700;
-}
-.cv-section h3 {
-  margin: var(--space-6) 0 var(--space-2);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.line {
-  padding: var(--space-2) 0;
-}
-.line.unchanged {
-  color: var(--text-muted);
-}
-.line.changed {
-  margin: var(--space-2) 0;
-  padding: var(--space-3);
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0 5px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
-}
-.line.state-proposed {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-}
-.line.line-blocked {
-  border-color: color-mix(in srgb, var(--negative) 60%, var(--border));
-  background: color-mix(in srgb, var(--negative) 6%, var(--bg));
-}
-.line-text {
-  margin: 0;
-}
-.line-problems {
-  display: block;
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  font-weight: 400;
-  color: var(--negative);
-}
-.line-flags {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  color: var(--caution);
-}
-.line-source {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.line-source-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  margin-right: var(--space-1);
-}
-.line-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-.line-actions button {
-  padding: 2px var(--space-3);
-  font-size: var(--text-sm);
-}
-.line-state {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-.line-state.state-proposed { color: var(--accent); }
-.line-state.state-accepted,
-.line-state.state-edited { color: var(--positive); }
-.line-actions button.override {
-  border-color: color-mix(in srgb, var(--negative) 50%, var(--border));
-}
-.line-reason {
-  flex-basis: 100%;
-}
-.line-edit textarea {
-  min-height: 4.5em;
-}
-/* "True elsewhere in your facts?": one-click fixes for a wrong citation. */
-.line-hints {
-  display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  font-size: var(--text-sm);
-}
-.line-hints-label {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-.line-hint {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.line-hint button {
-  flex: none;
-  padding: 2px var(--space-3);
-  font-size: var(--text-sm);
-}
-
-/* Suggested vs original: the version that goes into the CV is full strength
-   and tagged; the other is dimmed. Labels sit in a fixed column so the two
-   texts line up for a quick side-by-side read. */
-.versions {
-  display: grid;
-  gap: var(--space-2);
-}
-.version {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: baseline;
-}
-.version-label {
-  display: grid;
-  gap: 2px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-.in-cv-tag {
-  justify-self: start;
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  color: var(--positive);
-  border: 1px solid color-mix(in srgb, var(--positive) 50%, transparent);
-}
-.version-text {
-  margin: 0;
-}
-.version.not-in-cv .version-text {
-  color: var(--text-muted);
-}
-.version.in-cv .version-label {
+  border-bottom-width: 2px;
+  border-radius: 4px;
   color: var(--text);
 }
 
-/* ---- Make PDF / applied ------------------------------------------------------ */
+/* Two columns: the page, and the margin. Every line is a pair of cells
+   (text, note), so a note always starts level with its line. Sections use
+   display: contents so their cells join this same grid. */
+.sheet {
+  --margin-width: 240px;
+  --margin-gap: var(--space-4);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--margin-width);
+  column-gap: var(--margin-gap);
+  padding: 44px 0 52px;
+}
+/* The white page itself, drawn behind the left column. */
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--margin-width) + var(--margin-gap)) 0 0;
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 32px rgb(0 0 0 / 0.18);
+}
+.sheet-section {
+  display: contents;
+}
+.sheet > *,
+.sheet-section > * {
+  position: relative; /* above the white page */
+}
 
-.sendbar {
+.paper {
+  margin: 0;
+  padding: 3px 44px;
+  font-family: var(--font-paper);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--paper-ink);
+}
+.paper-headline {
+  padding-bottom: var(--space-2);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--paper-navy);
+}
+.paper-heading {
+  margin: 0;
+  padding: var(--space-4) 44px var(--space-1);
+  font-family: var(--font-paper);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-navy);
+  border: 0;
+}
+/* The navy rule under each section heading, inset to the text width. */
+.paper-heading::after {
+  content: "";
+  display: block;
+  margin-top: 3px;
+  border-bottom: 1.5px solid var(--paper-navy);
+}
+
+/* Tracked changes on paper. */
+.paper del {
+  color: var(--paper-delete);
+  text-decoration-thickness: 1px;
+}
+.paper ins {
+  text-decoration: none;
+  background: var(--paper-insert);
+  color: var(--paper-insert-ink);
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* Keep a deleted word and the word replacing it apart. */
+.paper del + ins {
+  margin-left: 0.25em;
+}
+/* A changed line has a thin mark at the page's edge: blue while open, grey once decided. */
+.paper.line {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--paper-muted) 40%, transparent);
+}
+.paper.line.state-proposed {
+  box-shadow: inset 3px 0 0 var(--paper-insert-ink);
+}
+.paper.blocked {
+  background: var(--paper-blocked);
+  box-shadow: inset 3px 0 0 var(--paper-blocked-ink);
+}
+.paper.focused {
+  background: color-mix(in srgb, var(--paper-insert) 45%, var(--paper));
+}
+.paper.blocked.focused {
+  background: var(--paper-blocked);
+}
+.line-edit {
   display: grid;
   gap: var(--space-2);
+  padding: var(--space-1) 0;
 }
-.sendbar-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-.sendbar-file {
-  font-weight: 700;
-  text-underline-offset: 3px;
-}
-.sendbar-end {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.applied-note {
-  color: var(--positive);
-  font-weight: 700;
-}
-.sendbar-cut {
-  font-size: var(--text-sm);
-}
-.sendbar-cut summary {
-  cursor: pointer;
-  color: var(--text-muted);
-}
-.sendbar-cut ul {
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-6);
-  list-style: disc;
-  color: var(--text-muted);
+.line-edit textarea {
+  min-height: 4.5em;
+  font-family: var(--font-paper);
+  background: #fff;
+  color: var(--paper-ink);
+  border-color: var(--paper-muted);
 }
 
-/* After applying: what happened next, and the follow-up reminder. */
+/* Margin notes. Decided lines get a quiet one-liner; open ones a card. */
+.margin {
+  min-width: 0;
+}
+.note {
+  align-self: start;
+  margin: 2px 0 var(--space-1);
+  padding: 2px 0 2px var(--space-3);
+  border-left: 2px solid var(--border);
+  font-size: 0.8125rem;
+}
+.note.open {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  margin-bottom: var(--space-2);
+}
+.note.blocked {
+  border-left-color: var(--negative);
+}
+.note.focused {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.note-state {
+  display: block;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.note.open .note-state {
+  color: var(--accent);
+}
+.note.blocked .note-state {
+  color: var(--negative);
+}
+.note-state.state-accepted,
+.note-state.state-edited {
+  color: var(--positive);
+}
+.note-reason,
+.note-problem,
+.note-flag {
+  margin: var(--space-1) 0 0;
+}
+.note-reason {
+  color: var(--text-muted);
+}
+.note-problem {
+  color: var(--negative);
+}
+.note-flag {
+  color: var(--caution);
+}
+.note-hints {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+.note-hints-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.note-hint {
+  display: grid;
+  gap: var(--space-1);
+}
+.note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+.note:not(.open) .note-actions {
+  margin-top: 2px;
+}
+.note-actions button,
+.note-hint button {
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  font-size: 0.8125rem;
+}
+.note:not(.open) .note-actions button {
+  min-height: 24px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0 6px;
+}
+.note:not(.open) .note-actions button:hover {
+  color: var(--text);
+  background: var(--surface-raised);
+}
+.note-actions button.override {
+  border-color: color-mix(in srgb, var(--negative) 50%, var(--border));
+}
+
+/* ---- Action bar ---------------------------------------------------------------- */
+
+/* Sticks to the bottom of the scrolling page; full width of the job area. */
+.actionbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: auto calc(-1 * var(--space-8)) 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-3) var(--space-8);
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.actionbar-status {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.actionbar-file {
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.actionbar-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.negative-text {
+  color: var(--negative);
+  font-weight: 500;
+}
+
+/* ---- After applying: status, follow-up ------------------------------------------- */
+
 .status-pick select {
   font: inherit;
   font-size: var(--text-sm);
@@ -625,14 +755,14 @@ button.big {
   padding: 3px var(--space-2);
 }
 .tracking {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  margin: var(--space-3) 0 0;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   font-size: var(--text-sm);
 }
@@ -642,6 +772,7 @@ button.big {
 .tracking-due {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin-left: auto;
   color: var(--accent);
@@ -651,34 +782,20 @@ button.big {
 }
 .tracking-due button {
   font-size: var(--text-sm);
-  padding: 3px var(--space-3);
-}.notice.cv-changed {
+  min-height: 30px;
+  padding: 0 var(--space-3);
+}
+.notice.cv-changed {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-top: var(--space-3);
 }
 .notice.cv-changed span {
   flex: 1;
 }
-/* Keyboard review: the line J / K / A / O act on. */
-.line.line-focused {
-  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
-  outline-offset: 2px;
-}
-.keys-hint {
-  margin: var(--space-1) 0 0;
-}
-kbd {
-  font: inherit;
-  font-size: 0.75rem;
-  padding: 0 5px;
-  border: 1px solid var(--border);
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  color: var(--text);
-}
-/* PDF preview overlay. */
+
+/* ---- PDF preview overlay ---------------------------------------------------------- */
+
 .pdf-overlay {
   position: fixed;
   inset: 0;
@@ -694,7 +811,7 @@ kbd {
   flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 .pdf-bar {
@@ -712,15 +829,14 @@ kbd {
   border: 0;
   background: #525659;
 }
-/* Message to the recruiter. */
-.note-draft {
-  margin: var(--space-2) 0 var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-  white-space: pre-wrap;
-}
-.headline-line {
-  margin-bottom: var(--space-4);
+
+/* Narrow windows: one column, notes under their lines. */
+@media (max-width: 1180px) {
+  .job-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .job-side {
+    position: static;
+    max-height: none;
+  }
 }

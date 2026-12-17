@@ -42,8 +42,9 @@ a {
   scrollbar-color: var(--border) transparent;
 }
 
-/* Numbers that line up in columns and don't jiggle while they change. */
+/* Numbers (scores, counts, dates): Geist Mono, so they line up and don't jiggle. */
 .num {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -66,10 +67,20 @@ a {
   opacity: 1;
 }
 
-/* Headings and big numbers use the display face; body text stays Lato (the CV's face). */
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Small uppercase label above a group, e.g. FIT or GAPS. */
+.eyebrow {
+  margin: 0 0 var(--space-3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }

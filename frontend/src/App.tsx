@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { api } from "./api/client";
+import { api, type Summary, type Usage } from "./api/client";
 import { Jobs } from "./screens/Jobs";
 import { MasterCV } from "./screens/MasterCV";
 import { Settings } from "./screens/Settings";
+import { applyTheme, CHANGED_EVENT, chooseTheme, currentTheme, THEME_EVENT, type Theme } from "./theme/theme";
 import "./App.css";
 
 const HEARTBEAT_MS = 30_000;
@@ -27,23 +28,115 @@ function useHeartbeat() {
   }, []);
 }
 
-/** App shell: a slim top bar and the current screen. */
+/** The saved theme wins over whatever index.html guessed from localStorage. */
+function useSavedTheme(): [Theme, (theme: Theme) => void] {
+  const [theme, setTheme] = useState<Theme>(currentTheme());
+  useEffect(() => {
+    const sync = () => setTheme(currentTheme());
+    window.addEventListener(THEME_EVENT, sync);
+    api.getSettings().then((s) => applyTheme(s.theme)).catch(() => undefined);
+    return () => window.removeEventListener(THEME_EVENT, sync);
+  }, []);
+  return [theme, chooseTheme];
+}
+
+/** App shell: the top bar and the current screen. */
 export function App() {
   useHeartbeat();
+  const [theme, setTheme] = useSavedTheme();
   return (
     <BrowserRouter>
-      <header className="topbar">
-        <span className="brand">Offerloop</span>
-        <nav aria-label="Main">
-          <NavLink to="/" end className={({ isActive }) => (isActive || isJobPath() ? "active" : "")}>
-            Jobs
-          </NavLink>
-          <NavLink to="/cv">Master CV</NavLink>
-          <NavLink to="/settings">Settings</NavLink>
-        </nav>
-      </header>
+      <TopBar theme={theme} onTheme={setTheme} />
       <Screen />
     </BrowserRouter>
+  );
+}
+
+function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => void }) {
+  const [summary, setSummary] = useState<Summary | null>(null);
+  const [usage, setUsage] = useState<Usage | null>(null);
+
+  useEffect(() => {
+    const load = () => {
+      api.getSummary().then(setSummary).catch(() => undefined);
+      api.getUsage().then(setUsage).catch(() => undefined);
+    };
+    load();
+    window.addEventListener(CHANGED_EVENT, load);
+    const timer = window.setInterval(load, 60_000);
+    return () => {
+      window.removeEventListener(CHANGED_EVENT, load);
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const goal = summary?.weekly_goal ?? 0;
+  const done = summary?.applied_this_week ?? 0;
+  return (
+    <header className="topbar">
+      <span className="brand">
+        <BrandMark />
+        Offerloop
+      </span>
+      <nav aria-label="Main">
+        <NavLink to="/" end className={({ isActive }) => (isActive || isJobPath() ? "active" : "")}>
+          Jobs
+        </NavLink>
+        <NavLink to="/cv">Master CV</NavLink>
+        <NavLink to="/settings">Settings</NavLink>
+      </nav>
+      <div className="topbar-end">
+        {summary && goal > 0 && (
+          <span className="topbar-stat" title="Applications marked applied since Monday">
+            This week <span className="num strong">{done} / {goal}</span>
+            <span className="topbar-bar" aria-hidden="true">
+              <span style={{ width: `${Math.min(done / goal, 1) * 100}%` }} className={done >= goal ? "met" : ""} />
+            </span>
+          </span>
+        )}
+        {usage && (
+          <span className="topbar-stat" title="Claude calls today; resets at midnight">
+            Claude <span className="num strong">{usage.used_today} / {usage.limit}</span> today
+          </span>
+        )}
+        <button
+          className="icon-button"
+          onClick={() => onTheme(theme === "dark" ? "light" : "dark")}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? "Light mode" : "Dark mode"}
+        >
+          {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+        </button>
+      </div>
+    </header>
+  );
+}
+
+/** The app icon, drawn small: a loop that isn't quite closed, finished by a dot. */
+function BrandMark() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <rect width="24" height="24" rx="6" fill="var(--accent-strong)" />
+      <path d="M17 7.5A6 6 0 1 0 18 12" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="17.6" cy="7.2" r="1.9" fill="#fff" />
+    </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+    </svg>
   );
 }
 

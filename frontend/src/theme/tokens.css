@@ -2,16 +2,28 @@
  * Design tokens: the only place colours, spacing and type sizes are defined.
  * Components use these variables, never raw values.
  *
- * Look: "Studio grey". Warm stone greys like a 1960s hi-fi, off-white text,
- * and one signal orange that marks only what you can act on (primary
- * buttons, links, the current tab, things waiting for your review).
- * Data (the score bar) is drawn in --data, never in the accent.
+ * Look: "Paper & ink". Calm ink-blue greys (dark, the default) or warm paper
+ * (light), one cobalt accent that marks only what you can act on, Geist for
+ * text and Geist Mono for numbers. The tailored CV is always shown on a
+ * white page (--paper), whatever the theme, because that's what gets sent.
  *
- * Dark is the default. Every text colour is at least 4.5:1 (WCAG AA) on
- * --bg, --surface and --surface-raised in its theme; ratios in comments
- * are on --bg / --surface-raised.
+ * Every text colour is at least 4.5:1 (WCAG AA) on --bg, --surface and
+ * --surface-raised in its theme (checked: dark muted 6.1, light muted 5.3).
  */
 
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Lato stays: the CV PDF and its on-screen page use it. */
 @font-face {
   font-family: "Lato";
   src: url("/fonts/lato/Lato-Regular.ttf") format("truetype");
@@ -41,55 +53,66 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Inter Tight";
-  src: url("/fonts/inter-tight/inter-tight-latin.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Inter Tight";
-  src: url("/fonts/inter-tight/inter-tight-latin-ext.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
 :root,
 [data-theme="dark"] {
-  --bg: #262523;              /* page: warm stone grey, not black */
-  --surface: #2e2d2a;         /* panels, rail */
-  --surface-raised: #383633;  /* hover, inputs, secondary buttons */
-  --border: #45423e;
-  --text: #f0ede6;            /* 13.1 / 10.3 */
-  --text-muted: #b6b1a7;      /* 7.2 / 5.6 */
-  --data: #d6d0c4;            /* score bar fill */
-  --accent: #f08449;          /* signal orange, 5.9 / 4.65 */
-  --accent-contrast: #1c0f07; /* text on an orange button: 7.2 */
-  --positive: #8db87a;        /* 6.8 / 5.3 */
-  --caution: #e0b04f;         /* 7.7 / 6.0 */
-  --negative: #ec8278;        /* 5.9 / 4.6; never for "you failed" messages */
+  color-scheme: dark;
+  --bg: #15171b;
+  --surface: #1c1f24;
+  --surface-raised: #262a31;
+  --border: #33373f;
+  --text: #eceae5;
+  --text-muted: #a5a8b0;
+  --data: #d9d7d2;             /* score bars */
+  --accent: #8ea1ff;           /* links, focus, current item */
+  --accent-strong: #4a66e8;    /* filled primary buttons */
+  --accent-contrast: #ffffff;  /* text on --accent-strong: 4.8 */
+  --positive: #62c48e;
+  --caution: #e2b04c;
+  --negative: #f28b81;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
 }
 
 [data-theme="light"] {
-  --bg: #f2f0eb;
-  --surface: #fbfaf7;
-  --surface-raised: #e8e5df;
-  --border: #d6d2ca;
-  --text: #22211f;            /* 14.1 / 12.8 */
-  --text-muted: #5c5850;      /* 6.2 / 5.6 */
-  --data: #4a4740;
-  --accent: #a04617;          /* 5.5 / 4.9 */
-  --accent-contrast: #ffffff; /* 6.2 */
-  --positive: #386e2e;        /* 5.4 / 4.9 */
-  --caution: #85600e;         /* 5.0 / 4.5 */
-  --negative: #b03a2d;        /* 5.3 / 4.8 */
+  color-scheme: light;
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --surface-raised: #eae7e0;
+  --border: #dcd8cf;
+  --text: #17191e;
+  --text-muted: #5b5e66;
+  --data: #17191e;
+  --accent: #2d4fd6;
+  --accent-strong: #2d4fd6;
+  --accent-contrast: #ffffff;  /* 6.6 */
+  --positive: #1e6b45;
+  --caution: #8a5300;
+  --negative: #b3261e;
+  --shadow: 0 1px 2px rgb(23 25 30 / 0.06), 0 8px 24px rgb(23 25 30 / 0.08);
 }
 
+/* Soft backgrounds for tags and score tiles, made from the colours above. */
 :root {
-  --font: "Lato", system-ui, sans-serif;
-  --font-display: "Inter Tight", "Lato", system-ui, sans-serif; /* headings and the score */
+  --accent-tint: color-mix(in srgb, var(--accent) 16%, transparent);
+  --positive-tint: color-mix(in srgb, var(--positive) 16%, transparent);
+  --caution-tint: color-mix(in srgb, var(--caution) 16%, transparent);
+  --negative-tint: color-mix(in srgb, var(--negative) 16%, transparent);
+
+  /* The CV page: always paper-white with dark ink, like the PDF. */
+  --paper: #ffffff;
+  --paper-ink: #17191e;
+  --paper-muted: #5b5e66;
+  --paper-navy: #1f3a5f;
+  --paper-insert: #e6ecff;
+  --paper-insert-ink: #1f3aa8;
+  --paper-delete: #8a8d94;
+  --paper-blocked: #fbe4e2;
+  --paper-blocked-ink: #7a1c16;
+}
+:root {
+  --font: "Geist", system-ui, sans-serif;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace; /* scores and counts */
+  --font-paper: "Lato", system-ui, sans-serif;      /* the CV page */
   --text-sm: 0.875rem;
   --text-md: 1rem;
   --text-lg: 1.25rem;
@@ -102,7 +125,8 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  --radius: 8px;
+  --radius: 9px;
+  --radius-lg: 14px;
   --transition: 150ms ease-out;
 }
 

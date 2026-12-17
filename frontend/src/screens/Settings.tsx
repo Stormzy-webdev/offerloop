@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { api, type BackupInfo, type ClaudeStatus, type ModelChoice, type Settings as SettingsData, type Usage } from "../api/client";
+import { chooseTheme, currentTheme, THEME_EVENT, type Theme } from "../theme/theme";
 import "./Settings.css";
 
 /**
- * Settings: Claude model, daily call limit and today's usage; Start with
- * Windows and Quit. Weekly goals, theme and backup arrive with later steps.
+ * Settings: theme and weekly goal; Claude model, daily call limit and today's
+ * usage; Start with Windows, backups, export and Quit.
  */
 
 const MODELS: { value: ModelChoice; label: string; hint: string }[] = [
@@ -24,6 +25,13 @@ export function Settings() {
   const [stopped, setStopped] = useState(false);
   const [computerMessage, setComputerMessage] = useState<string | null>(null);
   const [backups, setBackups] = useState<BackupInfo | null>(null);
+  const [theme, setTheme] = useState<Theme>(currentTheme());
+  // Follow the top bar's switch too.
+  useEffect(() => {
+    const sync = () => setTheme(currentTheme());
+    window.addEventListener(THEME_EVENT, sync);
+    return () => window.removeEventListener(THEME_EVENT, sync);
+  }, []);
 
   useEffect(() => {
     Promise.all([api.getSettings(), api.getUsage()])
@@ -54,7 +62,9 @@ export function Settings() {
   async function save() {
     if (!settings) return;
     try {
-      const result = await api.saveSettings(settings);
+      // The theme is switched (and saved) at once, maybe from the top bar after
+      // this page loaded, so send the one on screen rather than a stale copy.
+      const result = await api.saveSettings({ ...settings, theme: currentTheme() });
       setSettings(result);
       setSaved(JSON.stringify(result));
       setUsage(await api.getUsage());
@@ -66,7 +76,7 @@ export function Settings() {
 
   /** Applies at once (it makes or removes a real shortcut), keeping other unsaved edits. */
   async function setStartWithWindows(on: boolean) {
-    const base: SettingsData = { ...(JSON.parse(saved) as SettingsData), start_with_windows: on };
+    const base: SettingsData = { ...(JSON.parse(saved) as SettingsData), start_with_windows: on, theme: currentTheme() };
     try {
       const result = await api.saveSettings(base);
       setSettings((current) => (current ? { ...current, start_with_windows: result.start_with_windows } : result));
@@ -100,6 +110,39 @@ export function Settings() {
   return (
     <div className="settings">
       <h1>Settings</h1>
+
+      <section className="settings-card" aria-labelledby="look-heading">
+        <h2 id="look-heading">Look and goals</h2>
+        <fieldset>
+          <legend>Theme</legend>
+          {(["dark", "light"] as const).map((value) => (
+            <label key={value} className="radio">
+              <input
+                type="radio"
+                name="theme"
+                value={value}
+                checked={theme === value}
+                onChange={() => { chooseTheme(value); setTheme(value); }}
+              />
+              <span>
+                {value === "dark" ? "Dark" : "Light"}
+                <span className="muted"> · {value === "dark" ? "the default, easy on the eyes" : "paper-white, for bright rooms"}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        <label className="narrow">
+          Weekly goal (applications)
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={settings.weekly_goal_applications}
+            onChange={(e) => setSettings({ ...settings, weekly_goal_applications: Number(e.target.value) })}
+          />
+        </label>
+        <p className="muted small">Shown in the top bar and on the home screen. Saved with the button in the Claude card below.</p>
+      </section>
 
       <section className="settings-card" aria-labelledby="claude-heading">
         <h2 id="claude-heading">Claude</h2>

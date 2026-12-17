@@ -1,48 +1,92 @@
-/* Jobs area: rail of saved jobs | the open job. */
+/* Jobs area: rail of saved jobs | the open job or the home screen. */
 
 .jobs {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-columns: 296px minmax(0, 1fr);
   height: 100%;
 }
 
+/* ---- Rail ---------------------------------------------------------------- */
 .rail {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
   min-height: 0;
+  padding: var(--space-4) var(--space-3);
   border-right: 1px solid var(--border);
   background: var(--surface);
 }
-.rail-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-.rail-hint {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
+button.rail-paste {
+  min-height: 40px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+  background: transparent;
+  font-weight: 500;
 }
 .rail-notice {
-  margin: 0 var(--space-4) var(--space-3);
+  margin: 0;
   font-size: var(--text-sm);
   color: var(--caution);
 }
+.rail-search input {
+  min-height: 36px;
+  background: var(--bg);
+}
+
+/* Segmented tabs: To do, Follow up, Applied, All. */
+.rail-tabs {
+  display: flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+button.rail-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+button.rail-tab.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+}
+.rail-tab-count {
+  font-size: 0.75rem;
+}
+.rail-tab.alert .rail-tab-count {
+  color: var(--negative);
+  font-weight: 700;
+}
+
 .rail-list {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   list-style: none;
   margin: 0;
-  padding: 0 var(--space-2);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .rail-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-2);
-  row-gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
   color: var(--text);
   text-decoration: none;
   transition: background var(--transition);
@@ -51,114 +95,62 @@
   background: var(--surface-raised);
 }
 .rail-item.active {
-  background: var(--surface-raised);
-}
-.rail-title {
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* The score sits top-right of each row; the meta line spans under both. */
-.rail-score {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-.rail-score.positive { color: var(--positive); }
-.rail-score.caution { color: var(--caution); }
-.rail-score.negative { color: var(--negative); }
-.rail-meta {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  overflow: hidden;
-  white-space: nowrap;
-}
-.rail-badge {
-  flex: none;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-/* Applied / Replied: just a fact, so quiet. Interview and offer: good news. */
-.rail-badge.done {
-  color: var(--text-muted);
-  font-weight: 400;
-}
-.rail-badge.positive {
-  color: var(--positive);
-  border-color: color-mix(in srgb, var(--positive) 50%, transparent);
-}
-.rail-badge.accent {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.rail-badge.caution {
-  color: var(--caution);
-  border-color: color-mix(in srgb, var(--caution) 50%, transparent);
-}
-.rail-company {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  background: var(--bg);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
 }
 .rail-item.skipped .rail-title {
   color: var(--text-muted);
   font-weight: 400;
 }
-
-/* Tabs above the list: To do, Follow up, Applied, All. */
-.rail-tabs {
+.rail-text {
   display: flex;
-  gap: 2px;
-  padding: 0 var(--space-3) var(--space-3);
+  flex-direction: column;
+  min-width: 0;
 }
-.rail-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 7px;
-  font-size: var(--text-sm);
+.rail-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  border-color: transparent;
-  background: transparent;
+}
+.rail-meta {
+  font-size: 0.8125rem;
   color: var(--text-muted);
-}
-.rail-tab.active {
-  background: var(--surface-raised);
-  border-color: var(--border);
-  color: var(--text);
-}
-.rail-tab-count {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-.rail-tab.alert .rail-tab-count {
-  color: var(--accent);
-  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .rail-empty {
-  padding: 0 var(--space-4);
-  color: var(--text-muted);
-}
-.rail-foot {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border);
-}
-.rail-usage {
   margin: 0;
-  font-size: var(--text-sm);
+  padding: 0 var(--space-2);
   color: var(--text-muted);
 }
+
+/* A score in a coloured square: green apply, amber with changes, red skip. */
+.score-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-weight: 600;
+  background: var(--surface-raised);
+}
+.score-tile.positive { background: var(--positive-tint); color: var(--positive); }
+.score-tile.caution { background: var(--caution-tint); color: var(--caution); }
+.score-tile.negative { background: var(--negative-tint); color: var(--negative); }
+.score-tile.empty {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.accent-text { color: var(--accent); font-weight: 500; }
+.positive-text { color: var(--positive); font-weight: 500; }
+.caution-text { color: var(--caution); font-weight: 500; }
 
 .jobs-main {
   min-width: 0;
@@ -167,128 +159,140 @@
   flex-direction: column;
 }
 
-/* Weekly goal: a line of text and a thin bar. */
-.week {
-  display: grid;
-  gap: 6px;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.week-bar {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
-  overflow: hidden;
-}
-.week-bar span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-.week-bar span.met {
-  background: var(--positive);
-}
-
-/* Home: paste box, follow-ups due, and how the search is going. */
+/* ---- Home ------------------------------------------------------------------ */
 .home {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-8);
-  display: grid;
-  align-content: start;
-  gap: var(--space-6);
+  padding: var(--space-8) max(var(--space-8), calc((100% - 1040px) / 2)) 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
-.home > * {
-  max-width: 760px;
+.home-date {
+  margin: 0;
 }
-.home-card {
+.home-title {
+  margin: var(--space-1) 0 0;
+  font-size: 2.25rem;
+  line-height: 1.15;
+}
+
+.card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
 }
-.home-card h2 {
-  margin: 0 0 var(--space-2);
+.card h2 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.125rem;
+}
+
+.paste-zone {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: 16px;
+  border: 2px dashed color-mix(in srgb, var(--text-muted) 55%, transparent);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
 }
-.home-count {
-  font-size: var(--text-md);
-  color: var(--accent);
+.paste-zone h2 {
+  margin: 0;
+  font-size: 1.125rem;
 }
-.followups {
+.paste-zone p {
+  margin: 0;
+  max-width: 70ch;
+}
+.paste-box {
+  width: 100%;
+}
+.paste-box textarea {
+  min-height: 6rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.card.stat {
+  padding: var(--space-4) 18px;
+}
+.stat dt {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.stat dd {
+  margin: 0;
+}
+.stat .stat-number {
+  margin-top: var(--space-1);
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.stat-of {
+  font-size: 1.125rem;
+  color: var(--text-muted);
+}
+.stat .stat-note {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.stat .stat-note.caution-text {
+  color: var(--caution);
+}
+.stat .stat-bar {
+  height: 6px;
+  margin-top: var(--space-2);
+  border-radius: 3px;
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+.stat-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.stat-bar span.met {
+  background: var(--positive);
+}
+
+.home-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.home-rows {
   list-style: none;
   margin: var(--space-3) 0 0;
   padding: 0;
 }
-.followups li {
+.home-rows li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-3) 0;
   border-top: 1px solid var(--border);
 }
-.followup-job {
-  display: grid;
+.home-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   color: var(--text);
   text-decoration: none;
 }
-.followup-job:hover strong {
+a.home-row-text:hover strong {
   text-decoration: underline;
 }
-.followup-job .muted {
-  font-size: var(--text-sm);
-}
-.followup-actions {
-  display: flex;
-  gap: var(--space-2);
-  flex: none;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-4) 0 0;
-}
-.stats dt {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.stats dd {
-  margin: 0;
-}
-.stats dd.num {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  color: var(--data);
-}
-.stats-note {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.stats-note.caution {
-  color: var(--caution);
-}
-
-.newjob {
-  display: grid;
-  gap: var(--space-4);
-  justify-items: start;
-}
-.newjob h1,
-.newjob p {
-  margin: 0;
-}
-.newjob p {
-  max-width: 65ch;
-}
-.newjob-box {
-  width: 100%;
-}
-.newjob-box textarea {
-  min-height: 11rem;
+.home-open {
+  font-weight: 600;
+  text-decoration: none;
 }

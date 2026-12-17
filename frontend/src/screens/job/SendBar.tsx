@@ -1,30 +1,36 @@
 import { useEffect, useState } from "react";
-import { AFTER_APPLYING, api, type Export, type Job } from "../../api/client";
+import { AFTER_APPLYING, api, isBlocked, type Export, type Job, type TailoredCV } from "../../api/client";
 
 function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
 }
 
 /**
- * The last step: make the PDF, open it, send it yourself, then mark the job applied.
+ * The action bar pinned to the bottom of the Job screen: how much is left to
+ * review, Accept all, Make PDF, then Preview / Mark applied once a PDF exists.
  *
  * Offerloop never sends anything. "Mark applied" keeps a copy of the PDF you
- * sent and sets a follow-up date a week later; Undo puts everything back.
- * What happens after that (status, follow-up) is in TrackingBar, under the job title.
+ * sent and sets a follow-up date a week later; Undo (in TrackingBar, under
+ * the job title) puts everything back.
  */
-export function SendBar({ job, exported, toReview, onChanged }: {
+export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
   job: Job;
   exported: Export | null;
-  toReview: number;
+  tailored: TailoredCV;
+  onTailored: (cv: TailoredCV) => void;
   onChanged: () => Promise<void>;
 }) {
-  const [busy, setBusy] = useState<"" | "pdf" | "applied" | "status">("");
+  const [busy, setBusy] = useState<"" | "pdf" | "applied" | "status" | "accept">("");
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(false);
   const applied = AFTER_APPLYING.some((s) => s.value === job.status);
   const skipped = job.status === "skipped";
 
-  async function run(kind: "pdf" | "applied" | "status", action: () => Promise<unknown>) {
+  const toReview = tailored.lines.filter((line) => line.state === "proposed");
+  const blocked = tailored.lines.filter(isBlocked).length;
+  const acceptable = toReview.filter((line) => !isBlocked(line)).length;
+
+  async function run(kind: typeof busy, action: () => Promise<unknown>) {
     setBusy(kind);
     setError("");
     try {
@@ -37,71 +43,77 @@ export function SendBar({ job, exported, toReview, onChanged }: {
     }
   }
 
+  async function acceptAll() {
+    setBusy("accept");
+    setError("");
+    try {
+      const result = await api.acceptAll(tailored.id);
+      onTailored(result.tailored);
+      if (result.left_blocked > 0) {
+        setError(`${result.left_blocked} blocked ${result.left_blocked === 1 ? "line needs" : "lines need"} an edit or an override.`);
+      }
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Couldn't accept the changes.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  const open = !applied && !skipped;
   return (
-    <div className="sendbar">
-      <div className="sendbar-row">
-        {!applied && !skipped && (
-          <button className={exported ? "" : "primary"} disabled={busy !== ""} onClick={() => run("pdf", () => api.makePdf(job.id))}>
-            {busy === "pdf" ? "Making PDF…" : exported ? "Make PDF again" : "Make PDF"}
+    <div className="actionbar" role="region" aria-label="Send">
+      <div className="actionbar-status">
+        {exported ? (
+          <>
+            <a className="actionbar-file" href={api.exportUrl(exported.file)} target="_blank" rel="noreferrer">
+              {exported.file}
+            </a>
+            <span className="muted small">
+              {exported.pages} {exported.pages === 1 ? "page" : "pages"} · made {shortDate(exported.created_at)}
+              {exported.cut.length > 0 && <> · <span title={exported.cut.join("\n")}>{exported.cut.length} cut to fit</span></>}
+              {!exported.readability.ok && <> · <span className="caution-text" title={exported.readability.problems.join("\n")}>check before sending</span></>}
+            </span>
+          </>
+        ) : toReview.length > 0 ? (
+          <>
+            <strong className="accent-text">{toReview.length} {toReview.length === 1 ? "change" : "changes"} to review</strong>
+            <span className="muted small">Unreviewed lines go into the PDF in your original wording.</span>
+          </>
+        ) : (
+          <strong className="positive-text">All changes reviewed</strong>
+        )}
+        {blocked > 0 && !exported && <span className="negative-text small">{blocked} blocked</span>}
+        {error && <span className="error-text small" role="alert">{error}</span>}
+      </div>
+
+      <div className="actionbar-buttons">
+        {open && (
+          <button className="quiet" disabled={busy !== ""} onClick={() => run("status", () => api.setStatus(job.id, "skipped"))}>
+            Not applying
+          </button>
+        )}
+        {open && acceptable > 0 && (
+          <button className="outline" disabled={busy !== ""} onClick={() => void acceptAll()}>
+            {busy === "accept" ? "Accepting…" : `Accept all ${acceptable}`}
           </button>
         )}
         {exported && (
           <>
-            <a className="sendbar-file" href={api.exportUrl(exported.file)} target="_blank" rel="noreferrer">
-              {exported.file}
-            </a>
-            <span className="muted small">
-              {exported.pages} {exported.pages === 1 ? "page" : "pages"} · {shortDate(exported.created_at)}
-            </span>
             <button onClick={() => setPreview(true)}>Preview</button>
             <button className="quiet" onClick={() => void api.openExportsFolder()}>Show in folder</button>
           </>
         )}
-        <span className="sendbar-end">
-          {!applied && !skipped && (
-            <>
-              <button className="quiet" disabled={busy !== ""} onClick={() => run("status", () => api.setStatus(job.id, "skipped"))}>
-                Not applying
-              </button>
-              {exported && (
-                <button className="primary" disabled={busy !== ""} onClick={() => run("applied", () => api.markApplied(job.id))}>
-                  {busy === "applied" ? "Saving…" : "Mark applied"}
-                </button>
-              )}
-            </>
-          )}
-        </span>
+        {open && (
+          <button className={exported ? "" : "primary"} disabled={busy !== ""} onClick={() => run("pdf", () => api.makePdf(job.id))}>
+            {busy === "pdf" ? "Making PDF…" : exported ? "Make again" : "Make PDF"}
+          </button>
+        )}
+        {open && exported && (
+          <button className="primary" disabled={busy !== ""} onClick={() => run("applied", () => api.markApplied(job.id))}>
+            {busy === "applied" ? "Saving…" : "Mark applied"}
+          </button>
+        )}
       </div>
-
-      {!exported && !applied && !skipped && toReview > 0 && (
-        <p className="muted small">
-          {toReview} {toReview === 1 ? "change is" : "changes are"} still to review. Unreviewed lines go into the PDF in
-          your original wording.
-        </p>
-      )}
-      {exported && exported.cut.length > 0 && (
-        <details className="sendbar-cut">
-          <summary>
-            {exported.cut.length} {exported.cut.length === 1 ? "line" : "lines"} left out to fit two pages
-          </summary>
-          <ul>
-            {exported.cut.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ul>
-        </details>
-      )}
-      {exported && !exported.readability.ok && (
-        <div className="notice caution">
-          <strong>Check the PDF before sending:</strong>
-          <ul>
-            {exported.readability.problems.map((problem) => (
-              <li key={problem}>{problem}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {error && <p className="error-text" role="alert">{error}</p>}
       {preview && exported && <PdfPreview file={exported.file} onClose={() => setPreview(false)} />}
     </div>
   );
