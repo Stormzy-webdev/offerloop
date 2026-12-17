@@ -431,3 +431,29 @@ def test_skill_gaps_count_jobs_and_group_spellings(make_client):
     assert gaps["docker"]["jobs"] == 1 and gaps["docker"]["must_jobs"] == 0
     assert not any("cape town" in name for name in gaps)       # a location isn't a skill you can add
     assert list(gaps)[0] == "typescript"                       # the most-asked first
+
+
+def test_a_repeated_heading_is_removed_from_a_bullet(make_client):
+    reply = with_lines(("Junior Developer, Lantern Logistics (2024 - now): built a React dashboard used daily",
+                        ["job.lantern", "job.lantern.b1"], "reworded"))
+    _, _, view = analysed_job(make_client, reply)
+    assert view["tailored"]["lines"][0]["text"] == "Built a React dashboard used daily"
+
+
+def test_left_out_bullets_can_be_added_back_and_removed(make_client):
+    client, job_id, view = analysed_job(make_client, with_lines(("Built a React dashboard used daily", ["job.lantern.b1"], "reworded")))
+    left = {item["key"]: item for item in view["left_out"]}
+    assert {"job.lantern.b2", "job.lantern.b3"} <= set(left)       # the job's other bullets
+    assert "proj.weather.b1" not in left                             # projects not in this CV aren't offered
+
+    tid = view["tailored"]["id"]
+    added = client.post(f"/api/tailored/{tid}/lines", json={"fact_key": "job.lantern.b2"}).json()
+    line = next(ln for ln in added["lines"] if ln["fact_ids"] == ["job.lantern.b2"])
+    assert line["state"] == "accepted" and line["change_type"] == "added"
+    assert added["lines"].index(line) == 1                            # right after the job's other line
+    assert "job.lantern.b2" not in {i["key"] for i in client.get(f"/api/jobs/{job_id}").json()["left_out"]}
+    assert client.post(f"/api/tailored/{tid}/lines", json={"fact_key": "job.lantern.b2"}).status_code == 409
+
+    assert client.delete(f"/api/tailored/{tid}/lines/l1").status_code == 409   # Claude's lines can't be removed
+    removed = client.delete(f"/api/tailored/{tid}/lines/{line['id']}").json()
+    assert not any(ln["fact_ids"] == ["job.lantern.b2"] for ln in removed["lines"])

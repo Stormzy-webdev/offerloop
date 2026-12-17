@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from .ai.schema import AnalysisReply, InjectionFlag, Requirement
 from .analyses import Analysis, latest_for_job
-from .config import scoring_config
+from .config import scoring_config, tailoring_rules
 from .cv.contact import get_contact
 from .cv.facts import FactSet, current_version, get_version
 from .cv.diff import describe, fact_diff
@@ -27,7 +27,7 @@ from .domain.rules import RuleResult, check_rules
 from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
 from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
 from .questions import Question, open_questions
-from .tailoring import TailoredCV, latest_tailored_cv, refresh_checks
+from .tailoring import LeftOut, TailoredCV, latest_tailored_cv, left_out, refresh_checks
 from .tracking import closes_in_days, follow_up_due
 from .usage import local_now
 
@@ -92,7 +92,8 @@ class JobView(BaseModel):
     outreach: OutreachView | None = None
     cover_note: OutreachView | None = None   # reuses the message shape: text in `note`, fact-checked
     own_headline: str = ""  # from your contact details; the PDF uses it unless you accept the tailored one
-    rules: list[RuleResult] = []   # your tailoring rules, checked on the wording that will go in the PDF
+    rules: list[RuleResult] = []
+    left_out: list[LeftOut] = []   # bullets in your facts this CV doesn't use; you can add them back   # your tailoring rules, checked on the wording that will go in the PDF
 
 
 def freshness_info(job: Job, today: date) -> FreshnessInfo:
@@ -171,6 +172,7 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
         view.cv_changes_touch_cv = diff.touches(used)
     if view.tailored is not None:
         view.rules = check_rules(view.tailored, facts, job.title or reply.job.title, job.raw_text, view.own_headline)
+        view.left_out = left_out(view.tailored, facts, tailoring_rules().built["verb_starts"])
     view.best_projects = _best_projects(reply, facts)
     if reply.outreach.note_draft.strip():
         every_fact = [fact.key for fact in facts.approved().facts]

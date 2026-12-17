@@ -19,6 +19,7 @@ wording, so nothing unreviewed or unchecked ever reaches a sent CV.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from datetime import datetime, timezone
 from typing import Literal
@@ -28,6 +29,7 @@ from pydantic import BaseModel
 from .ai.schema import AnalysisReply
 from .cv.facts import Fact, FactSet
 from .domain.factcheck import FactChecker, LineCheck
+from .domain.heading import owner_of, strip_heading
 from .events import record_event
 
 LineState = Literal["proposed", "accepted", "rejected", "edited"]
@@ -90,6 +92,9 @@ def build_lines(reply: AnalysisReply, facts: FactSet) -> tuple[list[CVLine], Lin
     lines: list[CVLine] = []
     for section in reply.tailored_cv.sections:
         for item in section.items:
+            if section.name in ("experience", "projects"):
+                # The CV prints the job or project heading above its bullets; drop it if Claude repeated it.
+                item = item.model_copy(update={"text": strip_heading(item.text, owner_of(item.fact_ids, by_key))})
             original = original_wording(item.fact_ids, by_key)
             unchanged = item.change_type == "unchanged" or item.text.strip() == original.strip()
             lines.append(
@@ -305,3 +310,73 @@ def final_text(line: CVLine) -> str | None:
     if line.state == "proposed" or line.blocked:
         return line.original_text or None
     return line.text
+
+
+# ---- Bullets Claude left out ----------------------------------------------------------------
+
+class LeftOut(BaseModel):
+    """A bullet in your facts that this tailored CV doesn't use: you can add it back as written."""
+    key: str
+    owner: str        # "Junior Developer · Lantern Logistics" or the project name
+    text: str
+    shows_build: bool  # it says you built or coded something (worth keeping, by your rules)
+
+
+def left_out(cv: TailoredCV, facts: FactSet, build_starts: list[str]) -> list[LeftOut]:
+    """Bullets of your jobs (all of them) and of the projects in this CV that no line cites."""
+    by_key = facts.approved().by_key()
+    cited = {key for line in cv.lines for key in line.fact_ids}
+    projects_in_cv = {o.key for line in cv.lines if (o := owner_of(line.fact_ids, by_key, ("project",)))}
+    found = []
+    for fact in by_key.values():
+        if fact.kind != "bullet" or fact.key in cited or not fact.text.strip():
+            continue
+        owner = owner_of([fact.key], by_key)
+        if owner is None or (owner.kind == "project" and owner.key not in projects_in_cv):
+            continue
+        if fact.parent in cited and by_key[fact.parent].kind == "bullet":
+            continue   # a sub-point of a lead bullet that is already in: it reads as part of that
+        label = owner.name or " · ".join(p for p in (owner.title, owner.employer) if p)
+        lowered = " " + fact.text.lower()
+        shows = any(re.search(rf"(?<![a-z]){re.escape(start)}", lowered) for start in build_starts)
+        found.append(LeftOut(key=fact.key, owner=label, text=fact.text.strip(), shows_build=shows))
+    return found
+
+
+def add_fact_line(conn: sqlite3.Connection, cv: TailoredCV, fact_key: str, facts: FactSet) -> TailoredCV:
+    """Put a left-out bullet back, in your facts' own words, after the other lines of its job or project."""
+    by_key = facts.approved().by_key()
+    fact = by_key.get(fact_key)
+    if fact is None or fact.kind != "bullet":
+        raise LineError("That bullet isn't in this CV's facts.")
+    if any(fact_key in line.fact_ids for line in cv.lines):
+        raise LineError("That bullet is already in the CV.")
+    owner = owner_of([fact_key], by_key)
+    if owner is None:
+        raise LineError("That bullet doesn't belong to a job or project.")
+    section = "experience" if owner.kind == "job" else "projects"
+    number = max((int(line.id[1:]) for line in cv.lines if line.id[1:].isdigit()), default=0) + 1
+    checker = FactChecker(facts)
+    line = CVLine(
+        id=f"l{number}", section=section, text=fact.text.strip(), proposed_text=fact.text.strip(),
+        original_text=fact.text.strip(), fact_ids=[fact_key], change_type="added", reason="Added back by you.",
+        state="accepted", check=checker.check(fact.text, [fact_key]),
+    )
+    # After the last line of the same job or project; failing that, at the end of its section.
+    same_owner = [i for i, ln in enumerate(cv.lines) if owner_of(ln.fact_ids, by_key) == owner]
+    same_section = [i for i, ln in enumerate(cv.lines) if ln.section == section]
+    at = (same_owner or same_section or [len(cv.lines) - 1])[-1] + 1
+    cv.lines.insert(at, line)
+    _save(conn, cv)
+    record_event(conn, cv.job_id, "line_added", {"tailored_cv_id": cv.id, "fact": fact_key})
+    return cv
+
+
+def remove_added_line(conn: sqlite3.Connection, cv: TailoredCV, line_id: str) -> TailoredCV:
+    """Take out a bullet you added back. Only those: Claude's lines are kept or reworded, never deleted."""
+    line = next((ln for ln in cv.lines if ln.id == line_id), None)
+    if line is None or line.change_type != "added":
+        raise LineError("Only a bullet you added back can be removed.")
+    cv.lines.remove(line)
+    _save(conn, cv)
+    return cv

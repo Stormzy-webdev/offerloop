@@ -17,7 +17,7 @@ from ..cv.facts import FactSet
 from .engine import Prompt
 from .schema import reply_json_schema
 
-PROMPT_VERSION = "3"  # 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
+PROMPT_VERSION = "4"  # 4: bullets never repeat headings; coding and deployment bullets are kept. 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
 
 SYSTEM_PROMPT = """\
 You help one job seeker decide whether to apply for a job and tailor their CV to it.
@@ -72,6 +72,10 @@ Tailored CV rules. These are checked by code, and lines that break them are bloc
 - Plain, natural, specific writing. No buzzwords. Never use these words: {banned}.
 - Sections, in this order: profile, skills, experience, projects, education, additional.
   Experience lines are bullets from the jobs (fact_ids include the bullet keys).
+  A bullet is only the achievement. Never start it with, or include, the job title, employer,
+  project name, dates or stack: the CV prints those in the heading above the bullets.
+- Keep every bullet that shows something the candidate built, coded or programmed, and any bullet
+  about deployment, hosting, logging, monitoring or cloud work. Drop other, less relevant bullets first.
   Projects follow project_order.
 - Length: at most two A4 pages, and no half-empty last page. Aim for one full page or two full pages;
   choose how many bullets to keep with that in mind.

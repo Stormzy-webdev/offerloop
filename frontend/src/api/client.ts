@@ -464,6 +464,14 @@ export interface Stats {
   thresholds: Record<string, number>;
 }
 
+/** A bullet in your facts that this tailored CV doesn't use. Add back puts it in as written. */
+export interface LeftOut {
+  key: string;
+  owner: string;
+  text: string;
+  shows_build: boolean; // it says you built or coded something
+}
+
 export interface RuleResult {
   id: string;
   label: string;
@@ -478,6 +486,7 @@ export interface JobView {
   outreach: Outreach | null;
   cover_note: Outreach | null; // same shape as the recruiter message: the text is in `note`
   own_headline: string; // from your contact details
+  left_out: LeftOut[];
   rules: RuleResult[]; // your tailoring rules, checked on the wording that will go in the PDF
   job: Job;
   freshness: FreshnessInfo;
@@ -534,6 +543,10 @@ export const api = {
   dismissCvChange: (id: number) => request<{ ok: boolean }>(`/jobs/${id}/cv-change/dismiss`, { method: "POST" }),
   getStats: () => request<Stats>("/insights/stats"),
   getSkillGaps: () => request<GapCount[]>("/insights/gaps"),
+  addLine: (tailoredId: number, factKey: string) =>
+    request<TailoredCV>(`/tailored/${tailoredId}/lines`, { method: "POST", ...json({ fact_key: factKey }) }),
+  removeLine: (tailoredId: number, lineId: string) =>
+    request<TailoredCV>(`/tailored/${tailoredId}/lines/${lineId}`, { method: "DELETE" }),
   getEvents: (jobId: number) => request<JobEvent[]>(`/jobs/${jobId}/events`),
   getPeople: (jobId: number) => request<People>(`/jobs/${jobId}/people`),
   addPerson: (jobId: number, body: PersonInput) => request<Person>(`/jobs/${jobId}/people`, { method: "POST", ...json(body) }),

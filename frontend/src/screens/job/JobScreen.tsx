@@ -182,6 +182,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
                 tailored={view.tailored}
                 ownHeadline={view.own_headline}
                 rules={view.rules}
+                leftOut={view.left_out}
                 onChange={(tailored) => setView({ ...view, tailored })}
               />
             )}

@@ -994,3 +994,45 @@ button.rules-chip.some {
   color: var(--text-muted);
   text-decoration: line-through;
 }
+
+/* ---- Bullets Claude left out ------------------------------------------------------- */
+
+.left-out {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.left-out summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.left-out ul {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.left-out li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+.left-out li > span:first-child {
+  display: grid;
+  gap: 2px;
+}
+.left-out-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+.paper.line.added {
+  box-shadow: inset 3px 0 0 var(--positive);
+}

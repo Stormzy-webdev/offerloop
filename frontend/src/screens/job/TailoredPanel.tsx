@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, isBlocked, type CVLine, type LineAction, type RuleResult, type TailoredCV } from "../../api/client";
+import { api, isBlocked, type CVLine, type LeftOut, type LineAction, type RuleResult, type TailoredCV } from "../../api/client";
 import { wordDiff } from "./diff";
 
 const SECTION_NAMES: Record<string, string> = {
@@ -45,10 +45,11 @@ function Tracked({ before, after }: { before: string; after: string }) {
  * the PDF in its original wording. Accept all and Make PDF are in the action
  * bar at the bottom of the screen (SendBar).
  */
-export function TailoredPanel({ tailored, ownHeadline, rules, onChange }: {
+export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, onChange }: {
   tailored: TailoredCV;
   ownHeadline: string;
   rules: RuleResult[];
+  leftOut: LeftOut[];
   onChange: (cv: TailoredCV) => void;
 }) {
   const [error, setError] = useState("");
@@ -93,6 +94,24 @@ export function TailoredPanel({ tailored, ownHeadline, rules, onChange }: {
     }
   }
 
+  async function addBack(key: string) {
+    setError("");
+    try {
+      onChange(await api.addLine(tailored.id, key));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Couldn't add that bullet.");
+    }
+  }
+
+  async function removeLine(line: CVLine) {
+    setError("");
+    try {
+      onChange(await api.removeLine(tailored.id, line.id));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Couldn't remove that bullet.");
+    }
+  }
+
   // Group lines by section, keeping Claude's order.
   const sections: { name: string; lines: CVLine[] }[] = [];
   for (const line of tailored.lines) {
@@ -124,13 +143,17 @@ export function TailoredPanel({ tailored, ownHeadline, rules, onChange }: {
           <div key={`${section.name}-${index}`} className="sheet-section" role="group" aria-label={SECTION_NAMES[section.name] ?? section.name}>
             <h3 className="paper-heading">{SECTION_NAMES[section.name] ?? section.name}</h3>
             <div className="margin" />
-            {section.lines.map((line) => (
-              <Line key={line.id} line={line} focused={line.id === focusId} onAct={(action, text) => act(line, action, text)} />
-            ))}
+            {section.lines.map((line) =>
+              line.change_type === "added" ? (
+                <AddedLine key={line.id} line={line} onRemove={() => void removeLine(line)} />
+              ) : (
+                <Line key={line.id} line={line} focused={line.id === focusId} onAct={(action, text) => act(line, action, text)} />
+              ),
+            )}
           </div>
         ))}
       </div>
-    </section>
+      {leftOut.length > 0 && <LeftOutList items={leftOut} onAdd={(key) => void addBack(key)} />}    </section>
   );
 }
 
@@ -330,5 +353,53 @@ function Line({ line, focused, onAct }: {
         )}
       </aside>
     </>
+  );
+}
+
+
+/** A bullet you added back yourself: your facts' own words, so there is nothing to review. */
+function AddedLine({ line, onRemove }: { line: CVLine; onRemove: () => void }) {
+  return (
+    <>
+      <p className="paper line uses-new added">{line.text}</p>
+      <aside className="margin note">
+        <span className="note-state state-accepted">Added back by you</span>
+        <div className="note-actions">
+          <button onClick={onRemove}>Remove</button>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+/**
+ * Bullets in your Master CV that Claude didn't use for this job. Add back puts one in,
+ * as written in your facts, after the other bullets of its job or project.
+ * Ones that show you building or coding come first: your rules say to keep those.
+ */
+function LeftOutList({ items, onAdd }: { items: LeftOut[]; onAdd: (key: string) => void }) {
+  const sorted = [...items].sort((a, b) => Number(b.shows_build) - Number(a.shows_build));
+  const building = items.filter((item) => item.shows_build).length;
+  return (
+    <details className="left-out" open={building > 0}>
+      <summary>
+        Left out by Claude <span className="count">{items.length}</span>
+        {building > 0 && <span className="caution-text small"> · {building} show coding you did</span>}
+      </summary>
+      <ul>
+        {sorted.map((item) => (
+          <li key={item.key}>
+            <span>
+              <span className="muted small">{item.owner}</span>
+              <span className="left-out-text">{item.text}</span>
+            </span>
+            <span className="left-out-actions">
+              {item.shows_build && <span className="chip fresh-new">built</span>}
+              <button onClick={() => onAdd(item.key)}>Add back</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

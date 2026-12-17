@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from ..domain.heading import strip_heading
 from ..cv.contact import Contact
 from ..cv.facts import Fact, FactSet
 from ..tailoring import CVLine, TailoredCV, final_text
@@ -174,7 +175,7 @@ def from_tailored(cv: TailoredCV, facts: FactSet, contact: Contact) -> CVDocumen
             if owner is None or bullet is None:
                 continue  # a header-only line: the header is printed from the facts
             entry = jobs.setdefault(owner.key, _job_entry(owner))
-            _add_bullet(entry, text, bullet, owner, by_key)
+            _add_bullet(entry, strip_heading(text, owner), bullet, owner, by_key)   # the heading is printed above
         elif line.section == "projects":
             owner = _owner(line, by_key, ("project",))
             if owner is None:
@@ -182,7 +183,7 @@ def from_tailored(cv: TailoredCV, facts: FactSet, contact: Contact) -> CVDocumen
             entry = projects.setdefault(owner.key, _project_entry(owner))
             bullet = _primary_bullet(line, by_key)
             if bullet is not None:
-                _add_bullet(entry, text, bullet, owner, by_key)
+                _add_bullet(entry, strip_heading(text, owner), bullet, owner, by_key)
         elif line.section == "education":
             owner = _owner(line, by_key, ("education",))
             if owner is not None:
