@@ -1036,3 +1036,19 @@ button.rules-chip.some {
 .paper.line.added {
   box-shadow: inset 3px 0 0 var(--positive);
 }
+
+.project-order {
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-6);
+  display: grid;
+  gap: var(--space-1);
+}
+.project-order li > span:first-child {
+  margin-right: auto;
+}
+.project-order li {
+  display: list-item;
+}
+.project-order li .left-out-actions {
+  float: right;
+}

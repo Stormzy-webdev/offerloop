@@ -32,7 +32,7 @@ from ..postprocess import finish_analysis
 from ..questions import QuestionError, answer_question, answered_questions
 from ..settings import get_settings
 from ..tailoring import (LineError, TailoredCV, accept_all, add_fact_line, apply_action, get_tailored_cv, headline_action,
-                         remove_added_line)
+                         move_project, remove_added_line)
 from ..ai.polish import Polished, polish
 from ..usage import calls_today, finish_call, record_call
 from .deps import get_db
@@ -294,6 +294,20 @@ def remove_line(tailored_id: int, line_id: str, conn: sqlite3.Connection = Depen
     cv, _ = _cv_and_facts(conn, tailored_id)
     try:
         return remove_added_line(conn, cv, line_id)
+    except LineError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+class MoveProject(BaseModel):
+    direction: Literal["up", "down"]
+
+
+@router.post("/tailored/{tailored_id}/projects/{project_key}/move")
+def project_move(tailored_id: int, project_key: str, body: MoveProject, conn: sqlite3.Connection = Depends(get_db)) -> TailoredCV:
+    """Move a project up or down the CV (projects print in the order their lines come)."""
+    cv, facts = _cv_and_facts(conn, tailored_id)
+    try:
+        return move_project(conn, cv, project_key, body.direction, facts)
     except LineError as error:
         raise HTTPException(status_code=409, detail=str(error))
 

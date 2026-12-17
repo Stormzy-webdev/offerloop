@@ -13,6 +13,7 @@ from the lines.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from ..domain.heading import strip_heading
@@ -126,7 +127,8 @@ def _education_entry(fact: Fact) -> Entry:
     return entry
 
 
-def _add_bullet(entry: Entry, text: str, bullet: Fact | None, owner: Fact, facts: dict[str, Fact]) -> None:
+def _add_bullet(entry: Entry, text: str, bullet: Fact | None, owner: Fact, facts: dict[str, Fact],
+                cited: tuple[str, ...] = ()) -> None:
     """Add a line's text to its entry; a line citing a sub-point nests under its lead bullet.
 
     In the original CV, "Museum VR experience (...):" is a lead
@@ -136,8 +138,12 @@ def _add_bullet(entry: Entry, text: str, bullet: Fact | None, owner: Fact, facts
     key = bullet.key if bullet else owner.key
     parent = facts.get(bullet.parent or "") if bullet else None
     if parent is not None and parent.kind == "bullet":
+        # Claude merged the lead and its sub-point into one line when the lead's opening words
+        # appear near the start ("On the Museum VR experience, ...") or the line
+        # cites the lead too. Then it's one normal bullet, not a lead plus a repeating sub-point.
         lead_words = " ".join(parent.text.split()[:3]).lower()
-        if not text.lower().startswith(lead_words):
+        merged = lead_words in text.lower()[:80] or parent.key in cited
+        if not merged:
             lead = next((b for b in entry.bullets if b.fact_key == parent.key), None)
             if lead is None:
                 lead = Bullet(text=parent.text, fact_key=parent.key)
@@ -145,6 +151,15 @@ def _add_bullet(entry: Entry, text: str, bullet: Fact | None, owner: Fact, facts
             lead.children.append(Bullet(text=text, fact_key=key))
             return
     entry.bullets.append(Bullet(text=text, fact_key=key))
+
+
+def _is_only_heading(text: str, owner: Fact) -> bool:
+    """True when a line says nothing beyond its job's or project's own name, title or employer."""
+    rest = text.lower()
+    for name in (owner.name, owner.title, owner.employer):
+        if name:
+            rest = rest.replace(name.lower(), " ")
+    return len(re.findall(r"[a-z]{3,}", rest)) < 3
 
 
 def from_tailored(cv: TailoredCV, facts: FactSet, contact: Contact) -> CVDocument:
@@ -171,19 +186,26 @@ def from_tailored(cv: TailoredCV, facts: FactSet, contact: Contact) -> CVDocumen
             doc.additional.append(LabelLine(label=label, text=rest, fact_key=line.fact_ids[0] if line.fact_ids else ""))
         elif line.section == "experience":
             owner = _owner(line, by_key, ("job",))
+            if owner is None:
+                continue
+            body = strip_heading(text, owner)   # the heading is printed above the bullets
             bullet = _primary_bullet(line, by_key)
-            if owner is None or bullet is None:
-                continue  # a header-only line: the header is printed from the facts
+            if bullet is None and _is_only_heading(body, owner):
+                continue  # a line that is nothing but the heading
             entry = jobs.setdefault(owner.key, _job_entry(owner))
-            _add_bullet(entry, strip_heading(text, owner), bullet, owner, by_key)   # the heading is printed above
+            _add_bullet(entry, body, bullet, owner, by_key, tuple(line.fact_ids))
         elif line.section == "projects":
             owner = _owner(line, by_key, ("project",))
             if owner is None:
                 continue
-            entry = projects.setdefault(owner.key, _project_entry(owner))
+            body = strip_heading(text, owner)
             bullet = _primary_bullet(line, by_key)
-            if bullet is not None:
-                _add_bullet(entry, strip_heading(text, owner), bullet, owner, by_key)
+            if bullet is None and _is_only_heading(body, owner):
+                continue
+            # A line that cites the project itself (not one of its bullets) is still real content:
+            # it becomes a bullet of the project, instead of leaving a heading with nothing under it.
+            entry = projects.setdefault(owner.key, _project_entry(owner))
+            _add_bullet(entry, body, bullet, owner, by_key, tuple(line.fact_ids))
         elif line.section == "education":
             owner = _owner(line, by_key, ("education",))
             if owner is not None:
@@ -193,7 +215,7 @@ def from_tailored(cv: TailoredCV, facts: FactSet, contact: Contact) -> CVDocumen
     # Jobs and qualifications keep the master CV's (date) order; projects keep Claude's relevance order.
     order = {f.key: i for i, f in enumerate(facts.facts)}
     doc.experience = sorted(jobs.values(), key=lambda e: order.get(e.key, 0))
-    doc.projects = list(projects.values())
+    doc.projects = [entry for entry in projects.values() if entry.bullets]   # never a heading with nothing under it
     doc.education = sorted(education.values(), key=lambda e: order.get(e.key, 0))
     return doc
 

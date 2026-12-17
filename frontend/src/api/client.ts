@@ -470,6 +470,7 @@ export interface LeftOut {
   owner: string;
   text: string;
   shows_build: boolean; // it says you built or coded something
+  owner_in_cv: boolean; // false: the whole project is missing from this CV
 }
 
 /** Your typed answer rewritten by Claude as a CV bullet in your Master CV's style (one call, on click). */
@@ -495,6 +496,7 @@ export interface JobView {
   cover_note: Outreach | null; // same shape as the recruiter message: the text is in `note`
   own_headline: string; // from your contact details
   left_out: LeftOut[];
+  cv_projects: { key: string; name: string }[]; // projects in this CV, in printed order
   rules: RuleResult[]; // your tailoring rules, checked on the wording that will go in the PDF
   job: Job;
   freshness: FreshnessInfo;
@@ -553,6 +555,8 @@ export const api = {
   getSkillGaps: () => request<GapCount[]>("/insights/gaps"),
   addLine: (tailoredId: number, factKey: string) =>
     request<TailoredCV>(`/tailored/${tailoredId}/lines`, { method: "POST", ...json({ fact_key: factKey }) }),
+  moveProject: (tailoredId: number, projectKey: string, direction: "up" | "down") =>
+    request<TailoredCV>(`/tailored/${tailoredId}/projects/${encodeURIComponent(projectKey)}/move`, { method: "POST", ...json({ direction }) }),
   removeLine: (tailoredId: number, lineId: string) =>
     request<TailoredCV>(`/tailored/${tailoredId}/lines/${lineId}`, { method: "DELETE" }),
   getEvents: (jobId: number) => request<JobEvent[]>(`/jobs/${jobId}/events`),

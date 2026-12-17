@@ -320,10 +320,11 @@ class LeftOut(BaseModel):
     owner: str        # "Junior Developer · Lantern Logistics" or the project name
     text: str
     shows_build: bool  # it says you built or coded something (worth keeping, by your rules)
+    owner_in_cv: bool = True   # False: the whole project is missing from this CV
 
 
 def left_out(cv: TailoredCV, facts: FactSet, build_starts: list[str]) -> list[LeftOut]:
-    """Bullets of your jobs (all of them) and of the projects in this CV that no line cites."""
+    """Bullets of your jobs and projects that no line cites, including projects missing from this CV."""
     by_key = facts.approved().by_key()
     cited = {key for line in cv.lines for key in line.fact_ids}
     projects_in_cv = {o.key for line in cv.lines if (o := owner_of(line.fact_ids, by_key, ("project",)))}
@@ -332,14 +333,15 @@ def left_out(cv: TailoredCV, facts: FactSet, build_starts: list[str]) -> list[Le
         if fact.kind != "bullet" or fact.key in cited or not fact.text.strip():
             continue
         owner = owner_of([fact.key], by_key)
-        if owner is None or (owner.kind == "project" and owner.key not in projects_in_cv):
+        if owner is None:
             continue
         if fact.parent in cited and by_key[fact.parent].kind == "bullet":
             continue   # a sub-point of a lead bullet that is already in: it reads as part of that
         label = owner.name or " · ".join(p for p in (owner.title, owner.employer) if p)
         lowered = " " + fact.text.lower()
         shows = any(re.search(rf"(?<![a-z]){re.escape(start)}", lowered) for start in build_starts)
-        found.append(LeftOut(key=fact.key, owner=label, text=fact.text.strip(), shows_build=shows))
+        in_cv = owner.kind == "job" or owner.key in projects_in_cv
+        found.append(LeftOut(key=fact.key, owner=label, text=fact.text.strip(), shows_build=shows, owner_in_cv=in_cv))
     return found
 
 
@@ -378,5 +380,35 @@ def remove_added_line(conn: sqlite3.Connection, cv: TailoredCV, line_id: str) ->
     if line is None or line.change_type != "added":
         raise LineError("Only a bullet you added back can be removed.")
     cv.lines.remove(line)
+    _save(conn, cv)
+    return cv
+
+def move_project(conn: sqlite3.Connection, cv: TailoredCV, project_key: str, direction: Literal["up", "down"],
+                 facts: FactSet) -> TailoredCV:
+    """Move a project one place up or down. The PDF lists projects in the order their lines come."""
+    by_key = facts.approved().by_key()
+    slots = [i for i, line in enumerate(cv.lines) if line.section == "projects"]
+    # Group the project lines by project, in the order the projects first appear.
+    groups: list[tuple[str, list[CVLine]]] = []
+    for i in slots:
+        line = cv.lines[i]
+        owner = owner_of(line.fact_ids, by_key, ("project",))
+        key = owner.key if owner else line.id
+        for name, members in groups:
+            if name == key:
+                members.append(line)
+                break
+        else:
+            groups.append((key, [line]))
+    at = next((n for n, (name, _) in enumerate(groups) if name == project_key), None)
+    if at is None:
+        raise LineError("That project isn't in this CV.")
+    other = at - 1 if direction == "up" else at + 1
+    if not 0 <= other < len(groups):
+        return cv   # already first or last
+    groups[at], groups[other] = groups[other], groups[at]
+    # Put the lines back into the same positions, in the new order.
+    for i, line in zip(slots, [line for _, members in groups for line in members]):
+        cv.lines[i] = line
     _save(conn, cv)
     return cv

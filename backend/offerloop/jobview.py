@@ -23,6 +23,7 @@ from .domain.factcheck import FactChecker, LineCheck
 from .domain.freshness import Freshness, freshness
 from .exports import Export, latest_export
 from .domain.title_guess import guess_title
+from .domain.heading import owner_of
 from .domain.rules import RuleResult, check_rules
 from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
 from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
@@ -93,7 +94,8 @@ class JobView(BaseModel):
     cover_note: OutreachView | None = None   # reuses the message shape: text in `note`, fact-checked
     own_headline: str = ""  # from your contact details; the PDF uses it unless you accept the tailored one
     rules: list[RuleResult] = []
-    left_out: list[LeftOut] = []   # bullets in your facts this CV doesn't use; you can add them back   # your tailoring rules, checked on the wording that will go in the PDF
+    left_out: list[LeftOut] = []
+    cv_projects: list[dict[str, str]] = []   # the projects in this CV, in printed order: {key, name}   # bullets in your facts this CV doesn't use; you can add them back   # your tailoring rules, checked on the wording that will go in the PDF
 
 
 def freshness_info(job: Job, today: date) -> FreshnessInfo:
@@ -173,6 +175,11 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
     if view.tailored is not None:
         view.rules = check_rules(view.tailored, facts, job.title or reply.job.title, job.raw_text, view.own_headline)
         view.left_out = left_out(view.tailored, facts, tailoring_rules().built["verb_starts"])
+        by_key = facts.approved().by_key()
+        for line in view.tailored.lines:
+            owner = owner_of(line.fact_ids, by_key, ("project",)) if line.section == "projects" else None
+            if owner and all(p["key"] != owner.key for p in view.cv_projects):
+                view.cv_projects.append({"key": owner.key, "name": owner.name})
     view.best_projects = _best_projects(reply, facts)
     if reply.outreach.note_draft.strip():
         every_fact = [fact.key for fact in facts.approved().facts]

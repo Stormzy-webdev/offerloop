@@ -444,7 +444,8 @@ def test_left_out_bullets_can_be_added_back_and_removed(make_client):
     client, job_id, view = analysed_job(make_client, with_lines(("Built a React dashboard used daily", ["job.lantern.b1"], "reworded")))
     left = {item["key"]: item for item in view["left_out"]}
     assert {"job.lantern.b2", "job.lantern.b3"} <= set(left)       # the job's other bullets
-    assert "proj.weather.b1" not in left                             # projects not in this CV aren't offered
+    assert left["proj.weather.b1"]["owner_in_cv"] is False           # a whole missing project is offered too
+    assert left["job.lantern.b2"]["owner_in_cv"] is True
 
     tid = view["tailored"]["id"]
     added = client.post(f"/api/tailored/{tid}/lines", json={"fact_key": "job.lantern.b2"}).json()
@@ -552,3 +553,19 @@ def test_polish_respects_the_daily_limit(make_client):
 def test_polish_prompt_avoids_cmd_special_characters():
     from offerloop.ai.polish import SYSTEM
     assert not any(ch in SYSTEM for ch in "&<>|^%")
+
+
+def test_projects_can_be_moved_up_and_down(make_client):
+    reply = valid_reply()
+    reply["tailored_cv"]["sections"] = [{"name": "projects", "items": [
+        {"fact_ids": ["proj.recipes.b1"], "text": "Built a recipe app.", "change_type": "unchanged", "reason": ""},
+        {"fact_ids": ["proj.weather.b1"], "text": "Sends a forecast.", "change_type": "unchanged", "reason": ""},
+    ]}]
+    client, _, view = analysed_job(make_client, reply)
+    tid = view["tailored"]["id"]
+    order = lambda cv: [ln["fact_ids"][0] for ln in cv["lines"] if ln["section"] == "projects"]
+    moved = client.post(f"/api/tailored/{tid}/projects/proj.weather/move", json={"direction": "up"}).json()
+    assert order(moved) == ["proj.weather.b1", "proj.recipes.b1"]
+    same = client.post(f"/api/tailored/{tid}/projects/proj.weather/move", json={"direction": "up"}).json()
+    assert order(same) == ["proj.weather.b1", "proj.recipes.b1"]          # already first: nothing changes
+    assert client.post(f"/api/tailored/{tid}/projects/proj.nope/move", json={"direction": "up"}).status_code == 409

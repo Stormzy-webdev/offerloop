@@ -1,4 +1,4 @@
-﻿"""The tailored-CV rules checklist (domain/rules.py), on the fictional demo person and advert."""
+"""The tailored-CV rules checklist (domain/rules.py), on the fictional demo person and advert."""
 
 import json
 from pathlib import Path
@@ -28,10 +28,10 @@ def rules(client, job_id) -> dict:
     return {r["id"]: r for r in client.get(f"/api/jobs/{job_id}").json()["rules"]}
 
 
-def test_all_seven_rules_are_reported(demo):
+def test_all_eight_rules_are_reported(demo):
     client, job_id = demo
     assert set(rules(client, job_id)) == {"headline_title", "headline_skills", "profile_length", "skills_short",
-                                          "built_per_job", "numbers_kept", "ai_dev"}
+                                          "built_per_job", "numbers_kept", "ai_dev", "one_voice"}
 
 
 def test_headline_rules_follow_your_decision(demo):
@@ -69,3 +69,14 @@ def test_junior_roles_keep_the_skills_list_short(demo):
     result = {r.id: r for r in check_rules(cv, FACTS, "Junior Developer", "", "x")}
     assert not result["skills_short"].ok
     assert {r.id: r for r in check_rules(cv, FACTS, "Senior Developer", "", "x")}["skills_short"].ok
+
+
+def test_first_person_is_flagged(demo):
+    client, job_id = demo
+    cv = TailoredCV(**client.get(f"/api/jobs/{job_id}").json()["tailored"])
+    assert {r.id: r for r in check_rules(cv, FACTS, "Junior Developer", "", "x")}["one_voice"].ok
+    profile = next(line for line in cv.lines if line.section == "profile")
+    profile.text = profile.proposed_text = "I build web apps and my tests run in CI."
+    profile.state = "accepted"
+    flagged = {r.id: r for r in check_rules(cv, FACTS, "Junior Developer", "", "x")}["one_voice"]
+    assert not flagged.ok and "I build web apps" in flagged.detail

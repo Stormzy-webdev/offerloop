@@ -17,7 +17,7 @@ from ..cv.facts import FactSet
 from .engine import Prompt
 from .schema import reply_json_schema
 
-PROMPT_VERSION = "5"  # 5: questions already answered are listed, never asked again. 4: bullets never repeat headings; coding and deployment bullets are kept. 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
+PROMPT_VERSION = "6"  # 6: one profile item in one voice, positive degree wording, every project included. 5: 5: questions already answered are listed, never asked again. 4: bullets never repeat headings; coding and deployment bullets are kept. 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
 
 SYSTEM_PROMPT = """\
 You help one job seeker decide whether to apply for a job and tailor their CV to it.
@@ -59,15 +59,20 @@ Tailored CV rules. These are checked by code, and lines that break them are bloc
 - Headline: the posting's exact job title, then 2 or 3 of its main skills that the facts show,
   for example: Junior Full Stack Developer, React, Python, FastAPI. If the title itself names a
   technology the facts do not show, leave that word out of the title rather than claim it.
-- Profile: 2 or 3 lines on what the candidate brings to this specific role. If they miss a hard
-  requirement, state the honest equivalent from the facts instead of hiding it.
+- Profile: exactly ONE item in the profile section, about 50 to 60 words (3 lines on the page), on what
+  the candidate brings to this specific role. One voice throughout, with no first person (no I, my, me):
+  for example "Full-stack developer who builds ...". If they miss a hard requirement, say positively what
+  they have instead, for example "Degree in biology, with software skills built through a bootcamp
+  and tested, deployed projects". Never write what they are not or lack (no "not computer science").
 - Reword bullets with the posting's own words wherever they truthfully describe the same thing
   (for example proof-of-concept, documentation, third-party APIs).
 - Every job in experience shows at least one thing the candidate built or coded, not only what
   they supported, whenever the facts for that job contain one.
 - Skills: the posting's keywords first. Leave out skills this job does not care about. For a junior
   role keep the list short: 2 to 4 skill groups.
-- Projects: project_order puts the project closest to the company's product or domain first.
+- Projects: include every project that has bullets in the facts; code leaves out the least relevant
+  bullets if the CV runs past two pages, so do not drop a project yourself. project_order puts the
+  project closest to the company's product or domain first, and the strongest ones next.
 - If the posting mentions AI-assisted development or AI coding tools, mention building with
   Claude Code, but only if a fact says so; otherwise add it to ask_user.
 - Plain, natural, specific writing. No buzzwords. Never use these words: {banned}.

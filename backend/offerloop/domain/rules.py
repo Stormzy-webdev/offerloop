@@ -1,4 +1,4 @@
-﻿"""The tailored-CV rules checklist: does the wording that will go in the PDF follow your rules?
+"""The tailored-CV rules checklist: does the wording that will go in the PDF follow your rules?
 
 These advise, they never block (the fact check blocks). They run on the FINAL text
 of each line (what the PDF will use, which follows your Accept / Keep decisions),
@@ -113,7 +113,14 @@ def check_rules(cv: TailoredCV, facts: FactSet, job_title: str, advert_text: str
             dropped.append(f"'{text[:40]}…' lost {', '.join(sorted(gone))}")
     add("numbers_kept", "Numbers are kept when reworded", not dropped, "; ".join(dropped))
 
-    # 7. AI-assisted development in the advert -> Claude Code on the CV.
+    # 7. One voice: CV lines don't switch into "I" or "my" (the rest of the CV has no first person).
+    first_person = [text for line, text in lines
+                     if text and line.section in ("profile", "experience", "projects")
+                     and re.search(r"\b(I|I'm|I've|my|me)\b", text)]
+    add("one_voice", "No \"I\" or \"my\" in the profile and bullets", not first_person,
+        "Switches into first person: " + "; ".join(f"'{t[:50]}…'" for t in first_person[:3]) + ". Edit it to match the rest.")
+
+    # 8. AI-assisted development in the advert -> Claude Code on the CV.
     advert = advert_text.lower()
     wants_ai = any(word in advert for word in rules.ai_dev["advert_words"])
     phrase = rules.ai_dev["cv_phrase"]

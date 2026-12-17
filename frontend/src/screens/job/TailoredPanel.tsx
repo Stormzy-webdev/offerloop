@@ -45,11 +45,12 @@ function Tracked({ before, after }: { before: string; after: string }) {
  * the PDF in its original wording. Accept all and Make PDF are in the action
  * bar at the bottom of the screen (SendBar).
  */
-export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, onChange }: {
+export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, cvProjects, onChange }: {
   tailored: TailoredCV;
   ownHeadline: string;
   rules: RuleResult[];
   leftOut: LeftOut[];
+  cvProjects: { key: string; name: string }[];
   onChange: (cv: TailoredCV) => void;
 }) {
   const [error, setError] = useState("");
@@ -103,6 +104,15 @@ export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, onChange 
     }
   }
 
+  async function moveProject(key: string, direction: "up" | "down") {
+    setError("");
+    try {
+      onChange(await api.moveProject(tailored.id, key, direction));
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Couldn't move that project.");
+    }
+  }
+
   async function removeLine(line: CVLine) {
     setError("");
     try {
@@ -153,6 +163,7 @@ export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, onChange 
           </div>
         ))}
       </div>
+      {cvProjects.length > 1 && <ProjectOrder projects={cvProjects} onMove={(key, direction) => void moveProject(key, direction)} />}
       {leftOut.length > 0 && <LeftOutList items={leftOut} onAdd={(key) => void addBack(key)} />}    </section>
   );
 }
@@ -378,14 +389,21 @@ function AddedLine({ line, onRemove }: { line: CVLine; onRemove: () => void }) {
  * Ones that show you building or coding come first: your rules say to keep those.
  */
 function LeftOutList({ items, onAdd }: { items: LeftOut[]; onAdd: (key: string) => void }) {
-  const sorted = [...items].sort((a, b) => Number(b.shows_build) - Number(a.shows_build));
+  // Whole projects missing from the CV first, then bullets that show coding, then the rest.
+  const rank = (item: LeftOut) => (item.owner_in_cv ? 0 : 2) + (item.shows_build ? 1 : 0);
+  const sorted = [...items].sort((a, b) => rank(b) - rank(a));
   const building = items.filter((item) => item.shows_build).length;
+  const missingProjects = [...new Set(items.filter((item) => !item.owner_in_cv).map((item) => item.owner))];
   return (
-    <details className="left-out" open={building > 0}>
+    <details className="left-out" open={building > 0 || missingProjects.length > 0}>
       <summary>
         Left out by Claude <span className="count">{items.length}</span>
+        {missingProjects.length > 0 && (
+          <span className="caution-text small"> · missing projects: {missingProjects.join(", ")}</span>
+        )}
         {building > 0 && <span className="caution-text small"> · {building} show coding you did</span>}
       </summary>
+      <p className="muted small">Add back puts a bullet in as written in your Master CV. A missing project is added at the end of Projects; move it with Project order.</p>
       <ul>
         {sorted.map((item) => (
           <li key={item.key}>
@@ -394,12 +412,36 @@ function LeftOutList({ items, onAdd }: { items: LeftOut[]; onAdd: (key: string) 
               <span className="left-out-text">{item.text}</span>
             </span>
             <span className="left-out-actions">
+              {!item.owner_in_cv && <span className="chip closing-soon">project not in CV</span>}
               {item.shows_build && <span className="chip fresh-new">built</span>}
               <button onClick={() => onAdd(item.key)}>Add back</button>
             </span>
           </li>
         ))}
       </ul>
+    </details>
+  );
+}
+
+/** The projects in the order the PDF prints them, with up and down buttons. */
+function ProjectOrder({ projects, onMove }: {
+  projects: { key: string; name: string }[];
+  onMove: (key: string, direction: "up" | "down") => void;
+}) {
+  return (
+    <details className="left-out">
+      <summary>Project order</summary>
+      <ol className="project-order">
+        {projects.map((project, index) => (
+          <li key={project.key}>
+            <span>{project.name}</span>
+            <span className="left-out-actions">
+              <button className="quiet" disabled={index === 0} onClick={() => onMove(project.key, "up")} aria-label={`Move ${project.name} up`}>↑</button>
+              <button className="quiet" disabled={index === projects.length - 1} onClick={() => onMove(project.key, "down")} aria-label={`Move ${project.name} down`}>↓</button>
+            </span>
+          </li>
+        ))}
+      </ol>
     </details>
   );
 }
