@@ -268,12 +268,17 @@ class FactChecker:
         self.facts = facts.approved().by_key()
         self.vocab = build_vocabulary(facts.approved())
 
-    def check(self, text: str, fact_ids: list[str], with_children: bool = False, names_from: str = "") -> LineCheck:
+    def check(self, text: str, fact_ids: list[str], with_children: bool = False, names_from: str = "",
+              free_label: bool = False) -> LineCheck:
         """Check one line against the facts it cites.
 
         names_from: other text whose names are allowed too (the advert, for a
         message to the recruiter: their name and the company's). Only names:
         technologies, numbers and dates must still come from your facts.
+
+        free_label: for a skills line like "Tools & Cloud: Git, Vite". The group heading
+        before the first colon is a label, not a claim, so its words aren't name-checked.
+        Technologies, numbers and dates in the heading are still checked.
         """
         problems: list[str] = []
         if not fact_ids:
@@ -285,6 +290,10 @@ class FactChecker:
         sources = ", ".join(fact_ids) or "no facts"
 
         line_terms, rest_of_line = find_terms(text, self.vocab, in_line=True)
+        if free_label and ":" in rest_of_line:
+            # rest_of_line has the same length as text (terms are blanked, not removed).
+            colon = rest_of_line.index(":")
+            rest_of_line = " " * colon + rest_of_line[colon:]
         names = find_names(rest_of_line)
         if names_from:
             allowed = names_from.lower()

@@ -422,11 +422,12 @@ export const api = {
   backUpNow: () => request<BackupInfo>("/backups", { method: "POST" }),
 
   createJob: (rawText: string) =>
-    request<{ job: Job; duplicates: Duplicate[] }>("/jobs", { method: "POST", ...json({ raw_text: rawText }) }),
+    request<{ job: Job; duplicates: Duplicate[]; already_saved: boolean }>("/jobs", { method: "POST", ...json({ raw_text: rawText }) }),
   listJobs: () => request<JobListItem[]>("/jobs"),
   getJob: (id: number) => request<JobView>(`/jobs/${id}`),
   editJob: (id: number, changes: Partial<Record<EditableJobField, string | null>>) =>
     request<Job>(`/jobs/${id}`, { method: "PATCH", ...json(changes) }),
+  deleteJob: (id: number) => request<{ ok: boolean }>(`/jobs/${id}`, { method: "DELETE" }),
   saveNotes: (id: number, text: string) => request<Job>(`/jobs/${id}/notes`, { method: "PUT", ...json({ text }) }),
   /** Every job as a spreadsheet (a plain link: the browser downloads it). */
   applicationsCsvUrl: "/api/applications.csv",

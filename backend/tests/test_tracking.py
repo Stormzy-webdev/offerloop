@@ -10,8 +10,15 @@ from offerloop.tracking import today
 ADVERT = "Junior Developer at Example Co. Closing date: {closing}. We use Python and React."
 
 
+_count = 0
+
+
 def _job(client, closing: str = "2099-01-01") -> int:
-    return client.post("/api/jobs", json={"raw_text": ADVERT.format(closing=closing)}).json()["job"]["id"]
+    # Each job gets a different role number: an identical advert would open the job already saved.
+    global _count
+    _count += 1
+    text = ADVERT.format(closing=closing) + f" Role number {_count}."
+    return client.post("/api/jobs", json={"raw_text": text}).json()["job"]["id"]
 
 
 def _mark_applied(paths, job_id: int, days_ago: int = 0, follow_up_in: int = 7) -> None:

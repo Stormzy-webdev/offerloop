@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, type EditableJobField, type FreshnessInfo, type JobView } from "../../api/client";
+import { DeleteJob } from "./DeleteJob";
 
 const WORK_TYPES: Record<string, string> = { onsite: "On-site", hybrid: "Hybrid", remote: "Remote" };
 
@@ -39,7 +40,7 @@ function ClosingChip({ days }: { days: number }) {
 }
 
 /** Title, company and dates, with a small inline form to correct what was read from the advert. */
-export function JobHeader({ view, onEdited }: { view: JobView; onEdited: () => Promise<void> }) {
+export function JobHeader({ view, onEdited, onDeleted }: { view: JobView; onEdited: () => Promise<void>; onDeleted: () => void }) {
   const { job, freshness } = view;
   const [editing, setEditing] = useState(false);
   const [showAdvert, setShowAdvert] = useState(false);
@@ -87,6 +88,7 @@ export function JobHeader({ view, onEdited }: { view: JobView; onEdited: () => P
         <button className="quiet" onClick={editing ? () => setEditing(false) : startEditing} aria-expanded={editing}>
           {editing ? "Cancel edit" : "Edit details"}
         </button>
+        {(job.status === "saved" || job.status === "skipped") && <DeleteJob jobId={job.id} onDeleted={onDeleted} />}
       </div>
 
       {editing && (

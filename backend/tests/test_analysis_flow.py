@@ -308,8 +308,12 @@ def test_best_projects_flag_missing_links(make_client):
 def test_duplicate_warning_on_paste(make_client):
     client = make_client(FakeEngine([]))
     new_job(client, "Junior Developer at Acme. React and Python. Hybrid in Durban.")
+    # The same text (spelled differently) opens the job already saved instead of making a copy.
     second = client.post("/api/jobs", json={"raw_text": "junior developer at ACME -- react and python; hybrid in durban"}).json()
-    assert second["duplicates"][0]["reason"] == "Same advert text"
+    assert second["already_saved"] and second["job"]["id"] == 1
+    # A slightly different advert is saved, with a warning.
+    third = client.post("/api/jobs", json={"raw_text": "Junior Developer at Acme. React and Python. Hybrid in Durban. Closes 5 May."}).json()
+    assert not third["already_saved"] and third["duplicates"]
 
 
 def test_add_source_unblocks_a_miscited_line(make_client):

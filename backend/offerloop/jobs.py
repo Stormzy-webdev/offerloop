@@ -105,6 +105,9 @@ def update_fields(conn: sqlite3.Connection, job_id: int, changes: dict[str, str 
     return get_job(conn, job_id)  # type: ignore[return-value]
 
 
+# Statuses of a job you applied for (same list as exports.AFTER_APPLYING; not imported to avoid a circular import).
+APPLIED_STATUSES = ("applied", "replied", "interview", "offer", "rejected", "no_reply")
+
 NOTES_MAX = 5000
 
 
@@ -144,6 +147,34 @@ def apply_extraction(conn: sqlite3.Connection, job: Job, extracted: ExtractedJob
         if field not in job.user_edits and value is not None:
             conn.execute(f"UPDATE jobs SET {field} = ? WHERE id = ?", (value, job.id))  # field is fixed above
     conn.commit()
+
+
+def delete_job(conn: sqlite3.Connection, job_id: int) -> None:
+    """Delete a job you never applied for, with its analyses, scores and tailored CVs.
+
+    Foreign keys are ON and have no cascade, so rows are deleted child-first, in one
+    transaction (a failure leaves everything as it was). claude_calls rows are kept
+    with analysis_id cleared: they are today's usage count, and deleting a job must
+    not give back Claude calls you already used.
+    """
+    job = get_job(conn, job_id)
+    if job is None:
+        raise KeyError(job_id)
+    if job.status in APPLIED_STATUSES:
+        raise ValueError("Jobs you applied for stay in your history. Change the status instead.")
+    analyses = "SELECT id FROM analyses WHERE job_id = ?"
+    try:
+        conn.execute("DELETE FROM cv_snapshots WHERE job_id = ?", (job_id,))
+        conn.execute("DELETE FROM tailored_cvs WHERE job_id = ?", (job_id,))
+        conn.execute(f"DELETE FROM scores WHERE analysis_id IN ({analyses})", (job_id,))
+        conn.execute(f"UPDATE claude_calls SET analysis_id = NULL WHERE analysis_id IN ({analyses})", (job_id,))
+        conn.execute("DELETE FROM analyses WHERE job_id = ?", (job_id,))
+        conn.execute("DELETE FROM events WHERE job_id = ?", (job_id,))
+        conn.execute("DELETE FROM jobs WHERE id = ?", (job_id,))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def find_duplicates(conn: sqlite3.Connection, job: Job) -> list[Duplicate]:

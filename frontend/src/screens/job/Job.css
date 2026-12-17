@@ -869,3 +869,14 @@ kbd {
 .job-notes-alone {
   max-width: 760px;
 }
+
+/* Inline "Delete this job?" confirmation. */
+.delete-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.delete-confirm button.override {
+  border-color: var(--negative);
+  color: var(--negative);
+}

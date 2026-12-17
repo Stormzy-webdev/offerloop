@@ -170,3 +170,12 @@ def test_headline_may_name_the_advert_title_but_not_its_missing_tech():
     assert checker.check(f"{title}, React, Python", skills, names_from=title).ok
     dotnet = checker.check("Junior .NET Developer, React", skills, names_from="Junior .NET Developer")
     assert not dotnet.ok and "'.NET'" in dotnet.problems[0]                   # tech in the title still checked
+
+
+def test_skills_heading_is_a_label_not_a_claim(checker):
+    """"Tools & Cloud:" must not be blocked for the word Cloud; a technology in the heading still is."""
+    skills = [f["key"] for f in FIXTURE["facts"] if f["kind"] == "skill"]
+    assert not checker.check("Tools & Cloud: React, Python", skills).ok                      # without the option
+    assert checker.check("Tools & Cloud: React, Python", skills, free_label=True).ok
+    blocked = checker.check("Kubernetes & Cloud: React, Python", skills, free_label=True)
+    assert not blocked.ok and "'Kubernetes'" in blocked.problems[0]

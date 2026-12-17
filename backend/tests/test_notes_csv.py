@@ -45,3 +45,12 @@ def test_csv_has_a_row_per_job(client):
     assert row["Notes"] == "Follow up with Sam"
     # Advert text that looks like a formula is shown as plain text in Excel.
     assert row["Company"] == "'=HYPERLINK(\"x\")"
+
+
+def test_pasting_the_same_advert_twice_opens_the_saved_job(client):
+    text = "Junior Developer at Fictional Co. We need React and Python. Apply by email."
+    first = client.post("/api/jobs", json={"raw_text": text}).json()
+    again = client.post("/api/jobs", json={"raw_text": text + "  \n"}).json()   # same text, extra whitespace
+    assert not first["already_saved"] and again["already_saved"]
+    assert again["job"]["id"] == first["job"]["id"]
+    assert len(client.get("/api/jobs").json()) == 1

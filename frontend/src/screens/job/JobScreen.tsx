@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { DeleteJob } from "./DeleteJob";
 import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem } from "../../api/client";
 import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
 import { GapsPanel } from "./GapsPanel";
@@ -52,6 +53,7 @@ interface Props {
 export function JobScreen({ jobId, queue, onChanged }: Props) {
   const [view, setView] = useState<JobView | null>(null);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const load = useCallback(async () => {
     try {
@@ -79,6 +81,12 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
     };
   }, [active, load, onChanged]);
 
+  // After a delete: back to the home screen, with the rail refreshed.
+  function goHomeAfterDelete() {
+    navigate("/");
+    onChanged();
+  }
+
   if (error === "not-found") {
     return (
       <div className="job-empty">
@@ -97,7 +105,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
 
   return (
     <div className="job">
-      <JobHeader view={view} onEdited={async () => { await load(); onChanged(); }} />
+      <JobHeader view={view} onEdited={async () => { await load(); onChanged(); }} onDeleted={goHomeAfterDelete} />
       <TrackingBar job={view.job} onChanged={async () => { await load(); onChanged(); }} />
 
       {view.duplicates.length > 0 && (
@@ -111,7 +119,10 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
                   {dup.title || "Untitled job"}
                   {dup.company ? ` at ${dup.company}` : ""}
                 </Link>{" "}
-                <span className="muted">({dup.status})</span>
+                <span className="muted">({dup.status})</span>{" "}
+                {view.job.status === "saved" && view.job.id > dup.job_id && (
+                  <DeleteJob jobId={view.job.id} label="Delete this copy" onDeleted={goHomeAfterDelete} />
+                )}
               </li>
             ))}
           </ul>

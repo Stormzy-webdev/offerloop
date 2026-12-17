@@ -103,7 +103,7 @@ def build_lines(reply: AnalysisReply, facts: FactSet) -> tuple[list[CVLine], Lin
                     change_type="unchanged" if unchanged else item.change_type,
                     reason=item.reason,
                     state="accepted" if unchanged else "proposed",
-                    check=checker.check(item.text, item.fact_ids),
+                    check=checker.check(item.text, item.fact_ids, free_label=section.name == "skills"),
                 )
             )
     # The headline names the role you're applying for ("Junior Full Stack Developer, React, Python"),
@@ -171,21 +171,21 @@ def apply_action(conn: sqlite3.Connection, cv: TailoredCV, line_id: str, action:
     if action == "accept":
         if line.state == "rejected":  # accepting again after a reject brings Claude's text back
             line.text = line.proposed_text
-            line.check = checker.check(line.text, line.fact_ids)
+            line.check = checker.check(line.text, line.fact_ids, free_label=line.section == "skills")
         if line.blocked:
             raise LineError("This line is blocked by the fact check. Edit it, keep the original, or override.")
         line.state = "accepted"
     elif action == "reject":
         line.text = line.original_text
         line.state = "rejected"
-        line.check = checker.check(line.text, line.fact_ids)
+        line.check = checker.check(line.text, line.fact_ids, free_label=line.section == "skills")
         line.override_at = None
     elif action == "edit":
         if not text or not text.strip():
             raise LineError("The edited line is empty.")
         line.text = text.strip()
         line.state = "edited"
-        line.check = checker.check(line.text, line.fact_ids)
+        line.check = checker.check(line.text, line.fact_ids, free_label=line.section == "skills")
         line.override_at = None  # a new text needs a new decision
     elif action == "add_source":
         # The claim is true in another fact; cite it too. `text` carries that fact's key.
@@ -193,7 +193,7 @@ def apply_action(conn: sqlite3.Connection, cv: TailoredCV, line_id: str, action:
             raise LineError("That fact doesn't exist in this CV version.")
         if text not in line.fact_ids:
             line.fact_ids.append(text)
-        line.check = checker.check(line.text, line.fact_ids)
+        line.check = checker.check(line.text, line.fact_ids, free_label=line.section == "skills")
         record_event(conn, cv.job_id, "source_added", {"tailored_cv_id": cv.id, "line_id": line.id, "fact": text})
     elif action == "override":
         if line.check.ok:
@@ -218,7 +218,7 @@ def refresh_checks(conn: sqlite3.Connection, cv: TailoredCV, facts: FactSet) -> 
     changed = False
     for line in cv.lines:
         if not line.check.ok:
-            fresh = checker.check(line.text, line.fact_ids)
+            fresh = checker.check(line.text, line.fact_ids, free_label=line.section == "skills")
             if fresh != line.check:
                 line.check, changed = fresh, True
     if changed:

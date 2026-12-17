@@ -24,7 +24,8 @@ from ..analyses import (
 from ..cv.facts import FactSet, current_version, get_version
 from ..events import job_events, record_event
 from ..csv_export import applications_csv
-from ..jobs import Duplicate, Job, find_duplicates, get_job, set_notes, update_fields
+from ..domain.normalise import text_hash
+from ..jobs import Duplicate, Job, delete_job, find_duplicates, get_job, set_notes, update_fields
 from ..jobs import create_job as create_job_row
 from ..jobview import JobListItem, JobView, job_list, job_view
 from ..postprocess import finish_analysis
@@ -44,6 +45,7 @@ class NewJob(BaseModel):
 class NewJobResult(BaseModel):
     job: Job
     duplicates: list[Duplicate]
+    already_saved: bool = False  # True when this exact advert was saved before: that job is returned
 
 
 class ManualReply(BaseModel):
@@ -85,6 +87,10 @@ def _job_or_404(conn: sqlite3.Connection, job_id: int) -> Job:
 @router.post("/jobs", status_code=201)
 def new_job(body: NewJob, conn: sqlite3.Connection = Depends(get_db)) -> NewJobResult:
     """Save a pasted advert immediately, and say if it looks like one already saved."""
+    # The exact same advert pasted twice: open the one already saved instead of making a copy.
+    earlier = conn.execute("SELECT id FROM jobs WHERE norm_hash = ? ORDER BY id LIMIT 1", (text_hash(body.raw_text),)).fetchone()
+    if earlier:
+        return NewJobResult(job=_job_or_404(conn, earlier["id"]), duplicates=[], already_saved=True)
     job = create_job_row(conn, body.raw_text)
     record_event(conn, job.id, "saved")
     return NewJobResult(job=job, duplicates=find_duplicates(conn, job))
@@ -133,6 +139,17 @@ def edit_job(job_id: int, changes: dict[str, str | None], conn: sqlite3.Connecti
         return update_fields(conn, job_id, changes)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error))
+
+
+@router.delete("/jobs/{job_id}")
+def remove_job(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> dict:
+    """Delete a job you never applied for (and its analyses)."""
+    _job_or_404(conn, job_id)
+    try:
+        delete_job(conn, job_id)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    return {"ok": True}
 
 
 @router.get("/jobs/{job_id}/events")

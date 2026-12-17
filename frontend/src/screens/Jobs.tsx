@@ -78,9 +78,13 @@ export function Jobs() {
     async (text: string) => {
       setNotice("");
       try {
-        const { job } = await api.createJob(text);
+        const { job, already_saved } = await api.createJob(text);
         refresh();
         navigate(`/jobs/${job.id}`);
+        if (already_saved) {
+          const when = new Date(job.created_at).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
+          setNotice(`You saved this advert on ${when}. Opened it.`);
+        }
       } catch (error) {
         setNotice(error instanceof Error ? error.message : "Couldn't save that advert.");
       }
