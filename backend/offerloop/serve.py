@@ -23,6 +23,7 @@ from logging.handlers import RotatingFileHandler
 
 import uvicorn
 
+from .backup import daily_backup
 from .paths import data_paths
 
 HOST = "127.0.0.1"
@@ -83,6 +84,10 @@ def run(paths) -> None:
         log.info("Offerloop running on http://%s:%s (pid %s)", HOST, port, os.getpid())
         while not server.should_exit:
             time.sleep(CHECK_EVERY_SECONDS)
+            try:
+                daily_backup(paths)  # a new day while the app stays open
+            except Exception:
+                log.exception("Daily backup failed")
             # app.state.worker exists once the app has started (see main.lifespan).
             if lifecycle.should_shut_down(busy=app.state.worker.busy):
                 log.info("No window for %.0f s and nothing running: shutting down", lifecycle.idle_seconds())

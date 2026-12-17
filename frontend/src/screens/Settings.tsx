@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type ClaudeStatus, type ModelChoice, type Settings as SettingsData, type Usage } from "../api/client";
+import { api, type BackupInfo, type ClaudeStatus, type ModelChoice, type Settings as SettingsData, type Usage } from "../api/client";
 import "./Settings.css";
 
 /**
@@ -23,6 +23,7 @@ export function Settings() {
   const [canQuit, setCanQuit] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [computerMessage, setComputerMessage] = useState<string | null>(null);
+  const [backups, setBackups] = useState<BackupInfo | null>(null);
 
   useEffect(() => {
     Promise.all([api.getSettings(), api.getUsage()])
@@ -34,6 +35,7 @@ export function Settings() {
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
     // Separate, because checking the login takes a moment.
     api.heartbeat().then((s) => setCanQuit(s.can_quit)).catch(() => undefined);
+    api.getBackups().then(setBackups).catch(() => undefined);
     api.getClaudeStatus().then(setClaude).catch(() => setClaude({ ok: false, message: "Couldn't check Claude." }));
   }, []);
 
@@ -70,6 +72,15 @@ export function Settings() {
       setSettings((current) => (current ? { ...current, start_with_windows: result.start_with_windows } : result));
       setSaved(JSON.stringify(result));
       setComputerMessage(on ? "Offerloop will open when you sign in to Windows." : "Offerloop won't start with Windows.");
+    } catch (e) {
+      setComputerMessage(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function backUpNow() {
+    try {
+      setBackups(await api.backUpNow());
+      setComputerMessage("Backup made.");
     } catch (e) {
       setComputerMessage(e instanceof Error ? e.message : String(e));
     }
@@ -146,6 +157,15 @@ export function Settings() {
             <span className="muted"> · opens Offerloop when you sign in</span>
           </span>
         </label>
+        <div className="quit-row">
+          <button onClick={() => void backUpNow()}>Back up now</button>
+          <span className="muted small">
+            {backups?.latest_at
+              ? `Last backup ${new Date(backups.latest_at).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. `
+              : "No backup yet. "}
+            One is made each day you use Offerloop; the last 14 are kept in private\backups.
+          </span>
+        </div>
         <div className="quit-row">
           <button onClick={() => void quit()} disabled={!canQuit}>
             Quit Offerloop

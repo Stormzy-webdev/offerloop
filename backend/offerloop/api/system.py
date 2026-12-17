@@ -1,4 +1,4 @@
-"""The window's heartbeat and the Quit button."""
+"""The window's heartbeat, the Quit button and backups."""
 
 from __future__ import annotations
 
@@ -6,6 +6,8 @@ import threading
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
+
+from ..backup import BackupInfo, backup_info, make_backup
 
 router = APIRouter(prefix="/api", tags=["system"])
 
@@ -19,6 +21,17 @@ def heartbeat(request: Request) -> SystemStatus:
     lifecycle = request.app.state.lifecycle
     lifecycle.beat()
     return SystemStatus(can_quit=lifecycle.can_quit)
+
+
+@router.get("/backups")
+def read_backups(request: Request) -> BackupInfo:
+    return backup_info(request.app.state.paths)
+
+
+@router.post("/backups")
+def back_up_now(request: Request) -> BackupInfo:
+    make_backup(request.app.state.paths)
+    return backup_info(request.app.state.paths)
 
 
 @router.post("/system/quit")

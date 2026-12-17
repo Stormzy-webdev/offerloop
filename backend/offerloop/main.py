@@ -7,6 +7,7 @@ Run for development with:
 
 from __future__ import annotations
 
+import logging
 import os
 import secrets
 from collections.abc import Callable
@@ -24,6 +25,7 @@ from .api import jobs as jobs_api
 from .api import settings as settings_api
 from .api import system as system_api
 from .api import tracking as tracking_api
+from .backup import daily_backup
 from .db import open_and_migrate
 from .lifecycle import Lifecycle
 from .paths import FRONTEND_DIST, DataPaths, data_paths
@@ -56,6 +58,11 @@ def create_app(
         paths.ensure()
         # Bring the database up to date before serving any request.
         open_and_migrate(paths.db).close()
+        # Today's backup, if there isn't one yet. A failed backup must not stop the app.
+        try:
+            daily_backup(paths)
+        except Exception:
+            logging.getLogger(__name__).exception("Daily backup failed")
         # The worker runs queued analyses in a background thread.
         app.state.worker = AnalysisWorker(paths.db, engine_factory or default_engine)
         app.state.worker.start()

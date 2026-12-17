@@ -652,4 +652,12 @@ button.big {
 .tracking-due button {
   font-size: var(--text-sm);
   padding: 3px var(--space-3);
+}.notice.cv-changed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.notice.cv-changed span {
+  flex: 1;
 }

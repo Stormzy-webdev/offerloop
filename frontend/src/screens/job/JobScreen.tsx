@@ -104,6 +104,16 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
         </div>
       )}
 
+      {done && view.cv_changed && view.job.status === "saved" && (
+        <div className="notice cv-changed" role="status">
+          <span>
+            <strong>Your Master CV changed after this analysis.</strong> Re-analyse to use your new facts. The score
+            and tailored lines start again; it uses one Claude call.
+          </span>
+          <button onClick={async () => { await api.analyse(view.job.id); await load(); onChanged(); }}>Re-analyse</button>
+        </div>
+      )}
+
       {active && analysis ? (
         <ProgressPanel analysis={analysis} queue={queue} onCancelled={load} />
       ) : done && view.score ? (

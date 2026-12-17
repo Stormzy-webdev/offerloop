@@ -15,7 +15,7 @@ from pydantic import BaseModel
 from .ai.schema import AnalysisReply, InjectionFlag, Requirement
 from .analyses import Analysis, latest_for_job
 from .config import scoring_config
-from .cv.facts import FactSet, get_version
+from .cv.facts import FactSet, current_version, get_version
 from .domain.factcheck import FactChecker, LineCheck
 from .domain.freshness import Freshness, freshness
 from .exports import Export, latest_export
@@ -67,6 +67,9 @@ class JobView(BaseModel):
     best_projects: list[BestProjectView] = []
     questions: list[Question] = []
     export: Export | None = None      # the newest PDF made for this job
+    # The Master CV was saved again after this analysis, so the tailored CV may
+    # be missing new facts. Re-analysing uses the new version.
+    cv_changed: bool = False
 
 
 def freshness_info(job: Job, today: date) -> FreshnessInfo:
@@ -119,6 +122,8 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
                                contact_chance=chance)
     version = get_version(conn, analysis.fact_version_id)
     facts = FactSet(facts=version.facts) if version else FactSet(facts=[])
+    now_version = current_version(conn)
+    view.cv_changed = now_version is not None and now_version.id != analysis.fact_version_id
     view.requirements = reply.requirements
     view.injection_flags = reply.injection_flags
     tailored = latest_tailored_cv(conn, analysis.id)

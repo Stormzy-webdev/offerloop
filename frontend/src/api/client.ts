@@ -122,6 +122,13 @@ export interface ClaudeStatus {
   message: string;
 }
 
+export interface BackupInfo {
+  latest: string | null;
+  latest_at: string | null;
+  count: number;
+  folder: string;
+}
+
 export interface SystemStatus {
   can_quit: boolean; // false in developer mode, where the terminal stops the backend
 }
@@ -356,6 +363,7 @@ export interface Export {
 }
 
 export interface JobView {
+  cv_changed: boolean; // the Master CV was saved again after this analysis
   job: Job;
   freshness: FreshnessInfo;
   duplicates: Duplicate[];
@@ -397,6 +405,8 @@ export const api = {
   // few minutes after these stop (window closed), unless Claude is working.
   heartbeat: () => request<SystemStatus>("/heartbeat", { method: "POST" }),
   quitApp: () => request<{ ok: boolean }>("/system/quit", { method: "POST" }),
+  getBackups: () => request<BackupInfo>("/backups"),
+  backUpNow: () => request<BackupInfo>("/backups", { method: "POST" }),
 
   createJob: (rawText: string) =>
     request<{ job: Job; duplicates: Duplicate[] }>("/jobs", { method: "POST", ...json({ raw_text: rawText }) }),

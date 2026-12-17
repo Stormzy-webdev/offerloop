@@ -341,3 +341,12 @@ def test_job_list_shows_each_jobs_score(make_client):
     rows = {row["job"]["id"]: row for row in client.get("/api/jobs").json()}
     assert rows[job_id]["score"] == 100 and rows[job_id]["verdict"] == "Apply"
     assert rows[other]["score"] is None
+
+
+def test_a_newer_master_cv_flags_the_analysis(make_client):
+    client, job_id, _ = analysed_job(make_client)
+    assert client.get(f"/api/jobs/{job_id}").json()["cv_changed"] is False
+    edited = [dict(f) for f in FIXTURE["facts"]]
+    edited[0]["text"] = edited[0].get("text", "") + " Also enjoys pairing."
+    client.put("/api/cv/facts", json={"facts": edited})  # saves a new version
+    assert client.get(f"/api/jobs/{job_id}").json()["cv_changed"] is True
