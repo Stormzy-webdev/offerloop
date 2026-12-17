@@ -31,3 +31,32 @@ def test_demo_job_shows_every_part_of_the_job_screen(tmp_path):
     assert [line["fact_ids"] for line in blocked] == [["job.lantern.b3"]]
     assert len(view["questions"]) == 2
     assert len(view["best_projects"]) == 2
+
+
+def test_recruiter_note_and_headline_review(tmp_path):
+    job_id = _load_demo_module().load(tmp_path)
+    with TestClient(create_app(paths=DataPaths(tmp_path))) as client:
+        view = client.get(f"/api/jobs/{job_id}").json()
+        # The recruiter's name comes from the advert, so it isn't flagged.
+        assert view["outreach"]["note"].startswith("Hi Lindiwe")
+        assert view["outreach"]["check"]["ok"], view["outreach"]["check"]["problems"]
+
+        tailored = view["tailored"]
+        assert tailored["headline_state"] == "proposed"
+        kept = client.patch(f"/api/tailored/{tailored['id']}/headline", json={"action": "reject"}).json()
+        assert kept["headline_state"] == "rejected"
+        used = client.patch(f"/api/tailored/{tailored['id']}/headline", json={"action": "accept"}).json()
+        assert used["headline_state"] == "accepted"
+
+
+def test_the_pdf_headline_is_the_suggestion_only_once_accepted():
+    from offerloop.domain.factcheck import LineCheck
+    from offerloop.tailoring import TailoredCV, final_headline
+
+    cv = TailoredCV(id=1, job_id=1, analysis_id=1, fact_version_id=1, headline="Junior Full Stack Developer",
+                    headline_check=LineCheck(ok=True, problems=[], flags=[]), lines=[], updated_at="")
+    assert final_headline(cv, "Junior Web Developer") == "Junior Web Developer"
+    cv.headline_state = "accepted"
+    assert final_headline(cv, "Junior Web Developer") == "Junior Full Stack Developer"
+    cv.headline_check = LineCheck(ok=False, problems=["x"], flags=[])
+    assert final_headline(cv, "Junior Web Developer") == "Junior Web Developer"  # blocked: never used

@@ -59,6 +59,9 @@ class TailoredCV(BaseModel):
     fact_version_id: int
     headline: str
     headline_check: LineCheck
+    # The headline under your name. Proposed until you accept it; until then (or if
+    # it fails the check) the PDF uses the headline from your contact details.
+    headline_state: Literal["proposed", "accepted", "rejected"] = "proposed"
     lines: list[CVLine]
     updated_at: str
 
@@ -137,13 +140,14 @@ def _row_to_cv(row: sqlite3.Row) -> TailoredCV:
     return TailoredCV(
         id=row["id"], job_id=row["job_id"], analysis_id=row["analysis_id"], fact_version_id=row["fact_version_id"],
         headline=payload["headline"], headline_check=LineCheck(**payload["headline_check"]),
+        headline_state=payload.get("headline_state", "proposed"),  # older rows have none
         lines=[CVLine(**line) for line in payload["lines"]], updated_at=row["updated_at"],
     )
 
 
 def _save(conn: sqlite3.Connection, cv: TailoredCV) -> None:
     payload = {"headline": cv.headline, "headline_check": cv.headline_check.model_dump(),
-               "lines": [line.model_dump() for line in cv.lines]}
+               "headline_state": cv.headline_state, "lines": [line.model_dump() for line in cv.lines]}
     conn.execute("UPDATE tailored_cvs SET lines_json = ?, updated_at = ? WHERE id = ?",
                  (json.dumps(payload), _now(), cv.id))
     conn.commit()
@@ -227,8 +231,26 @@ def accept_all(conn: sqlite3.Connection, cv: TailoredCV) -> tuple[TailoredCV, in
                 left += 1
             else:
                 line.state = "accepted"
+    if cv.headline_state == "proposed" and cv.headline_check.ok:
+        cv.headline_state = "accepted"
     _save(conn, cv)
     return cv, left
+
+
+def headline_action(conn: sqlite3.Connection, cv: TailoredCV, action: Literal["accept", "reject"]) -> TailoredCV:
+    """Use the suggested headline, or keep the one from your contact details."""
+    if action == "accept" and not cv.headline_check.ok:
+        raise LineError("This headline names something your facts don't show. Keep your own headline instead.")
+    cv.headline_state = "accepted" if action == "accept" else "rejected"
+    _save(conn, cv)
+    return cv
+
+
+def final_headline(cv: TailoredCV, own_headline: str) -> str:
+    """The headline a sent CV uses: the suggestion only if accepted and checked."""
+    if cv.headline_state == "accepted" and cv.headline_check.ok and cv.headline.strip():
+        return cv.headline.strip()
+    return own_headline
 
 
 def final_text(line: CVLine) -> str | None:

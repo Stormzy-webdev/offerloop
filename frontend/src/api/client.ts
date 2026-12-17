@@ -326,6 +326,7 @@ export interface TailoredCV {
   fact_version_id: number;
   headline: string;
   headline_check: LineCheck;
+  headline_state: "proposed" | "accepted" | "rejected"; // the PDF uses it only once accepted
   lines: CVLine[];
   updated_at: string;
 }
@@ -362,8 +363,18 @@ export interface Export {
   created_at: string;
 }
 
+/** A message to the recruiter, drafted by Claude and fact-checked. Offerloop never sends it. */
+export interface Outreach {
+  contact_type: string;
+  linkedin_search: string;
+  note: string;
+  check: LineCheck;
+}
+
 export interface JobView {
   cv_changed: boolean; // the Master CV was saved again after this analysis
+  outreach: Outreach | null;
+  own_headline: string; // from your contact details
   job: Job;
   freshness: FreshnessInfo;
   duplicates: Duplicate[];
@@ -427,6 +438,8 @@ export const api = {
       method: "PATCH",
       ...json({ action, text: text ?? null }),
     }),
+  headlineAction: (tailoredId: number, action: "accept" | "reject") =>
+    request<TailoredCV>(`/tailored/${tailoredId}/headline`, { method: "PATCH", ...json({ action }) }),
   acceptAll: (tailoredId: number) =>
     request<{ tailored: TailoredCV; left_blocked: number }>(`/tailored/${tailoredId}/accept-all`, { method: "POST" }),
 

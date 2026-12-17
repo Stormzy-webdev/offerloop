@@ -123,6 +123,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
           {view.tailored && (
             <TailoredPanel
               tailored={view.tailored}
+              ownHeadline={view.own_headline}
               onChange={(tailored) => setView({ ...view, tailored })}
               sendBar={(toReview) => (
                 <SendBar

@@ -29,7 +29,7 @@ from ..jobview import JobListItem, JobView, job_list, job_view
 from ..postprocess import finish_analysis
 from ..questions import QuestionError, answer_question
 from ..settings import get_settings
-from ..tailoring import LineError, TailoredCV, accept_all, apply_action, get_tailored_cv
+from ..tailoring import LineError, TailoredCV, accept_all, apply_action, get_tailored_cv, headline_action
 from ..usage import calls_today
 from .deps import get_db
 
@@ -213,6 +213,19 @@ def line_action(tailored_id: int, line_id: str, body: LineAction, conn: sqlite3.
     cv, facts = _cv_and_facts(conn, tailored_id)
     try:
         return apply_action(conn, cv, line_id, body.action, body.text, facts)
+    except LineError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+class HeadlineAction(BaseModel):
+    action: Literal["accept", "reject"]
+
+
+@router.patch("/tailored/{tailored_id}/headline")
+def headline(tailored_id: int, body: HeadlineAction, conn: sqlite3.Connection = Depends(get_db)) -> TailoredCV:
+    cv, _ = _cv_and_facts(conn, tailored_id)
+    try:
+        return headline_action(conn, cv, body.action)
     except LineError as error:
         raise HTTPException(status_code=409, detail=str(error))
 

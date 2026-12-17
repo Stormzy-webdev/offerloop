@@ -193,7 +193,8 @@ def find_names(text: str) -> list[str]:
         words = match.group(0).split()
         if _SENTENCE_START.search(text[: match.start()]):
             words = words[1:]
-        words = [w.rstrip(".") for w in words if w.rstrip(".") not in ("I", "")]
+        # "I" and its short forms (I'm, I've, I'd, I'll) are never names; they turn up in messages.
+        words = [w.rstrip(".") for w in words if w.rstrip(".") not in ("I", "", "I'm", "I've", "I'd", "I'll")]
         if words:
             names.append(" ".join(words))
     return names
@@ -267,7 +268,13 @@ class FactChecker:
         self.facts = facts.approved().by_key()
         self.vocab = build_vocabulary(facts.approved())
 
-    def check(self, text: str, fact_ids: list[str], with_children: bool = False) -> LineCheck:
+    def check(self, text: str, fact_ids: list[str], with_children: bool = False, names_from: str = "") -> LineCheck:
+        """Check one line against the facts it cites.
+
+        names_from: other text whose names are allowed too (the advert, for a
+        message to the recruiter: their name and the company's). Only names:
+        technologies, numbers and dates must still come from your facts.
+        """
         problems: list[str] = []
         if not fact_ids:
             problems.append("This line doesn't say which facts it came from.")
@@ -279,6 +286,9 @@ class FactChecker:
 
         line_terms, rest_of_line = find_terms(text, self.vocab, in_line=True)
         names = find_names(rest_of_line)
+        if names_from:
+            allowed = names_from.lower()
+            names = [n for n in names if not all(w.lower() in allowed for w in n.split())]
         missing = self._missing(evidence, line_terms, names, find_numbers(text), find_month_years(text))
         for kind, item in missing:
             problems.append(f"{self._describe(kind, item)} isn't in the facts this line uses ({sources}).")

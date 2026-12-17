@@ -712,3 +712,15 @@ kbd {
   border: 0;
   background: #525659;
 }
+/* Message to the recruiter. */
+.note-draft {
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  white-space: pre-wrap;
+}
+.headline-line {
+  margin-bottom: var(--space-4);
+}

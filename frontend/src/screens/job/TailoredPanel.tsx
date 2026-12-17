@@ -18,14 +18,63 @@ const STATE_TEXT: Record<CVLine["state"], string> = {
 };
 
 /**
+ * The headline under your name. Your own (from contact details) is used until
+ * you accept the suggestion; a suggestion that fails the check can't be used.
+ */
+function Headline({ tailored, ownHeadline, onChange, onError }: {
+  tailored: TailoredCV;
+  ownHeadline: string;
+  onChange: (cv: TailoredCV) => void;
+  onError: (message: string) => void;
+}) {
+  const same = tailored.headline.trim() === ownHeadline.trim();
+  if (same || !tailored.headline.trim()) return <p className="cv-headline">{ownHeadline}</p>;
+
+  const blocked = !tailored.headline_check.ok;
+  const usesNew = tailored.headline_state === "accepted" && !blocked;
+
+  async function act(action: "accept" | "reject") {
+    try {
+      onChange(await api.headlineAction(tailored.id, action));
+    } catch (failure) {
+      onError(failure instanceof Error ? failure.message : "Couldn't update the headline.");
+    }
+  }
+
+  return (
+    <div className={`line changed headline-line state-${tailored.headline_state} ${blocked ? "line-blocked" : ""}`}>
+      <div className="version">
+        <span className="version-label">Suggested headline{usesNew && <span className="in-cv-tag">In your CV</span>}</span>
+        <span className="cv-headline">{tailored.headline}</span>
+      </div>
+      <div className="version">
+        <span className="version-label">Yours{!usesNew && <span className="in-cv-tag">In your CV</span>}</span>
+        <span className="muted">{ownHeadline || "No headline in your contact details"}</span>
+      </div>
+      {blocked && <p className="line-problems">{tailored.headline_check.problems.join(" ")}</p>}
+      <div className="line-actions">
+        {tailored.headline_state === "proposed" && <span className="to-review small">To review</span>}
+        {!usesNew && (
+          <button onClick={() => void act("accept")} disabled={blocked} title={blocked ? "It names something your facts don't show" : undefined}>
+            Use suggestion
+          </button>
+        )}
+        {tailored.headline_state !== "rejected" && <button onClick={() => void act("reject")}>Keep mine</button>}
+      </div>
+    </div>
+  );
+}
+
+/**
  * The tailored CV, line by line. Unchanged lines are just shown. Changed
  * lines show the facts they came from underneath, so checking them takes a
  * glance. A line that claims something its facts don't say is blocked until
  * you edit it or override the check. Anything left "To review" goes into the
  * PDF in its original wording.
  */
-export function TailoredPanel({ tailored, onChange, sendBar }: {
+export function TailoredPanel({ tailored, ownHeadline, onChange, sendBar }: {
   tailored: TailoredCV;
+  ownHeadline: string;
   onChange: (cv: TailoredCV) => void;
   /** The PDF and "applied" controls; given how many lines are still to review. */
   sendBar?: (toReview: number, canAcceptAll: boolean) => ReactNode;
@@ -119,12 +168,7 @@ export function TailoredPanel({ tailored, onChange, sendBar }: {
       </div>
 
       <div className="cv-paper">
-        <p className={`cv-headline ${tailored.headline_check.ok ? "" : "line-blocked"}`}>
-          {tailored.headline}
-          {!tailored.headline_check.ok && (
-            <span className="line-problems">{tailored.headline_check.problems.join(" ")}</span>
-          )}
-        </p>
+        <Headline tailored={tailored} ownHeadline={ownHeadline} onChange={onChange} onError={setError} />
         {sections.map((section, index) => (
           <div key={`${section.name}-${index}`} className="cv-section">
             <h3>{SECTION_NAMES[section.name] ?? section.name}</h3>

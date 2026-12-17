@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from .ai.schema import AnalysisReply, InjectionFlag, Requirement
 from .analyses import Analysis, latest_for_job
 from .config import scoring_config
+from .cv.contact import get_contact
 from .cv.facts import FactSet, current_version, get_version
 from .domain.factcheck import FactChecker, LineCheck
 from .domain.freshness import Freshness, freshness
@@ -55,6 +56,18 @@ class BestProjectView(BaseModel):
     no_link: bool
 
 
+class OutreachView(BaseModel):
+    """A short message to the recruiter, drafted by Claude, for you to send yourself.
+
+    It's checked against all your approved facts (it may mention any of them), so
+    a technology, number or name you don't have is flagged before you copy it.
+    """
+    contact_type: str
+    linkedin_search: str
+    note: str
+    check: LineCheck
+
+
 class JobView(BaseModel):
     job: Job
     freshness: FreshnessInfo
@@ -70,6 +83,8 @@ class JobView(BaseModel):
     # The Master CV was saved again after this analysis, so the tailored CV may
     # be missing new facts. Re-analysing uses the new version.
     cv_changed: bool = False
+    outreach: OutreachView | None = None
+    own_headline: str = ""  # from your contact details; the PDF uses it unless you accept the tailored one
 
 
 def freshness_info(job: Job, today: date) -> FreshnessInfo:
@@ -122,6 +137,7 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
                                contact_chance=chance)
     version = get_version(conn, analysis.fact_version_id)
     facts = FactSet(facts=version.facts) if version else FactSet(facts=[])
+    view.own_headline = get_contact(conn).headline or ""
     now_version = current_version(conn)
     view.cv_changed = now_version is not None and now_version.id != analysis.fact_version_id
     view.requirements = reply.requirements
@@ -129,6 +145,14 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
     tailored = latest_tailored_cv(conn, analysis.id)
     view.tailored = refresh_checks(conn, tailored, facts) if tailored else None
     view.best_projects = _best_projects(reply, facts)
+    if reply.outreach.note_draft.strip():
+        every_fact = [fact.key for fact in facts.approved().facts]
+        view.outreach = OutreachView(
+            contact_type=reply.outreach.contact_type,
+            linkedin_search=reply.outreach.linkedin_search,
+            note=reply.outreach.note_draft.strip(),
+            check=FactChecker(facts).check(reply.outreach.note_draft, every_fact, names_from=job.raw_text),
+        )
     # Two questions at most: with more, people stop answering any of them.
     view.questions = open_questions(conn, reply.ask_user)[:MAX_QUESTIONS]
     return view

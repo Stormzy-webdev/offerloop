@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, type JobView, type Question, type Requirement } from "../../api/client";
+import { api, type JobView, type Outreach, type Question, type Requirement } from "../../api/client";
 
 const CATEGORY_TEXT: Record<Requirement["category"], string> = {
   must: "Must have",
@@ -108,7 +108,45 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
           ))}
         </>
       )}
+
+      {view.outreach && <RecruiterNote outreach={view.outreach} />}
     </section>
+  );
+}
+
+/**
+ * A short message to the recruiter, ready to copy. Offerloop never sends it and
+ * never looks anyone up: the LinkedIn search is a phrase for you to type.
+ */
+function RecruiterNote({ outreach }: { outreach: Outreach }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    await navigator.clipboard.writeText(outreach.note);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <>
+      <h3>Message to the recruiter</h3>
+      <p className="muted small">
+        To: {outreach.contact_type}
+        {outreach.linkedin_search && <> · search LinkedIn for “{outreach.linkedin_search}”</>}
+      </p>
+      <blockquote className="note-draft">{outreach.note}</blockquote>
+      {!outreach.check.ok && (
+        <div className="notice caution">
+          <strong>Check before sending:</strong>
+          <ul>
+            {outreach.check.problems.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <button onClick={() => void copy()}>{copied ? "Copied" : "Copy message"}</button>
+    </>
   );
 }
 

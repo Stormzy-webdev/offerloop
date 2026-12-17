@@ -29,7 +29,7 @@ from .paths import DataPaths
 from .pdf.document import from_tailored
 from .pdf.readability import Readability, check
 from .pdf.render import render
-from .tailoring import latest_tailored_cv
+from .tailoring import final_headline, latest_tailored_cv
 from .usage import local_now
 
 FOLLOW_UP_DAYS = 7
@@ -81,6 +81,8 @@ def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths) -> Expor
     if not contact.name:
         raise ExportError("Add your name and contact details on the Master CV screen first.")
 
+    # The headline under your name: the tailored one if you accepted it, else your own.
+    contact = contact.model_copy(update={"headline": final_headline(cv, contact.headline)})
     doc = from_tailored(cv, FactSet(facts=version.facts if version else []), contact)
     rendered = render(doc, analysis.reply.relevance_order)
     readability = check(rendered.pdf, doc)
