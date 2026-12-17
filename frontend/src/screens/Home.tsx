@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, type JobListItem, type Summary } from "../api/client";
+import { api, type GapCount, type JobListItem, type Summary } from "../api/client";
 import { MIN_ADVERT_LENGTH } from "../hooks/usePasteAnywhere";
 import { followUpMessage } from "./job/followUp";
 import { VERDICT_CLASS } from "./Jobs";
@@ -59,8 +59,40 @@ export function Home({ summary, jobs, onSave, onChanged }: {
             </ul>
           </section>
         )}
+        <SkillGaps />
       </div>
     </div>
+  );
+}
+
+/**
+ * The skills your saved jobs ask for most that your Master CV doesn't show: what to learn,
+ * or what to add to your facts if you do have it. Worked out in code from saved analyses.
+ */
+function SkillGaps() {
+  const [gaps, setGaps] = useState<GapCount[]>([]);
+  useEffect(() => {
+    api.getSkillGaps().then(setGaps).catch(() => undefined);
+  }, []);
+  if (gaps.length === 0) return null;
+  return (
+    <section className="card" aria-labelledby="gaps-heading">
+      <h2 id="gaps-heading">Asked for, not on your CV</h2>
+      <p className="muted small">Across your analysed jobs. If you do have one, answer its question on a job to add it.</p>
+      <ul className="home-rows">
+        {gaps.map((gap) => (
+          <li key={gap.name}>
+            <span className="home-row-text">
+              <strong>{gap.name}</strong>
+              <span className="muted small">
+                {gap.jobs} {gap.jobs === 1 ? "job" : "jobs"}
+                {gap.must_jobs > 0 && ` · must-have in ${gap.must_jobs}`}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

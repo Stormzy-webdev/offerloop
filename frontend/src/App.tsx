@@ -6,6 +6,7 @@ import { Jobs } from "./screens/Jobs";
 import { MasterCV } from "./screens/MasterCV";
 import { Pipeline } from "./screens/Pipeline";
 import { Settings } from "./screens/Settings";
+import { Stats } from "./screens/Stats";
 import { applyTheme, CHANGED_EVENT, chooseTheme, currentTheme, THEME_EVENT, type Theme } from "./theme/theme";
 import "./App.css";
 
@@ -87,6 +88,7 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
           Jobs
         </NavLink>
         <NavLink to="/pipeline">Pipeline</NavLink>
+        <NavLink to="/stats">Stats</NavLink>
         <NavLink to="/cv">Master CV</NavLink>
         <NavLink to="/settings">Settings</NavLink>
       </nav>
@@ -169,6 +171,7 @@ function Screen() {
         <Route path="/" element={<Jobs />} />
         <Route path="/jobs/:id" element={<Jobs />} />
         <Route path="/pipeline" element={<Pipeline />} />
+        <Route path="/stats" element={<Stats />} />
         <Route path="/cv" element={<MasterCV />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<NotFound />} />

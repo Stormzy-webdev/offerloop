@@ -422,6 +422,48 @@ export interface JobEvent {
   undone_at: string | null;
 }
 
+/** A skill your saved jobs ask for that your Master CV doesn't show. */
+export interface GapCount {
+  name: string;
+  jobs: number; // in how many jobs
+  must_jobs: number; // in how many of those it was a must-have
+}
+
+export interface GroupStats {
+  label: string;
+  applications: number;
+  known: number;
+  replies: number;
+  interviews: number;
+  reply_rate: number | null; // null until the group has enough known outcomes
+  enough: boolean;
+}
+
+export interface Advice {
+  title: string;
+  detail: string;
+  numbers: string[];
+}
+
+/** The Stats screen, all calculated in code (backend tracking.stats). */
+export interface Stats {
+  applied_total: number;
+  waiting: number;
+  no_response: number;
+  replies: number;
+  interviews: number;
+  offers: number;
+  known_outcomes: number;
+  outcomes_needed: number;
+  reply_rate: number | null;
+  interview_rate: number | null;
+  weeks: { week_start: string; applications: number }[];
+  by_source: GroupStats[];
+  by_cv_version: GroupStats[];
+  advice: Advice | null;
+  thresholds: Record<string, number>;
+}
+
 export interface RuleResult {
   id: string;
   label: string;
@@ -488,6 +530,8 @@ export const api = {
   editJob: (id: number, changes: Partial<Record<EditableJobField, string | null>>) =>
     request<Job>(`/jobs/${id}`, { method: "PATCH", ...json(changes) }),
   dismissCvChange: (id: number) => request<{ ok: boolean }>(`/jobs/${id}/cv-change/dismiss`, { method: "POST" }),
+  getStats: () => request<Stats>("/insights/stats"),
+  getSkillGaps: () => request<GapCount[]>("/insights/gaps"),
   getEvents: (jobId: number) => request<JobEvent[]>(`/jobs/${jobId}/events`),
   getPeople: (jobId: number) => request<People>(`/jobs/${jobId}/people`),
   addPerson: (jobId: number, body: PersonInput) => request<Person>(`/jobs/${jobId}/people`, { method: "POST", ...json(body) }),

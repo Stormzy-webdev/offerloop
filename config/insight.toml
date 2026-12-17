@@ -1,0 +1,13 @@
+# Thresholds for the Stats screen and the "Where am I stuck?" check.
+# They are shown on the screen next to the advice, so you can see why it says what it says.
+
+[outcomes]
+silence_days = 14          # an application with no answer after this many days counts as "no response"
+min_known_outcomes = 20    # below this the check says it is too early to judge
+min_group_outcomes = 10    # a source or CV version is only compared once it has this many known outcomes
+
+[stuck]
+few_replies_below = 0.15       # reply rate below this = "few replies"
+mostly_share = 0.6             # "mostly" high or low scores = at least this share of applications
+few_interviews_below = 0.3     # interviews / replies below this = "few interviews"
+min_interviews_for_offers = 3  # "interviews but no offers" needs at least this many interviews

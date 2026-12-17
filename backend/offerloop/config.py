@@ -84,3 +84,16 @@ class TailoringRules(BaseModel):
 def tailoring_rules() -> TailoringRules:
     with open(CONFIG_DIR / "tailoring.toml", "rb") as f:
         return TailoringRules.model_validate(tomllib.load(f))
+
+
+class InsightConfig(BaseModel):
+    """Thresholds for the Stats screen (config/insight.toml)."""
+
+    outcomes: dict[str, int]
+    stuck: dict[str, float]
+
+
+@cache
+def insight_config() -> InsightConfig:
+    with open(CONFIG_DIR / "insight.toml", "rb") as f:
+        return InsightConfig.model_validate(tomllib.load(f))

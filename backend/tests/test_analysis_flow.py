@@ -404,3 +404,30 @@ def test_reanalysing_keeps_the_decisions_you_already_made(make_client):
     states = {line["proposed_text"]: line["state"] for line in second["lines"]}
     assert states["Built a React dashboard used daily"] == "accepted"
     assert states["Wrote a FastAPI service backed by PostgreSQL"] == "rejected"
+
+
+def _reply_with_gaps(*gaps: tuple[str, str]) -> dict:
+    """The minimal reply plus real-gap requirements: (text, category) pairs."""
+    reply = valid_reply()
+    for number, (text, category) in enumerate(gaps, start=2):
+        reply["requirements"].append({
+            "id": f"r{number}", "text": text, "category": category, "status": "missing", "evidence_fact_ids": [],
+            "evidence_note": "", "dealbreaker": False, "gap_type": "real_gap", "suggested_fix": "",
+        })
+    return reply
+
+
+def test_skill_gaps_count_jobs_and_group_spellings(make_client):
+    client = make_client(FakeEngine([
+        _reply_with_gaps(("TypeScript", "must"), ("Docker", "nice"), ("Based in Cape Town", "location_eligibility")),
+        _reply_with_gaps(("TypeScript (strict mode)", "nice")),
+    ]))
+    for text in ("Junior Developer at Acme. Needs TypeScript.", "Web Developer at Bayside. Wants TypeScript too."):
+        job_id = new_job(client, text)
+        wait_for(client, client.post(f"/api/jobs/{job_id}/analyse").json()["id"])
+
+    gaps = {g["name"].lower(): g for g in client.get("/api/insights/gaps").json()}
+    assert gaps["typescript"]["jobs"] == 2 and gaps["typescript"]["must_jobs"] == 1   # both spellings, one group
+    assert gaps["docker"]["jobs"] == 1 and gaps["docker"]["must_jobs"] == 0
+    assert not any("cape town" in name for name in gaps)       # a location isn't a skill you can add
+    assert list(gaps)[0] == "typescript"                       # the most-asked first

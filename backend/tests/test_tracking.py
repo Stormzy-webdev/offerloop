@@ -96,3 +96,47 @@ def test_expired_and_withdrawn_are_closed_reasons(client, paths):
     summary = client.get("/api/summary").json()
     assert summary["applied_total"] == 1 and summary["heard_back"] == 0   # still an application you made; no reply
     assert client.delete(f"/api/jobs/{applied}").status_code == 422        # kept in your history
+
+
+def _applied_with_status(client, paths, status: str, days_ago: int, source: str | None = None) -> int:
+    job = _job(client)
+    _mark_applied(paths, job, days_ago=days_ago)
+    if status != "applied":
+        client.put(f"/api/jobs/{job}/status", json={"status": status})
+    if source:
+        client.patch(f"/api/jobs/{job}", json={"source": source})
+    return job
+
+
+def test_stats_say_too_early_below_twenty_known_outcomes(client, paths):
+    _applied_with_status(client, paths, "replied", 20)
+    _applied_with_status(client, paths, "applied", 20)   # 20 days of silence: counts as no response
+    _applied_with_status(client, paths, "applied", 3)    # recent: still waiting
+    s = client.get("/api/insights/stats").json()
+    assert s["applied_total"] == 3 and s["waiting"] == 1 and s["no_response"] == 1 and s["replies"] == 1
+    assert s["known_outcomes"] == 2 and s["outcomes_needed"] == 18 and s["advice"] is None
+    assert s["reply_rate"] == 0.5
+    assert sum(week["applications"] for week in s["weeks"]) == 3 and len(s["weeks"]) == 8
+
+
+def test_few_replies_gives_advice_once_there_is_enough_data(client, paths):
+    for _ in range(20):
+        _applied_with_status(client, paths, "applied", 30)       # silence on all of them
+    s = client.get("/api/insights/stats").json()
+    assert s["outcomes_needed"] == 0 and s["reply_rate"] == 0
+    assert s["advice"]["title"] == "Few replies so far"           # no scores here, so no cause is claimed
+    assert s["thresholds"]["few_replies_below"] == 0.15           # the thresholds are shown with the advice
+
+
+def test_interviews_without_offers_and_group_minimums(client, paths):
+    for _ in range(8):
+        _applied_with_status(client, paths, "replied", 30, source="linkedin")
+    for _ in range(8):
+        _applied_with_status(client, paths, "interview", 30, source="linkedin")
+    for _ in range(4):
+        _applied_with_status(client, paths, "applied", 30, source="pnet")
+    s = client.get("/api/insights/stats").json()
+    assert s["advice"]["title"] == "Interviews, but no offers yet"
+    sources = {g["label"]: g for g in s["by_source"]}
+    assert sources["linkedin"]["enough"] and sources["linkedin"]["reply_rate"] == 1.0
+    assert not sources["pnet"]["enough"] and sources["pnet"]["reply_rate"] is None   # only 4 known outcomes

@@ -148,3 +148,148 @@ def summary(conn: sqlite3.Connection) -> Summary:
         messages_this_week=messages_since(conn, monday),
         message_goal=get_settings(conn).weekly_goal_messages,
     )
+
+
+# ---- Stats and "Where am I stuck?" -------------------------------------------------------
+
+RESPONDED = ("replied", "interview", "offer", "rejected")   # they answered, one way or another
+
+
+class WeekCount(BaseModel):
+    week_start: str
+    applications: int
+
+
+class GroupStats(BaseModel):
+    label: str
+    applications: int
+    known: int            # applications with a known outcome (answered, or silent long enough)
+    replies: int
+    interviews: int
+    reply_rate: float | None   # None until the group has enough known outcomes to mean anything
+    enough: bool
+
+
+class Advice(BaseModel):
+    title: str
+    detail: str
+    numbers: list[str]     # the figures behind it
+
+
+class Stats(BaseModel):
+    applied_total: int
+    waiting: int           # applied recently: still within the silence window
+    no_response: int
+    replies: int
+    interviews: int
+    offers: int
+    known_outcomes: int
+    outcomes_needed: int   # more known outcomes needed before the check says anything (0 = enough)
+    reply_rate: float | None
+    interview_rate: float | None    # interviews / replies
+    weeks: list[WeekCount]          # applications per week, oldest first
+    by_source: list[GroupStats]
+    by_cv_version: list[GroupStats]
+    advice: Advice | None
+    thresholds: dict[str, float]    # shown next to the advice
+
+
+def _rate(part: int, whole: int) -> float | None:
+    return round(part / whole, 3) if whole else None
+
+
+def _group(label: str, rows: list[dict], minimum: int) -> GroupStats:
+    known = [r for r in rows if r["known"]]
+    replies = sum(1 for r in known if r["responded"])
+    return GroupStats(
+        label=label, applications=len(rows), known=len(known), replies=replies,
+        interviews=sum(1 for r in known if r["interview"]),
+        reply_rate=_rate(replies, len(known)) if len(known) >= minimum else None, enough=len(known) >= minimum,
+    )
+
+
+def stats(conn: sqlite3.Connection, on: date | None = None) -> Stats:
+    """Everything on the Stats screen, calculated from your jobs. No Claude call."""
+    from .config import insight_config, scoring_config
+    from .jobview import job_list
+
+    now = on or today()
+    config = insight_config()
+    silence, minimum = config.outcomes["silence_days"], config.outcomes["min_group_outcomes"]
+    verdict_rules = scoring_config().verdict
+
+    version_of = {}
+    for row in conn.execute("SELECT job_id, fact_version_id FROM analyses WHERE status = 'done' ORDER BY id"):
+        version_of[row["job_id"]] = row["fact_version_id"]   # the newest finished analysis wins
+
+    rows: list[dict] = []
+    for item in job_list(conn):
+        job = item.job
+        if job.status not in AFTER_APPLYING or job.status == "withdrawn":
+            continue   # not applied, or pulled out: not an outcome either way
+        applied = applied_on(job)
+        silent = job.status == "no_reply" or (
+            job.status == "applied" and applied is not None and (now - applied).days >= silence)
+        responded = job.status in RESPONDED
+        rows.append({
+            "job": job, "applied": applied, "score": item.score, "responded": responded,
+            "known": responded or silent, "waiting": job.status == "applied" and not silent,
+            "interview": job.status in ("interview", "offer"), "offer": job.status == "offer",
+            "version": version_of.get(job.id),
+        })
+
+    known = [r for r in rows if r["known"]]
+    replies = sum(1 for r in known if r["responded"])
+    interviews = sum(1 for r in known if r["interview"])
+    offers = sum(1 for r in known if r["offer"])
+    needed = max(config.outcomes["min_known_outcomes"] - len(known), 0)
+
+    monday = now - timedelta(days=now.weekday())
+    weeks = [WeekCount(week_start=(monday - timedelta(weeks=back)).isoformat(),
+                       applications=sum(1 for r in rows if r["applied"] and monday - timedelta(weeks=back) <= r["applied"] < monday - timedelta(weeks=back - 1)))
+             for back in range(7, -1, -1)]
+
+    sources = sorted({(r["job"].source or "unknown") for r in rows})
+    versions = sorted({r["version"] for r in rows if r["version"] is not None})
+    advice = None if needed else _advice(known, replies, interviews, offers, config.stuck,
+                                          verdict_rules.apply_at, verdict_rules.apply_with_changes_at)
+    return Stats(
+        applied_total=len(rows), waiting=sum(1 for r in rows if r["waiting"]),
+        no_response=len(known) - replies, replies=replies, interviews=interviews, offers=offers,
+        known_outcomes=len(known), outcomes_needed=needed,
+        reply_rate=_rate(replies, len(known)), interview_rate=_rate(interviews, replies), weeks=weeks,
+        by_source=[_group(s, [r for r in rows if (r["job"].source or "unknown") == s], minimum) for s in sources],
+        by_cv_version=[_group(f"Master CV v{v}", [r for r in rows if r["version"] == v], minimum) for v in versions],
+        advice=advice, thresholds={**config.stuck, **{k: float(v) for k, v in config.outcomes.items()}},
+    )
+
+
+def _advice(known: list[dict], replies: int, interviews: int, offers: int, t: dict[str, float],
+            high_at: int, low_below: int) -> Advice:
+    """One thing to change next, from simple rules (the thresholds are in config/insight.toml)."""
+    reply_rate = replies / len(known)
+    scored = [r["score"] for r in known if r["score"] is not None]
+    high = sum(1 for s in scored if s >= high_at) / len(scored) if scored else 0.0
+    low = sum(1 for s in scored if s < low_below) / len(scored) if scored else 0.0
+    numbers = [f"{replies} replies from {len(known)} applications with a known outcome ({round(reply_rate * 100)}%)"]
+
+    if reply_rate < t["few_replies_below"]:
+        if scored and low >= t["mostly_share"]:
+            return Advice(title="You may be aiming at the wrong roles",
+                          detail="Few replies, and most of these applications scored low. Apply to jobs that score higher.",
+                          numbers=numbers + [f"{round(low * 100)}% of scored applications were below {low_below}"])
+        if scored and high >= t["mostly_share"]:
+            return Advice(title="The roles fit; work on getting seen",
+                          detail="Few replies even though most scores were high. Improve the CV, apply sooner after a job is posted, or message people directly.",
+                          numbers=numbers + [f"{round(high * 100)}% of scored applications were {high_at} or more"])
+        return Advice(title="Few replies so far", detail="Your scores are mixed, so no single cause stands out. Aim for higher-scoring jobs and apply early.",
+                      numbers=numbers)
+    if replies and interviews / replies < t["few_interviews_below"]:
+        return Advice(title="Replies come, interviews don't",
+                      detail="Practise your pitch and your screening answers: the Answers drawer is a good place to write them.",
+                      numbers=numbers + [f"{interviews} interviews from {replies} replies"])
+    if interviews >= t["min_interviews_for_offers"] and offers == 0:
+        return Advice(title="Interviews, but no offers yet",
+                      detail="Practise technical and project questions. Each job's Projects to talk about has a short pitch to rehearse.",
+                      numbers=numbers + [f"{interviews} interviews, 0 offers"])
+    return Advice(title="Nothing stands out", detail="Your numbers look healthy. Keep going.", numbers=numbers)

@@ -22,6 +22,7 @@ from .ai.engine import AIEngine
 from .api import answers as answers_api
 from .api import cv as cv_api
 from .api import exports as exports_api
+from .api import insights as insights_api
 from .api import jobs as jobs_api
 from .api import people as people_api
 from .api import settings as settings_api
@@ -88,6 +89,7 @@ def create_app(
     app.include_router(tracking_api.router)
     app.include_router(answers_api.router)
     app.include_router(people_api.router)
+    app.include_router(insights_api.router)
 
     # Must be last: it catches every path the routes above don't.
     _mount_frontend(app)
