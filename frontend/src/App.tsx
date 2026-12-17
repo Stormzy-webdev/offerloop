@@ -4,6 +4,7 @@ import { api, type Summary, type Usage } from "./api/client";
 import { AnswerDrawer } from "./components/AnswerDrawer";
 import { Jobs } from "./screens/Jobs";
 import { MasterCV } from "./screens/MasterCV";
+import { Pipeline } from "./screens/Pipeline";
 import { Settings } from "./screens/Settings";
 import { applyTheme, CHANGED_EVENT, chooseTheme, currentTheme, THEME_EVENT, type Theme } from "./theme/theme";
 import "./App.css";
@@ -85,6 +86,7 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
         <NavLink to="/" end className={({ isActive }) => (isActive || isJobPath() ? "active" : "")}>
           Jobs
         </NavLink>
+        <NavLink to="/pipeline">Pipeline</NavLink>
         <NavLink to="/cv">Master CV</NavLink>
         <NavLink to="/settings">Settings</NavLink>
       </nav>
@@ -160,12 +162,13 @@ function isJobPath(): boolean {
 /** The Jobs screen uses the full width and height; the others are a readable column. */
 function Screen() {
   const { pathname } = useLocation();
-  const full = pathname === "/" || pathname.startsWith("/jobs/");
+  const full = pathname === "/" || pathname.startsWith("/jobs/") || pathname === "/pipeline";
   return (
     <main className={full ? "screen-full" : "screen"}>
       <Routes>
         <Route path="/" element={<Jobs />} />
         <Route path="/jobs/:id" element={<Jobs />} />
+        <Route path="/pipeline" element={<Pipeline />} />
         <Route path="/cv" element={<MasterCV />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<NotFound />} />

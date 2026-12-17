@@ -88,7 +88,7 @@ export function JobHeader({ view, onEdited, onDeleted }: { view: JobView; onEdit
         <button className="quiet" onClick={editing ? () => setEditing(false) : startEditing} aria-expanded={editing}>
           {editing ? "Cancel edit" : "Edit details"}
         </button>
-        {(job.status === "saved" || job.status === "skipped") && <DeleteJob jobId={job.id} onDeleted={onDeleted} />}
+        {(job.status === "saved" || job.status === "skipped" || job.status === "expired") && <DeleteJob jobId={job.id} onDeleted={onDeleted} />}
       </div>
 
       {editing && (

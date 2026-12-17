@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AFTER_APPLYING, api, type Job, type JobStatus } from "../../api/client";
+import { followUpMessage } from "./followUp";
 
 /** Today as YYYY-MM-DD in local time, to compare with follow_up_on. */
 function localToday(): string {
@@ -9,26 +10,6 @@ function localToday(): string {
 
 function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
-}
-
-/**
- * A short, polite check-in to send yourself, a week after applying. Built
- * from the job's own details in code (no Claude call), so nothing in it can
- * be made up. "Lindiwe Dube, Talent Partner" becomes "Hi Lindiwe".
- */
-export function followUpMessage(job: Job): string {
-  const firstName = job.contact_person?.split(/[,(]/)[0]?.trim().split(/\s+/)[0];
-  const role = job.title ? `the ${job.title} role` : "the role";
-  const at = job.company ? ` at ${job.company}` : "";
-  const when = job.applied_at ? ` on ${new Date(job.applied_at).toLocaleDateString("en-ZA", { day: "numeric", month: "long" })}` : "";
-  return [
-    `Hi ${firstName || "there"},`,
-    "",
-    `I applied for ${role}${at}${when} and wanted to check in. I'm still very interested, and I'm happy to send anything else that would help.`,
-    "",
-    "Thank you for your time.",
-    "Kind regards",
-  ].join("\n");
 }
 
 /**
@@ -56,10 +37,10 @@ export function TrackingBar({ job, onChanged }: { job: Job; onChanged: () => Pro
 
   if (job.status === "saved") return null;
 
-  if (job.status === "skipped") {
+  if (job.status === "skipped" || job.status === "expired") {
     return (
       <div className="tracking">
-        <span className="tracking-note">You decided not to apply.</span>
+        <span className="tracking-note">{job.status === "expired" ? "This advert closed before you applied." : "You decided not to apply."}</span>
         <button className="quiet" disabled={busy} onClick={() => run(() => api.setStatus(job.id, "saved"))}>
           Move back to To do
         </button>

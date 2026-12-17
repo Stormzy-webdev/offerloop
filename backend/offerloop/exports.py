@@ -36,7 +36,8 @@ from .usage import local_now
 
 FOLLOW_UP_DAYS = 7
 # The statuses a job can have once it's applied for (tracking.py uses the same list).
-AFTER_APPLYING = ("applied", "replied", "interview", "offer", "rejected", "no_reply")
+# "withdrawn" = you applied, then pulled out. (expired is different: the advert closed before you applied.)
+AFTER_APPLYING = ("applied", "replied", "interview", "offer", "rejected", "no_reply", "withdrawn")
 
 
 class ExportError(Exception):

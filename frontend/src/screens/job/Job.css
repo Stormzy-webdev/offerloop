@@ -971,3 +971,26 @@ button.rules-chip.some {
   justify-content: space-between;
   padding: 2px 0;
 }
+
+/* ---- History ------------------------------------------------------------------------ */
+
+.history summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.history ol {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.history li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.history li.undone {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}

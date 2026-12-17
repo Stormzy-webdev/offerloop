@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type JobListItem, type Summary } from "../api/client";
 import { MIN_ADVERT_LENGTH } from "../hooks/usePasteAnywhere";
+import { followUpMessage } from "./job/followUp";
 import { VERDICT_CLASS } from "./Jobs";
 
 function shortDate(iso: string): string {
@@ -175,7 +176,14 @@ function FollowUps({ summary, onChanged }: { summary: Summary; onChanged: () => 
                 {f.applied_on && <> · applied {shortDate(f.applied_on)}</>}
               </span>
             </Link>
-            <button className="primary" onClick={() => void act(f.job_id, "done")}>Done</button>
+            <button
+            className="quiet"
+            onClick={() => void navigator.clipboard.writeText(followUpMessage({ ...f, applied_at: f.applied_on }))}
+            title="Copy a short check-in message to send yourself"
+          >
+            Copy message
+          </button>
+          <button className="primary" onClick={() => void act(f.job_id, "done")}>Done</button>
             <button onClick={() => void act(f.job_id, "snooze")} title="Remind me in 3 days">In 3 days</button>
           </li>
         ))}

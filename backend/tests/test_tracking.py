@@ -79,3 +79,20 @@ def test_summary_counts_the_week(client, paths):
     rail = {item["job"]["id"]: item for item in client.get("/api/jobs").json()}
     assert rail[open_job]["closes_in_days"] == 2
     assert rail[this_week]["closes_in_days"] is None  # applied: closing no longer matters
+
+
+def test_expired_and_withdrawn_are_closed_reasons(client, paths):
+    """Expired: the advert closed before you applied. Withdrawn: you applied, then pulled out."""
+    never_applied, applied = _job(client), _job(client)
+    assert client.put(f"/api/jobs/{never_applied}/status", json={"status": "withdrawn"}).status_code == 409   # nothing to withdraw
+    expired = client.put(f"/api/jobs/{never_applied}/status", json={"status": "expired"}).json()
+    assert expired["status"] == "expired"
+    assert client.put(f"/api/jobs/{never_applied}/status", json={"status": "saved"}).json()["status"] == "saved"  # changed your mind
+
+    _mark_applied(paths, applied)
+    assert client.put(f"/api/jobs/{applied}/status", json={"status": "expired"}).status_code == 409           # already applied
+    withdrawn = client.put(f"/api/jobs/{applied}/status", json={"status": "withdrawn"}).json()
+    assert withdrawn["status"] == "withdrawn" and withdrawn["follow_up_on"] is None
+    summary = client.get("/api/summary").json()
+    assert summary["applied_total"] == 1 and summary["heard_back"] == 0   # still an application you made; no reply
+    assert client.delete(f"/api/jobs/{applied}").status_code == 422        # kept in your history

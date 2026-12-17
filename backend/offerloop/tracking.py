@@ -25,7 +25,7 @@ from .people import messages_since
 from .settings import get_settings
 from .usage import local_now
 
-Status = Literal["saved", "skipped", "applied", "replied", "interview", "offer", "rejected", "no_reply"]
+Status = Literal["saved", "skipped", "expired", "applied", "replied", "interview", "offer", "rejected", "no_reply", "withdrawn"]
 
 # Statuses a job can only have after it was marked applied. (exports.py uses the same list.)
 AFTER_APPLYING: tuple[str, ...] = EXPORTS_AFTER_APPLYING
@@ -73,7 +73,7 @@ def set_status(conn: sqlite3.Connection, job_id: int, new: Status) -> Job:
         raise TrackingError("Use Mark applied, so Offerloop keeps a copy of the CV you sent.")
     if new in AFTER_APPLYING and old not in AFTER_APPLYING:
         raise TrackingError("Mark the job as applied first.")
-    if new in ("saved", "skipped") and old in AFTER_APPLYING:
+    if new in ("saved", "skipped", "expired") and old in AFTER_APPLYING:
         raise TrackingError("This job is already applied for. Use Undo on Mark applied instead.")
 
     # Once they've answered (or it's over), there's nothing to follow up.
@@ -107,6 +107,7 @@ class FollowUp(BaseModel):
     company: str | None
     due: str
     applied_on: str | None
+    contact_person: str | None = None   # for the copyable follow-up message
 
 
 class Summary(BaseModel):
@@ -137,7 +138,7 @@ def summary(conn: sqlite3.Connection) -> Summary:
         to_do=len(to_do),
         closing_soon=sum(1 for j in to_do if (d := closes_in_days(j, now)) is not None and 0 <= d <= CLOSES_SOON_DAYS),
         follow_ups=[
-            FollowUp(job_id=j.id, title=j.title, company=j.company, due=j.follow_up_on or "",
+            FollowUp(job_id=j.id, title=j.title, company=j.company, due=j.follow_up_on or "", contact_person=j.contact_person,
                      applied_on=(d.isoformat() if (d := applied_on(j)) else None))
             for j in due
         ],

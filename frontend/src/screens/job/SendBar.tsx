@@ -24,7 +24,7 @@ export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(false);
   const applied = AFTER_APPLYING.some((s) => s.value === job.status);
-  const skipped = job.status === "skipped";
+  const skipped = job.status === "skipped" || job.status === "expired";
 
   const toReview = tailored.lines.filter((line) => line.state === "proposed");
   const blocked = tailored.lines.filter(isBlocked).length;

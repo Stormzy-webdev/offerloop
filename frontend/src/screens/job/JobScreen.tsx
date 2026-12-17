@@ -5,6 +5,7 @@ import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem } from "../
 import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
 import { GapsPanel } from "./GapsPanel";
 import { JobHeader } from "./JobHeader";
+import { History } from "./History";
 import { Notes } from "./Notes";
 import { PeopleCard } from "./PeopleCard";
 import { ScorePanel } from "./ScorePanel";
@@ -88,6 +89,9 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
     onChanged();
   }
 
+  // The History list reloads whenever the job, its status or its PDF changes.
+  const historyKey = `${view?.job.status}-${view?.export?.snapshot_id ?? 0}-${view?.analysis?.id ?? 0}-${view?.job.follow_up_on ?? ""}`;
+
   if (error === "not-found") {
     return (
       <div className="job-empty">
@@ -169,6 +173,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
               <GapsPanel view={view} onChanged={load} />
               <PeopleCard jobId={view.job.id} contactHint={view.job.contact_person} />
               <Notes job={view.job} onSaved={(job) => setView({ ...view, job })} />
+              <History jobId={view.job.id} refreshKey={historyKey} />
             </div>
             {view.tailored && (
               <TailoredPanel

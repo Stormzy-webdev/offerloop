@@ -106,7 +106,7 @@ def update_fields(conn: sqlite3.Connection, job_id: int, changes: dict[str, str 
 
 
 # Statuses of a job you applied for (same list as exports.AFTER_APPLYING; not imported to avoid a circular import).
-APPLIED_STATUSES = ("applied", "replied", "interview", "offer", "rejected", "no_reply")
+APPLIED_STATUSES = ("applied", "replied", "interview", "offer", "rejected", "no_reply", "withdrawn")
 
 NOTES_MAX = 5000
 

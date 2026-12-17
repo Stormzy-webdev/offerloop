@@ -178,30 +178,35 @@ export interface JobListItem {
 // ---- Tracking: statuses after applying, follow-ups, the weekly goal ---------------
 // Mirrors backend/offerloop/tracking.py.
 
-export type JobStatus = "saved" | "skipped" | "applied" | "replied" | "interview" | "offer" | "rejected" | "no_reply";
+export type JobStatus =
+  | "saved" | "skipped" | "expired" | "applied" | "replied" | "interview" | "offer" | "rejected" | "no_reply" | "withdrawn";
 
 /** Statuses you can pick once a job is applied for, in the order they're offered. */
 export const AFTER_APPLYING: { value: JobStatus; label: string }[] = [
   { value: "applied", label: "Applied, waiting" },
-  { value: "replied", label: "They replied" },
+  { value: "replied", label: "Screening / replied" },
   { value: "interview", label: "Interview" },
   { value: "offer", label: "Offer" },
   { value: "rejected", label: "Rejected" },
   { value: "no_reply", label: "No reply" },
+  { value: "withdrawn", label: "Withdrawn" },
 ];
 
 export const STATUS_LABEL: Record<JobStatus, string> = {
   saved: "To do",
   skipped: "Skipped",
+  expired: "Expired",
   applied: "Applied",
-  replied: "Replied",
+  replied: "Screening",
   interview: "Interview",
   offer: "Offer",
   rejected: "Rejected",
   no_reply: "No reply",
+  withdrawn: "Withdrawn",
 };
 
 export interface FollowUp {
+  contact_person: string | null; // for the copyable follow-up message
   job_id: number;
   title: string | null;
   company: string | null;
@@ -408,6 +413,15 @@ export interface People {
 
 export type PersonInput = Pick<Person, "name" | "role" | "link" | "note">;
 
+/** One thing that happened to a job (the backend's event log). */
+export interface JobEvent {
+  id: number;
+  type: string;
+  at: string;
+  data: Record<string, unknown>;
+  undone_at: string | null;
+}
+
 export interface RuleResult {
   id: string;
   label: string;
@@ -474,6 +488,7 @@ export const api = {
   editJob: (id: number, changes: Partial<Record<EditableJobField, string | null>>) =>
     request<Job>(`/jobs/${id}`, { method: "PATCH", ...json(changes) }),
   dismissCvChange: (id: number) => request<{ ok: boolean }>(`/jobs/${id}/cv-change/dismiss`, { method: "POST" }),
+  getEvents: (jobId: number) => request<JobEvent[]>(`/jobs/${jobId}/events`),
   getPeople: (jobId: number) => request<People>(`/jobs/${jobId}/people`),
   addPerson: (jobId: number, body: PersonInput) => request<Person>(`/jobs/${jobId}/people`, { method: "POST", ...json(body) }),
   updatePerson: (id: number, body: PersonInput) => request<Person>(`/people/${id}`, { method: "PUT", ...json(body) }),

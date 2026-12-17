@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
-import { api, STATUS_LABEL, type JobListItem, type QueueItem, type Summary, type Verdict } from "../api/client";
+import { AFTER_APPLYING, api, STATUS_LABEL, type JobListItem, type QueueItem, type Summary, type Verdict } from "../api/client";
 import { usePasteAnywhere } from "../hooks/usePasteAnywhere";
 import { announceChange } from "../theme/theme";
 import { Home } from "./Home";
@@ -15,7 +15,7 @@ type Tab = "todo" | "followup" | "applied" | "all";
 const TABS: { value: Tab; label: string; matches: (item: JobListItem) => boolean }[] = [
   { value: "todo", label: "To do", matches: (i) => i.job.status === "saved" },
   { value: "followup", label: "Follow up", matches: (i) => i.follow_up_due },
-  { value: "applied", label: "Applied", matches: (i) => !["saved", "skipped"].includes(i.job.status) },
+  { value: "applied", label: "Applied", matches: (i) => AFTER_APPLYING.some((s) => s.value === i.job.status) },
   { value: "all", label: "All", matches: () => true },
 ];
 const TAB_KEY = "offerloop.rail-tab";
@@ -150,6 +150,7 @@ export function Jobs() {
             })}
           </div>
         )}
+        {!query && tab === "todo" && <ClosedAdverts jobs={jobs} onChanged={refresh} />}
         {!query && tab === "todo" && <AnalyseWaiting jobs={jobs} queue={queue} onQueued={refresh} />}
         <ol className="rail-list">
           {shown.map((item) => (
@@ -172,6 +173,29 @@ export function Jobs() {
           <JobScreen key={jobId} jobId={jobId} queue={queue} onChanged={refresh} />
         )}
       </section>
+    </div>
+  );
+}
+
+/** To-do jobs whose closing date has passed: one click moves them all to Expired (undo: Move back to To do on each). */
+function ClosedAdverts({ jobs, onChanged }: { jobs: JobListItem[]; onChanged: () => void }) {
+  const closed = jobs.filter((item) => item.job.status === "saved" && item.closes_in_days !== null && item.closes_in_days < 0);
+  const [busy, setBusy] = useState(false);
+  if (closed.length === 0) return null;
+
+  async function markAll() {
+    setBusy(true);
+    for (const item of closed) await api.setStatus(item.job.id, "expired").catch(() => undefined);
+    setBusy(false);
+    onChanged();
+  }
+
+  return (
+    <div className="analyse-waiting">
+      <p className="small">
+        {closed.length} {closed.length === 1 ? "advert has" : "adverts have"} closed.
+      </p>
+      <button disabled={busy} onClick={() => void markAll()}>Mark {closed.length === 1 ? "it" : "them"} expired</button>
     </div>
   );
 }
@@ -251,7 +275,7 @@ function AnalyseWaiting({ jobs, queue, onQueued }: { jobs: JobListItem[]; queue:
 function RailItem({ item, waiting }: { item: JobListItem; waiting?: QueueItem }) {
   const { job, score, verdict } = item;
   return (
-    <NavLink to={`/jobs/${job.id}`} className={`rail-item${job.status === "skipped" ? " skipped" : ""}`}>
+    <NavLink to={`/jobs/${job.id}`} className={`rail-item${job.status === "skipped" || job.status === "expired" ? " skipped" : ""}`}>
       {score !== null && verdict ? (
         <span className={`score-tile num ${VERDICT_CLASS[verdict]}`} title={`${verdict}: ${score} out of 100`}>
           {score}
