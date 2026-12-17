@@ -170,7 +170,7 @@ export function MasterCV() {
         </div>
       </div>
 
-      <section aria-labelledby="contact-heading" className="mcv-section">
+      <section aria-labelledby="contact-heading" className="mcv-section mcv-card">
         <h2 id="contact-heading">Contact details</h2>
         <div className="contact-grid">
           {CONTACT_FIELDS.map(({ field, label }) => (
@@ -224,13 +224,41 @@ interface FactCardProps {
   onAddBullet: (parentKey: string) => void;
 }
 
+/** Bullets under a fact, sub-bullets included. */
+function countBullets(key: string, childrenOf: (key: string) => Fact[]): number {
+  return childrenOf(key).reduce((sum, child) => sum + 1 + countBullets(child.key, childrenOf), 0);
+}
+
 /** One top-level fact with its bullets. */
 function FactCard({ fact, childrenOf, onChange, onRemove, onAddBullet }: FactCardProps) {
   const set = (patch: Partial<Fact>) => onChange(fact.key, patch);
   const hasBullets = fact.kind === "job" || fact.kind === "project" || fact.kind === "education";
+  // Jobs, projects and education fold to one line, so the page isn't one long
+  // form. A proposed fact starts open: it needs a decision.
+  const [open, setOpen] = useState(!hasBullets || fact.proposed);
+  const bulletCount = hasBullets ? countBullets(fact.key, childrenOf) : 0;
+
+  if (!open) {
+    return (
+      <article className="fact-card folded" aria-label={describe(fact)}>
+        <button className="fold-toggle" onClick={() => setOpen(true)} aria-expanded={false}>
+          <span className="fold-title">{describe(fact)}</span>
+          <span className="muted small">
+            {bulletCount} {bulletCount === 1 ? "bullet" : "bullets"}
+          </span>
+          <span className="fold-action small">Edit</span>
+        </button>
+      </article>
+    );
+  }
 
   return (
     <article className={`fact-card${fact.proposed ? " proposed" : ""}`} aria-label={describe(fact)}>
+      {hasBullets && (
+        <button className="quiet fold-close small" onClick={() => setOpen(false)} aria-expanded={true}>
+          Fold
+        </button>
+      )}
       {fact.proposed && (
         <div className="proposed-bar">
           <span>Proposed: not used for tailoring until you approve it.</span>
@@ -325,7 +353,7 @@ function FactFields({ fact, set }: { fact: Fact; set: (patch: Partial<Fact>) => 
       );
     case "skill":
       return (
-        <div className="field-grid">
+        <div className="field-grid skill-grid">
           {text("label", "Group")}
           <ListField label="Skills (comma-separated)" value={fact.items} onCommit={(items) => set({ items })} />
         </div>
@@ -391,5 +419,8 @@ function ListField({ label, value, onCommit }: { label: string; value: string[];
 }
 
 function describe(fact: Fact): string {
-  return fact.name || fact.title || fact.label || fact.key;
+  // "Junior Developer · Lantern Logistics", "Diploma in IT · Coastal College", or just the name.
+  const place = fact.employer || fact.institution;
+  const main = fact.name || fact.title || fact.label || fact.key;
+  return place ? ` · ` : main;
 }

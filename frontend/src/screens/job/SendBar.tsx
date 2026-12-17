@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AFTER_APPLYING, api, type Export, type Job } from "../../api/client";
 
 function shortDate(iso: string): string {
@@ -20,6 +20,7 @@ export function SendBar({ job, exported, toReview, onChanged }: {
 }) {
   const [busy, setBusy] = useState<"" | "pdf" | "applied" | "status">("");
   const [error, setError] = useState("");
+  const [preview, setPreview] = useState(false);
   const applied = AFTER_APPLYING.some((s) => s.value === job.status);
   const skipped = job.status === "skipped";
 
@@ -52,6 +53,7 @@ export function SendBar({ job, exported, toReview, onChanged }: {
             <span className="muted small">
               {exported.pages} {exported.pages === 1 ? "page" : "pages"} · {shortDate(exported.created_at)}
             </span>
+            <button onClick={() => setPreview(true)}>Preview</button>
             <button className="quiet" onClick={() => void api.openExportsFolder()}>Show in folder</button>
           </>
         )}
@@ -100,6 +102,33 @@ export function SendBar({ job, exported, toReview, onChanged }: {
         </div>
       )}
       {error && <p className="error-text" role="alert">{error}</p>}
+      {preview && exported && <PdfPreview file={exported.file} onClose={() => setPreview(false)} />}
+    </div>
+  );
+}
+
+/**
+ * The PDF in a large overlay, shown by the browser's own PDF viewer, so you
+ * can check it without leaving the job. Esc or a click outside closes it.
+ */
+function PdfPreview({ file, onClose }: { file: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="pdf-overlay" role="dialog" aria-modal="true" aria-label={`Preview of ${file}`} onClick={onClose}>
+      <div className="pdf-frame" onClick={(event) => event.stopPropagation()}>
+        <div className="pdf-bar">
+          <span className="small">{file}</span>
+          <a href={api.exportUrl(file)} target="_blank" rel="noreferrer" className="small">Open in a tab</a>
+          <button className="quiet" onClick={onClose} autoFocus>Close</button>
+        </div>
+        {/* A changing query string makes the browser load the newest PDF, not a cached one. */}
+        <iframe title={file} src={`${api.exportUrl(file)}?v=${Date.now()}#view=FitH`} />
+      </div>
     </div>
   );
 }

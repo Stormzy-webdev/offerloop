@@ -98,3 +98,67 @@
     grid-column: auto;
   }
 }
+
+/* The fact ID is for tracing tailored lines back; show it only on hover. */
+.fact-card .fact-key {
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.fact-card:hover .fact-key,
+.fact-card:focus-within .fact-key {
+  opacity: 1;
+}
+
+/* Folded job / project / education: one clickable line. */
+.fact-card {
+  position: relative;
+}
+.fact-card.folded {
+  padding: 0;
+}
+.fold-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: var(--space-3) var(--space-4);
+}
+.fold-toggle:hover {
+  background: var(--surface-raised);
+}
+.fold-title {
+  flex: 1;
+  font-weight: 700;
+}
+.fold-action {
+  color: var(--text-muted);
+}
+.fold-toggle:hover .fold-action {
+  color: var(--accent);
+}
+.fold-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+.mcv-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-6);
+}
+.mcv-card h2 {
+  margin-top: 0;
+}
+.field-grid.skill-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+}
+@media (max-width: 640px) {
+  .field-grid.skill-grid {
+    grid-template-columns: 1fr;
+  }
+}

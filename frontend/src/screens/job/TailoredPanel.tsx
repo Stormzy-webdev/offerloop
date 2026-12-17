@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, isBlocked, type CVLine, type LineAction, type TailoredCV } from "../../api/client";
 
 const SECTION_NAMES: Record<string, string> = {
@@ -35,6 +35,35 @@ export function TailoredPanel({ tailored, onChange, sendBar }: {
   const blocked = tailored.lines.filter(isBlocked);
   const acceptable = toReview.filter((line) => !isBlocked(line)).length;
   const changed = tailored.lines.filter((line) => line.change_type !== "unchanged").length;
+
+  // Keyboard review: one line "has focus". J / K move between lines still to
+  // review, A accepts it, O keeps the original. After A or O the line leaves the
+  // review list, so focus moves on to the next one by itself.
+  const [focusId, setFocusId] = useState<string | null>(null);
+  useEffect(() => {
+    if (focusId && toReview.some((line) => line.id === focusId)) return;
+    const from = focusId ? tailored.lines.findIndex((line) => line.id === focusId) : -1;
+    const next = tailored.lines.slice(from + 1).find((line) => line.state === "proposed") ?? toReview[0];
+    setFocusId(next ? next.id : null);
+  }, [tailored, focusId, toReview]);
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const target = event.target as HTMLElement;
+      if (event.ctrlKey || event.altKey || event.metaKey || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      const index = toReview.findIndex((line) => line.id === focusId);
+      const line = toReview[index];
+      const key = event.key.toLowerCase();
+      if (key === "j" && toReview.length > 0) setFocusId(toReview[Math.min(index + 1, toReview.length - 1)]!.id);
+      else if (key === "k" && toReview.length > 0) setFocusId(toReview[Math.max(index - 1, 0)]!.id);
+      else if (key === "a" && line && !isBlocked(line)) void act(line, "accept");
+      else if (key === "o" && line) void act(line, "reject");
+      else return;
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   async function act(line: CVLine, action: LineAction, text?: string) {
     setError("");
@@ -80,6 +109,11 @@ export function TailoredPanel({ tailored, onChange, sendBar }: {
           Accept all
         </button>
       </div>
+      {toReview.length > 0 && (
+        <p className="keys-hint muted small">
+          Keys: <kbd>J</kbd> <kbd>K</kbd> next / previous · <kbd>A</kbd> accept · <kbd>O</kbd> keep original
+        </p>
+      )}
       {error && <p className="error-text" role="alert">{error}</p>}
       {sendBar?.(toReview.length, acceptable > 0)}
       </div>
@@ -96,7 +130,7 @@ export function TailoredPanel({ tailored, onChange, sendBar }: {
             <h3>{SECTION_NAMES[section.name] ?? section.name}</h3>
             <ul>
               {section.lines.map((line) => (
-                <Line key={line.id} line={line} onAct={(action, text) => act(line, action, text)} />
+                <Line key={line.id} line={line} focused={line.id === focusId} onAct={(action, text) => act(line, action, text)} />
               ))}
             </ul>
           </div>
@@ -106,8 +140,17 @@ export function TailoredPanel({ tailored, onChange, sendBar }: {
   );
 }
 
-function Line({ line, onAct }: { line: CVLine; onAct: (action: LineAction, text?: string) => Promise<void> }) {
+function Line({ line, focused, onAct }: {
+  line: CVLine;
+  focused: boolean;
+  onAct: (action: LineAction, text?: string) => Promise<void>;
+}) {
   const [editing, setEditing] = useState(false);
+  const ref = useRef<HTMLLIElement>(null);
+  // Keep the focused line in view while moving with the keyboard.
+  useEffect(() => {
+    if (focused) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [focused]);
   const [draft, setDraft] = useState(line.text);
   const blocked = isBlocked(line);
 
@@ -130,7 +173,7 @@ function Line({ line, onAct }: { line: CVLine; onAct: (action: LineAction, text?
   }
 
   return (
-    <li className={`line changed state-${line.state} ${blocked ? "line-blocked" : ""}`}>
+    <li ref={ref} className={`line changed state-${line.state} ${blocked ? "line-blocked" : ""} ${focused ? "line-focused" : ""}`}>
       {editing ? (
         <form className="line-edit" onSubmit={(event) => { event.preventDefault(); void saveEdit(); }}>
           <textarea value={draft} onChange={(event) => setDraft(event.target.value)} rows={3} autoFocus />

@@ -661,3 +661,54 @@ button.big {
 .notice.cv-changed span {
   flex: 1;
 }
+/* Keyboard review: the line J / K / A / O act on. */
+.line.line-focused {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+.keys-hint {
+  margin: var(--space-1) 0 0;
+}
+kbd {
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--text);
+}
+/* PDF preview overlay. */
+.pdf-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #000 60%, transparent);
+}
+.pdf-frame {
+  width: min(1000px, 92vw);
+  height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.pdf-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.pdf-bar span {
+  flex: 1;
+}
+.pdf-frame iframe {
+  flex: 1;
+  border: 0;
+  background: #525659;
+}
