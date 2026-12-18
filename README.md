@@ -1,60 +1,57 @@
 # Offerloop
 
-A local app for a job search. Paste a job advert and get a match score, an analysis of what you
-have and what's missing, and a **fact-checked, tailored CV as a PDF**. Then track the application
-through to an offer.
+A local app for my job search. I paste in a job advert and it scores how well I fit, shows what my
+CV is missing for that job, and makes a tailored CV as a PDF. After I apply, it tracks the application.
 
-I built it because a job search is repetitive and tailoring a CV by hand is slow, but I didn't trust
-an AI to do it unsupervised: it adds skills you don't have. The point of Offerloop is to get the speed
-of AI tailoring while **never letting a claim reach a sent CV that your own facts don't support**.
+I built it because tailoring a CV by hand for every job takes ages, but I don't trust an AI to do it
+on its own. Left alone, it adds skills you don't have. So Claude does the rewriting, and code checks
+every line against the facts in my own Master CV before anything can end up in a PDF.
 
-Built with Python, FastAPI, SQLite, React and TypeScript, and developed with Claude Code.
+It's built with Python, FastAPI, SQLite, React and TypeScript, and I used Claude Code to build it.
 
 ![Home screen](docs/screenshots/home.png)
 
 ![A job: score, gaps and the tailored CV with tracked changes](docs/screenshots/job.png)
 
-*Screenshots use a fictional person and invented jobs.*
+*The screenshots use an invented person and made-up jobs.*
 
-## What it does
+## How it works
 
-- **Paste a job** (Ctrl+V anywhere). It's saved immediately, before any AI call, so nothing is lost.
-- **Analyse** (one click, one Claude call): reads the advert, maps every requirement and duty to
-  evidence in your Master CV, and drafts a tailored CV, a cover note and a message to the recruiter.
-- **Review as tracked changes.** The tailored CV is a page of paper with changes shown like a
-  document review: accept, keep your original wording, or edit each line (keyboard: J/K/A/O).
-- **Make the PDF.** One ATS-readable page layout, at most two pages, with a readability check that
-  reads the PDF back the way an applicant tracking system would.
-- **Track it.** Statuses, follow-up reminders, a pipeline board, weekly goals, stats, and a
-  "Where am I stuck?" check that stays quiet until there is enough data to mean something.
+1. Paste an advert (Ctrl+V anywhere). It's saved straight away, before any AI call, so nothing gets lost.
+2. Click Analyse. One Claude call reads the advert, matches each requirement and duty to evidence in
+   my Master CV, and drafts a tailored CV, a cover note and a message to the recruiter.
+3. Review the CV like tracked changes in a document. For each line I can accept it, keep my original
+   wording, or edit it. J, K, A and O work as keyboard shortcuts.
+4. Make the PDF. It's at most two pages, and a readability check reads the PDF back the way an
+   applicant tracking system would.
+5. Mark it applied. Offerloop sets a follow-up reminder for a week later and keeps a copy of the CV I
+   sent. There's also a pipeline board, weekly goals and a stats page.
 
-## Key decisions
+## Decisions worth knowing about
 
-**1. AI output is fact-checked in code.** Claude must cite the fact IDs each CV line is built from.
-Code then checks every number, technology, employer, title and date in the line against those facts.
-A line that claims something its facts don't say is **blocked** until you edit it, or override it
-(which is logged). Whatever you haven't reviewed goes into the PDF in your original wording.
+**The AI's output gets fact-checked.** Claude has to say which facts each CV line comes from. Code then
+checks the numbers, technologies, employers, titles and dates in that line against those facts. If a
+line claims something the facts don't say, it's blocked until I edit it or override it, and an override
+is logged. Lines I haven't reviewed go into the PDF with my original wording.
 
-**2. Scores, verdicts and dates are calculated in code, never by the AI.** Claude only labels each
-requirement as met, partial or missing. The weights and thresholds live in `config/`, so the same
-advert always gives the same score, and each score records which rules produced it.
+**Scores come from code, not the AI.** Claude only marks each requirement as met, partly met or
+missing. The weights and thresholds are in `config/`, so the same advert gives the same score every time.
 
-**3. It runs on a Claude subscription, not a pay-per-token API.** The AI engine runs the Claude Code
-CLI (`claude -p`) behind an `AIEngine` interface, checks the login is a subscription before every
-call, and strips any billing keys from the environment. Claude is only called when you click, one call
-at a time through a queue, with a daily limit that counts retries. A manual mode lets you paste the
-prompt into the Claude app instead.
+**It uses my Claude subscription, not the pay-per-token API.** The AI engine runs the Claude Code CLI
+behind a small interface. Before every call it checks that I'm logged in with a subscription, and it
+removes any API keys from the environment. Claude is only called when I click, one call at a time, with
+a daily limit that counts retries. If I hit the limit, there's a copy-and-paste mode for the Claude app.
 
-**4. Local and private by design.** The backend binds to `127.0.0.1`, and everything personal (CVs,
-database, exports, logs, backups) lives in a `private/` folder that is never committed. Tests, demo
-data and screenshots use an invented person.
+**Everything stays on my computer.** The backend only listens on `127.0.0.1`. My CV, database, exports
+and logs live in a `private/` folder that is never committed. The tests, demo data and screenshots use
+an invented person.
 
-**5. Prompt injection is treated as a real risk.** Adverts are untrusted text. They're passed as
-data, and anything in them that is aimed at an AI is quoted back to you as a warning, not followed.
+**Job adverts are treated as untrusted text.** If one contains something written for an AI, I'm shown
+it as a warning and it isn't followed.
 
-**6. The frontend only talks to the backend through one module** (`frontend/src/api/client.ts`),
-and the reply schema has one source (a Pydantic model that TypeScript types are generated from, with
-a test that fails if they drift apart).
+**The frontend only talks to the backend through one file** (`frontend/src/api/client.ts`). The AI
+reply format is defined once, in a Pydantic model, and the TypeScript types are generated from it. A
+test fails if the two drift apart.
 
 ## Architecture
 
@@ -72,9 +69,9 @@ flowchart LR
 
 ## Tests
 
-Backend: pytest, 240 tests, covering scoring, the fact checker, reply validation, freshness dates,
-duplicate detection, the analysis flow with a fake AI engine, the PDF and tracking.
-Frontend: Vitest and a strict TypeScript type check.
+The backend has 240 pytest tests. They cover scoring, the fact checker, reply validation, freshness
+dates, duplicate detection, the analysis flow (with a fake AI engine), the PDF and application tracking.
+The frontend has a few Vitest tests and a strict TypeScript check.
 
 ```powershell
 backend\.venv\Scripts\python -m pytest backend\tests
@@ -84,24 +81,24 @@ npm --prefix frontend run typecheck
 
 ## Install and start
 
-Requirements: Windows, Python 3.12 (via the `py` launcher), Node 20+, Microsoft Edge (prints
-the CV PDFs in the background), and the Claude Code CLI signed in to a Claude subscription for the
-analysis step. Everything installs inside the project folder; nothing global, and no browser download.
+You need Windows, Python 3.12 (via the `py` launcher), Node 20 or newer, Microsoft Edge (it prints the
+PDFs in the background), and the Claude Code CLI signed in to a Claude subscription for the analysis
+step. Everything installs inside the project folder, nothing global.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File launcher\setup.ps1 -WhatIf   # show what it would do
 powershell -ExecutionPolicy Bypass -File launcher\setup.ps1           # do it (safe to re-run)
 ```
 
-Then double-click **Offerloop** on the desktop. The hidden launcher (`launcher/launch.pyw`)
-starts the backend on a free port, waits for its health check, and opens an app window. A second
-double-click only opens the window. The backend stops itself 5 minutes after the window closes, never
-while an analysis is running, or straight away with **Settings → Quit Offerloop**.
+Then double-click **Offerloop** on the desktop. A hidden launcher (`launcher/launch.pyw`) starts the
+backend on a free port, waits for it to be healthy, and opens an app window. Double-clicking again just
+opens the window. The backend stops itself 5 minutes after the window closes, but never while an
+analysis is running. **Settings → Quit Offerloop** stops it straight away.
 
 ## Development
 
 ```powershell
-# One-time: project-local Python environment and frontend packages
+# One-time: a Python environment and the frontend packages, both inside the project
 py -3.12 -m venv backend\.venv
 backend\.venv\Scripts\python -m pip install -r backend\requirements.txt
 npm --prefix frontend install
@@ -110,26 +107,26 @@ npm --prefix frontend install
 powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
 ```
 
-To explore with invented data instead of your own:
+To try it with invented data instead of your own:
 
 ```powershell
 backend\.venv\Scripts\python scripts\load_demo.py <an empty folder>
 $env:OFFERLOOP_DATA_DIR = "<that folder>"   # then start the backend as usual
 ```
 
-## Known limitations
+## What it can't do
 
-- **Windows only**, and the analysis step needs the Claude Code CLI with a subscription login
-  (or the manual copy-and-paste mode).
-- **The fact check can't catch everything.** It catches invented numbers, technologies, names and
-  dates. It can't catch a claim made in plain words ("mentored junior developers"), a stronger verb
-  ("architected" for "helped build"), or two true facts combined into a false one. Every changed
-  line therefore shows its source facts, so checking takes a glance.
-- **No hosted demo yet.** It's a local app; a static demo with fictional data is planned.
-- The PDF template is tuned to one CV layout.
-- It does not scrape jobs, fill in forms or send anything on your behalf. That's deliberate.
+- It's Windows only, and the analysis step needs the Claude Code CLI with a subscription login (or the
+  copy-and-paste mode).
+- The fact check misses some things. It catches invented numbers, technologies, names and dates. It
+  can't catch a claim made in plain words like "mentored junior developers", a stronger verb
+  ("architected" instead of "helped build"), or two true facts combined into a false one. That's why
+  every changed line shows the facts it came from, so checking takes a few seconds.
+- There's no hosted demo yet. I plan to add one that runs on invented data.
+- The PDF template only fits one CV layout.
+- It doesn't scrape jobs, fill in forms or send anything for me. That's on purpose.
 
 ## Privacy
 
-Personal data lives in `private/`, which is gitignored. Nothing in this repository is a real CV,
+My personal data lives in `private/`, which is gitignored. Nothing in this repository is a real CV,
 contact detail or application.
