@@ -17,7 +17,7 @@ from ..cv.facts import FactSet
 from .engine import Prompt
 from .schema import reply_json_schema
 
-PROMPT_VERSION = "6"  # 6: one profile item in one voice, positive degree wording, every project included. 5: 5: questions already answered are listed, never asked again. 4: bullets never repeat headings; coding and deployment bullets are kept. 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
+PROMPT_VERSION = "7"  # 7: generic degree example. 6: one profile item in one voice, positive degree wording, every project included. 5: 5: questions already answered are listed, never asked again. 4: bullets never repeat headings; coding and deployment bullets are kept. 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
 
 SYSTEM_PROMPT = """\
 You help one job seeker decide whether to apply for a job and tailor their CV to it.
