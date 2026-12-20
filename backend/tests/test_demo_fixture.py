@@ -70,3 +70,9 @@ def test_cover_note_is_shown_and_fact_checked(tmp_path):
         # It honestly names TypeScript as a gap, which the fact check reports; nothing else is flagged.
         assert not note["check"]["ok"]
         assert all("TypeScript" in problem for problem in note["check"]["problems"])
+
+
+def test_the_demo_loader_works_without_the_test_settings(tmp_path, monkeypatch):
+    """scripts/load_demo.py runs outside pytest, where "testserver" isn't an allowed host name."""
+    monkeypatch.delenv("OFFERLOOP_EXTRA_HOSTS", raising=False)
+    assert _load_demo_module().load(tmp_path) == 1

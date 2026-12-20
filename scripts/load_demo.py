@@ -40,7 +40,8 @@ def load(folder: Path) -> int:
     load_file(conn, FIXTURES / "fictional_cv.json", note="Demo person")
     conn.close()
 
-    with TestClient(create_app(paths=paths)) as client:
+    # Addressed as 127.0.0.1, like the real app: the local-only guard (guard.py) refuses other host names.
+    with TestClient(create_app(paths=paths), base_url="http://127.0.0.1") as client:
         advert = (FIXTURES / "demo_advert.txt").read_text(encoding="utf-8")
         job_id = client.post("/api/jobs", json={"raw_text": advert}).json()["job"]["id"]
         response = client.post(f"/api/jobs/{job_id}/manual-reply", json={"text": json.dumps(demo_reply())})
