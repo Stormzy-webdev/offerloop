@@ -30,6 +30,7 @@ from .api import system as system_api
 from .api import tracking as tracking_api
 from .backup import daily_backup
 from .db import open_and_migrate
+from .guard import add_local_only_guard
 from .lifecycle import Lifecycle
 from .paths import FRONTEND_DIST, DataPaths, data_paths
 from .startup import StartupShortcut
@@ -76,6 +77,7 @@ def create_app(
     app.state.paths = paths
     app.state.lifecycle = Lifecycle()  # heartbeat + quit; serve.py wires up the shutdown
     app.state.startup = startup or StartupShortcut()
+    add_local_only_guard(app)   # refuse requests that come from other websites
 
     @app.get("/api/health")
     def health() -> dict:

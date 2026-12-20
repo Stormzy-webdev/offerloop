@@ -6,6 +6,10 @@ write the real `private/` folder.
 
 from __future__ import annotations
 
+import os
+
+# TestClient addresses the app as "testserver"; the local-only guard (guard.py) must let that through.
+os.environ.setdefault("OFFERLOOP_EXTRA_HOSTS", "testserver")
 import sys
 from pathlib import Path
 
