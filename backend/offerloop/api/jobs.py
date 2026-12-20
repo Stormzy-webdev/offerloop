@@ -34,6 +34,8 @@ from ..settings import get_settings
 from ..tailoring import (LineError, TailoredCV, accept_all, add_fact_line, apply_action, get_tailored_cv, headline_action,
                          edit_headline, move_project, remove_added_line)
 from ..ai.polish import Polished, polish
+from ..config import personal_rules
+from ..domain.cvrules import repair_reply
 from ..usage import calls_today, finish_call, record_call
 from .deps import get_db
 
@@ -232,12 +234,13 @@ def analysis_queue(conn: sqlite3.Connection = Depends(get_db)) -> list[QueueItem
 
 
 @router.get("/jobs/{job_id}/manual-prompt")
-def manual_prompt(job_id: int, conn: sqlite3.Connection = Depends(get_db)) -> dict:
+def manual_prompt(job_id: int, request: Request, conn: sqlite3.Connection = Depends(get_db)) -> dict:
     job = _job_or_404(conn, job_id)
     version = current_version(conn)
     if version is None:
         raise HTTPException(status_code=409, detail="Add your master CV facts before analysing a job.")
-    prompt = build_prompt(job.raw_text, FactSet(facts=version.facts), get_settings(conn).model, answered_questions(conn))
+    prompt = build_prompt(job.raw_text, FactSet(facts=version.facts), get_settings(conn).model, answered_questions(conn),
+                          personal_rules(request.app.state.paths.root))
     return {"text": manual_prompt_text(prompt)}
 
 
@@ -247,6 +250,10 @@ def manual_reply(job_id: int, body: ManualReply, conn: sqlite3.Connection = Depe
     job = _job_or_404(conn, job_id)
     try:
         reply = validate_reply(extract_json(body.text))
+        version = current_version(conn)
+        if version is not None:
+            # No retry is possible here, but code can still fill what a pasted reply left out.
+            reply, _ = repair_reply(reply, FactSet(facts=version.facts))
         analysis = save_manual_reply(conn, job.id, job.raw_text, reply)
     except AIError as error:
         raise HTTPException(status_code=422, detail=error.message)

@@ -495,6 +495,7 @@ export interface JobView {
   outreach: Outreach | null;
   cover_note: Outreach | null; // same shape as the recruiter message: the text is in `note`
   own_headline: string; // from your contact details
+  hard_rules: string[]; // CV rules still broken in the final wording (empty = passes)
   left_out: LeftOut[];
   cv_projects: { key: string; name: string }[]; // projects in this CV, in printed order
   rules: RuleResult[]; // your tailoring rules, checked on the wording that will go in the PDF

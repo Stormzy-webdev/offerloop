@@ -23,7 +23,7 @@ def valid_reply() -> dict:
         "top_gap": "",
         "ask_user": [],
         "tailored_cv": {
-            "headline": "Junior Web Developer",
+            "headline": "Junior Developer – React and Python",
             "headline_fact_ids": ["profile"],
             "sections": [{"name": "experience", "items": [{
                 "fact_ids": ["job.lantern.b1"], "text": "Built a React dashboard.",

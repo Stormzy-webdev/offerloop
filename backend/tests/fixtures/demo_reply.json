@@ -32,7 +32,7 @@
     {"question": "Have you written automated tests, for example with pytest or Jest?", "why": "Nice to have; easy to show if you have."}
   ],
   "tailored_cv": {
-    "headline": "Junior Web Developer · React, Python, FastAPI",
+    "headline": "Junior Full Stack Developer – React, Python and FastAPI",
     "headline_fact_ids": ["profile", "skill.backend"],
     "sections": [
       {"name": "profile", "items": [

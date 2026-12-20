@@ -129,29 +129,9 @@ def _education_entry(fact: Fact) -> Entry:
 
 def _add_bullet(entry: Entry, text: str, bullet: Fact | None, owner: Fact, facts: dict[str, Fact],
                 cited: tuple[str, ...] = ()) -> None:
-    """Add a line's text to its entry; a line citing a sub-point nests under its lead bullet.
-
-    In the original CV, "Museum VR experience (...):" is a lead
-    bullet with "◦" sub-points. If the line already repeats that lead's opening
-    words, Claude merged the two, so it stays a normal bullet.
-    """
-    key = bullet.key if bullet else owner.key
-    parent = facts.get(bullet.parent or "") if bullet else None
-    if parent is not None and parent.kind == "bullet":
-        # Claude merged the lead and its sub-point into one line when the lead's opening words
-        # appear near the start ("On the Museum VR experience, ...") or the line
-        # cites the lead too. Then it's one normal bullet, not a lead plus a repeating sub-point.
-        lead_words = " ".join(parent.text.split()[:3]).lower()
-        merged = lead_words in text.lower()[:80] or parent.key in cited
-        if not merged:
-            lead = next((b for b in entry.bullets if b.fact_key == parent.key), None)
-            if lead is None:
-                lead = Bullet(text=parent.text, fact_key=parent.key)
-                entry.bullets.append(lead)
-            lead.children.append(Bullet(text=text, fact_key=key))
-            return
-    entry.bullets.append(Bullet(text=text, fact_key=key))
-
+    """Add a line's text to its entry as a plain bullet. One idea per bullet: tailored CVs never
+    nest sub-bullets (a sub-point is written as a standalone bullet that says what it's about)."""
+    entry.bullets.append(Bullet(text=text, fact_key=bullet.key if bullet else owner.key))
 
 def _is_only_heading(text: str, owner: Fact) -> bool:
     """True when a line says nothing beyond its job's or project's own name, title or employer."""
@@ -159,7 +139,7 @@ def _is_only_heading(text: str, owner: Fact) -> bool:
     for name in (owner.name, owner.title, owner.employer):
         if name:
             rest = rest.replace(name.lower(), " ")
-    return len(re.findall(r"[a-z]{3,}", rest)) < 3
+    return len(re.findall(r"[a-z]{3,}", rest)) < 2
 
 
 def from_tailored(cv: TailoredCV, facts: FactSet, contact: Contact) -> CVDocument:

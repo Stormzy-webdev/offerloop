@@ -45,12 +45,13 @@ function Tracked({ before, after }: { before: string; after: string }) {
  * the PDF in its original wording. Accept all and Make PDF are in the action
  * bar at the bottom of the screen (SendBar).
  */
-export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, cvProjects, onChange }: {
+export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, cvProjects, hardRules, onChange }: {
   tailored: TailoredCV;
   ownHeadline: string;
   rules: RuleResult[];
   leftOut: LeftOut[];
   cvProjects: { key: string; name: string }[];
+  hardRules: string[];
   onChange: (cv: TailoredCV) => void;
 }) {
   const [error, setError] = useState("");
@@ -145,6 +146,15 @@ export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, cvProject
         )}
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
+      {hardRules.length > 0 && (
+        <div className="notice caution" role="status">
+          <strong>{hardRules.length === 1 ? "A CV rule is still broken:" : `${hardRules.length} CV rules are still broken:`}</strong>
+          <ul>
+            {hardRules.map((problem) => <li key={problem}>{problem}</li>)}
+          </ul>
+          <span className="muted small">Claude was asked to fix these once. Edit the line, or use Add back and Project order below.</span>
+        </div>
+      )}
 
       {/* The white page and the margin are one grid, so each note sits beside its line. */}
       <div className="sheet">

@@ -36,10 +36,12 @@ def test_a_merged_lead_and_sub_point_is_one_bullet():
     assert bullets[0].text.startswith("On the Museum VR experience")
 
 
-def test_an_unmerged_sub_point_still_nests_under_its_lead():
+def test_a_sub_point_is_printed_as_its_own_flat_bullet():
+    """No nested sub-bullets: one idea per bullet, never a lead with children."""
     doc = build(line(1, "experience", "Co-designed the flow and built the 3D reward.", ["job.hub.b4.b2"]))
-    lead = doc.experience[0].bullets[0]
-    assert lead.text.startswith("Museum VR experience") and lead.children[0].text.startswith("Co-designed")
+    bullets = doc.experience[0].bullets
+    assert [b.text for b in bullets] == ["Co-designed the flow and built the 3D reward."]
+    assert not bullets[0].children
 
 
 def test_a_line_citing_only_the_project_becomes_its_bullet():

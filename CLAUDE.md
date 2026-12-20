@@ -15,6 +15,40 @@ Screenshots use fictional data only: `backend\.venv\Scripts\python scripts\load_
 Steps: 1a foundations · 1b master CV facts · 1c AI engine · 1d core flow · 1e PDF + applied · 1f desktop launcher.
 Update this line when a step is done.
 
+## CV tailoring rules
+
+One source in code: the prompt (`ai/prompt.py`), the checks (`domain/cvrules.py`) and the trimming
+(`pdf/render.py`). Keep this list, the prompt and the checks in step. The user's own choices (the degree
+sentence, which projects stay near the top, what to trim first) live in `private/cv_rules.toml`, never in
+shared code or this file.
+
+Content
+- Use only facts from the Master CV. Never invent. What the advert asks for and the facts don't show is a gap in the
+  output, not a line on the CV.
+- Headline: "<exact job title> – <2 or 3 of the job's main skills the user really has>", with an en dash.
+- Profile: one item, at most 4 lines, one voice (no "I" or "my"), what the user brings to THIS role. A missing hard
+  requirement such as a CS degree is said positively, never as what they lack.
+- Map every duty AND requirement in the advert to evidence. Duties (demos, documentation, AI-assisted
+  development) count as much as requirements.
+- If the advert mentions AI tools or AI-assisted development, Claude Code goes in a skills line and the profile
+  (only if a fact says the user uses it).
+- Use the advert's own words where they are true. Keep every number.
+
+Structure
+- Never drop a job or project from the Master CV. Reorder instead, most relevant to the company's product first.
+- Never cut a role's coding bullet: every role shows something the user built.
+- Every project has at least one bullet. No heading with nothing under it.
+- Bullets never repeat the role, project name, dates or stack (the template prints them).
+- No nested sub-bullets. One idea per bullet.
+- Skills: the advert's keywords first, the rest cut, at most 4 lines.
+- At most 2 pages. To fit, code trims the user's trim-first projects first and never the never-trim ones.
+
+Checks (`domain/cvrules.py`)
+- After Claude replies, code repairs what it can for free (a missing role or project, an empty heading, a role's coding
+  bullet), then checks the rules above. If any still fail, Claude gets ONE retry with the failures listed. The retry
+  counts as a call. Failures that remain are shown on the Job screen (`hard_rules`), never hidden.
+- The same checks run on the final wording (the user's Accept and Keep decisions applied) every time a job is shown.
+- Regression test: `backend/tests/test_one_shot_cv.py` (invented advert and person).
 ## Stack
 
 - Backend: Python 3.12 (run via `py`, not `python`), FastAPI, SQLite, venv in `backend/.venv`.

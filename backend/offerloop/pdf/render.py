@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import html
 import io
+import re
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -112,19 +113,46 @@ def _cuttable(doc: CVDocument) -> list[tuple[Entry, object, str]]:
     return found
 
 
-def _least_relevant(doc: CVDocument, relevance: list[str]):
-    """The bullet to cut next: last in Claude's relevance order; unranked bullets go first, from the bottom."""
+@dataclass
+class TrimRules:
+    """What may be cut to fit the page limit (your own order comes from private/cv_rules.toml)."""
+    never_trim: tuple[str, ...] = ()     # entry keys whose bullets are never cut
+    trim_first: tuple[str, ...] = ()     # entry keys whose bullets go first
+    build_starts: tuple[str, ...] = ()   # words that mark a coding bullet: a role's are never cut
+
+
+def _shows_build(text: str, starts: tuple[str, ...]) -> bool:
+    lowered = " " + text.lower()
+    return any(re.search(rf"(?<![a-z]){re.escape(s)}", lowered) for s in starts)
+
+
+def _least_relevant(doc: CVDocument, relevance: list[str], rules: TrimRules = TrimRules()):
+    """The bullet to cut next, or None if nothing may be cut.
+
+    Never cut: the last bullet of any job or project (no empty headings), bullets of projects
+    in never_trim, or a job's coding bullets (every role must show something you built).
+    Cut first: bullets of projects in trim_first. Then the least relevant by Claude's order;
+    unranked bullets go first, from the bottom.
+    """
     rank = {key: i for i, key in enumerate(relevance)}
-    candidates = _cuttable(doc)
-    # Never empty a job completely: its last bullet stays.
-    candidates = [c for c in candidates if not (c[0] in doc.experience and len(c[0].bullets) == 1 and c[1] is c[0].bullets)]
+    candidates = []
+    for entry, holder, bullet in _cuttable(doc):
+        if holder is entry.bullets and len(entry.bullets) == 1:
+            continue
+        if entry.key in rules.never_trim:
+            continue
+        if entry in doc.experience and _shows_build(bullet.text, rules.build_starts):
+            continue
+        candidates.append((entry, holder, bullet))
     if not candidates:
         return None
     position = {id(c[2]): i for i, c in enumerate(candidates)}
-    return max(candidates, key=lambda c: (rank.get(c[2].fact_key, len(rank) + 1), position[id(c[2])]))
+    return max(candidates, key=lambda c: (c[0].key in rules.trim_first,
+                                          rank.get(c[2].fact_key, len(rank) + 1), position[id(c[2])]))
 
 
-def render(doc: CVDocument, relevance: list[str], max_pages: int = MAX_PAGES, max_rounds: int = 40) -> Rendered:
+def render(doc: CVDocument, relevance: list[str], max_pages: int = MAX_PAGES, max_rounds: int = 40,
+           rules: TrimRules = TrimRules()) -> Rendered:
     """Render, cutting the least relevant bullets until the CV fits on max_pages pages (two by default)."""
     cut: list[str] = []
     for _ in range(max_rounds):
@@ -133,7 +161,7 @@ def render(doc: CVDocument, relevance: list[str], max_pages: int = MAX_PAGES, ma
         pages = page_count(pdf)
         if pages <= max_pages:
             return Rendered(pdf=pdf, html=page_html, pages=pages, cut=cut)
-        choice = _least_relevant(doc, relevance)
+        choice = _least_relevant(doc, relevance, rules)
         if choice is None:
             break
         entry, holder, bullet = choice

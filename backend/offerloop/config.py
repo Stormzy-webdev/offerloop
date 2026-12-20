@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import tomllib
 from functools import cache
+from pathlib import Path
 
 from pydantic import BaseModel
 
@@ -103,3 +104,23 @@ class InsightConfig(BaseModel):
 def insight_config() -> InsightConfig:
     with open(CONFIG_DIR / "insight.toml", "rb") as f:
         return InsightConfig.model_validate(tomllib.load(f))
+
+
+class PersonalRules(BaseModel):
+    """Your own tailoring rules, kept in private/cv_rules.toml (CV details never go in shared code).
+
+    All optional: without the file, tailoring follows only the general rules.
+    """
+
+    degree_sentence: str = ""          # how to describe a missing degree, positively, in your words
+    keep_near_top: list[str] = []      # project keys to keep near the top for AI or support roles
+    never_trim: list[str] = []         # project keys whose bullets are never cut to fit two pages
+    trim_first: list[str] = []         # project keys whose bullets are cut first
+
+
+def personal_rules(root: Path) -> PersonalRules:
+    path = root / "cv_rules.toml"
+    if not path.is_file():
+        return PersonalRules()
+    with open(path, "rb") as f:
+        return PersonalRules.model_validate(tomllib.load(f))

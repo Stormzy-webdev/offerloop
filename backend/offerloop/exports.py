@@ -30,7 +30,8 @@ from .jobs import Job, get_job
 from .paths import DataPaths
 from .pdf.document import from_tailored
 from .pdf.readability import Readability, check, last_page_fill
-from .pdf.render import render
+from .config import personal_rules, tailoring_rules
+from .pdf.render import TrimRules, render
 from .tailoring import final_headline, latest_tailored_cv
 from .usage import local_now
 
@@ -98,7 +99,10 @@ def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths, max_page
     # The headline under your name: the tailored one if you accepted it, else your own.
     contact = contact.model_copy(update={"headline": final_headline(cv, contact.headline)})
     doc = from_tailored(cv, FactSet(facts=version.facts if version else []), contact)
-    rendered = render(doc, analysis.reply.relevance_order, max_pages=max_pages)
+    mine = personal_rules(paths.root)
+    trim = TrimRules(never_trim=tuple(mine.never_trim), trim_first=tuple(mine.trim_first),
+                     build_starts=tuple(tailoring_rules().built["verb_starts"]))
+    rendered = render(doc, analysis.reply.relevance_order, max_pages=max_pages, rules=trim)
     readability = check(rendered.pdf, doc, max_pages=max_pages)
 
     paths.exports.mkdir(parents=True, exist_ok=True)

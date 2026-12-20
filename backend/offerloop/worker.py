@@ -19,9 +19,11 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .ai.engine import AIEngine, AIError
-from .ai.prompt import build_prompt
+from .ai.prompt import build_prompt, with_failures
 from .analyses import fail_leftovers, get_analysis, mark_done, mark_failed, mark_running, store_reply, validate_reply
+from .config import personal_rules
 from .cv.facts import FactSet, get_version
+from .domain.cvrules import check_reply, repair_reply
 from .db import connect
 from .jobs import get_job
 from .postprocess import finish_analysis
@@ -121,16 +123,26 @@ class AnalysisWorker:
             version = get_version(conn, analysis.fact_version_id)
             assert job is not None and version is not None
             settings = get_settings(conn)
-            prompt = build_prompt(job.raw_text, FactSet(facts=version.facts), analysis.model or settings.model,
-                                  answered_questions(conn))
+            facts = FactSet(facts=version.facts)
+            prompt = build_prompt(job.raw_text, facts, analysis.model or settings.model, answered_questions(conn),
+                                  personal_rules(self.db_path.parent))
 
             self.current_id = analysis_id
             mark_running(conn, analysis_id)
             engine = self.engine_factory()
             last_error: AIError | None = None
+            held = None   # a valid reply that broke some CV rules, kept while the one retry runs
+
+            def accept(result, raw_output: str) -> None:
+                store_reply(conn, analysis_id, result, raw_output)
+                finish_analysis(conn, analysis_id)  # score, tailored CV lines, fact checks
+                mark_done(conn, analysis_id)        # last, so "done" always comes with results
 
             for attempt in range(1, MAX_ATTEMPTS + 1):
                 if calls_today(conn) >= settings.daily_limit:
+                    if held is not None:   # no call left for the retry: keep the first reply
+                        accept(*held)
+                        return
                     raise AIError(
                         "daily_limit",
                         f"You've used today's {settings.daily_limit} Claude calls. The count resets at midnight; "
@@ -142,15 +154,29 @@ class AnalysisWorker:
                     result = validate_reply(reply.data)
                 except AIError as error:
                     finish_call(conn, call_id, error.kind)
+                    if held is not None:   # the retry failed: the first reply is still usable
+                        log.warning("Analysis %s: retry failed (%s), keeping the first reply", analysis_id, error.kind)
+                        accept(*held)
+                        return
                     if error.kind == "invalid_reply" and attempt < MAX_ATTEMPTS and not cancel.is_set():
                         log.warning("Analysis %s: invalid reply, retrying once", analysis_id)
                         last_error = error
                         continue
                     raise
                 finish_call(conn, call_id, "ok")
-                store_reply(conn, analysis_id, result, reply.raw_output)
-                finish_analysis(conn, analysis_id)  # score, tailored CV lines, fact checks
-                mark_done(conn, analysis_id)        # last, so "done" always comes with results
+
+                # Fix what code can (a missing role or project, an empty heading), then check the hard rules.
+                result, repairs = repair_reply(result, facts)
+                failures = check_reply(result, facts, result.job.title or job.title or "")
+                if repairs:
+                    log.info("Analysis %s repaired: %s", analysis_id, "; ".join(repairs))
+                if failures and attempt < MAX_ATTEMPTS and not cancel.is_set():
+                    log.warning("Analysis %s broke %s CV rule(s), retrying once", analysis_id, len(failures))
+                    held = (result, reply.raw_output)
+                    prompt = with_failures(prompt, failures)
+                    continue
+                # Whatever still fails is shown on the Job screen, not hidden.
+                accept(result, reply.raw_output)
                 return
             raise last_error or AIError("failed", "No reply.")
         except AIError as error:

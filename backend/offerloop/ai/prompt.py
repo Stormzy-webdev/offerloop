@@ -11,13 +11,14 @@ a test checks they never appear (see test_prompt.py).
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
-from ..config import banned_words
+from ..config import PersonalRules, banned_words
 from ..cv.facts import FactSet
 from .engine import Prompt
 from .schema import reply_json_schema
 
-PROMPT_VERSION = "7"  # 7: generic degree example. 6: one profile item in one voice, positive degree wording, every project included. 5: 5: questions already answered are listed, never asked again. 4: bullets never repeat headings; coding and deployment bullets are kept. 3: cover note. 2: the user's CV tailoring rules (duties, headline, profile, skills, length)
+PROMPT_VERSION = "8"  # 8: one-shot rules (content and structure), PREFERENCES, retry on broken rules. Older versions: see git log
 
 SYSTEM_PROMPT = """\
 You help one job seeker decide whether to apply for a job and tailor their CV to it.
@@ -51,40 +52,44 @@ in the posting's words, shortened. Duties count too, not just requirements.
   projects or jobs), add a yes/no question to ask_user instead of assuming. Never ask anything listed
   under ALREADY ANSWERED, in any wording, and never ask about something a fact already covers.
 
-Tailored CV rules. These are checked by code, and lines that break them are blocked:
-- Only facts. You may choose, reorder, shorten and reword facts. Never invent a skill, number, tool,
-  employer, title or experience.
+Tailored CV rules. Code checks them after you reply, and a reply that breaks them is sent back to
+you once to fix. The CV is for a recruiter: plain, specific and true.
+
+CONTENT
+- Only facts. Use only the CANDIDATE FACTS. Never invent a skill, number, tool, employer, title or
+  experience. Anything the posting asks for that the facts do not show is a gap in your requirements
+  list. It never goes on the CV.
 - Every line lists in fact_ids every fact key it uses. Any number, technology, employer, job title
-  or date in the line must appear in those facts. Keep the numbers when you reword a bullet.
-- Headline: the posting's exact job title, then 2 or 3 of its main skills that the facts show,
-  for example: Junior Full Stack Developer, React, Python, FastAPI. If the title itself names a
-  technology the facts do not show, leave that word out of the title rather than claim it.
-- Profile: exactly ONE item in the profile section, about 50 to 60 words (3 lines on the page), on what
-  the candidate brings to this specific role. One voice throughout, with no first person (no I, my, me):
-  for example "Full-stack developer who builds ...". If they miss a hard requirement, say positively what
-  they have instead, for example "Degree in biology, with software skills built through a bootcamp
-  and tested, deployed projects". Never write what they are not or lack (no "not computer science").
-- Reword bullets with the posting's own words wherever they truthfully describe the same thing
-  (for example proof-of-concept, documentation, third-party APIs).
-- Every job in experience shows at least one thing the candidate built or coded, not only what
-  they supported, whenever the facts for that job contain one.
-- Skills: the posting's keywords first. Leave out skills this job does not care about. For a junior
-  role keep the list short: 2 to 4 skill groups.
-- Projects: include every project that has bullets in the facts; code leaves out the least relevant
-  bullets if the CV runs past two pages, so do not drop a project yourself. project_order puts the
-  project closest to the company's product or domain first, and the strongest ones next.
-- If the posting mentions AI-assisted development or AI coding tools, mention building with
-  Claude Code, but only if a fact says so; otherwise add it to ask_user.
-- Plain, natural, specific writing. No buzzwords. Never use these words: {banned}.
+  or date in the line must appear in those facts. Keep every number when you reword a bullet.
+- Headline: the posting's exact job title, then an en dash, then 2 or 3 of the posting's main skills
+  that the facts show. Example: Junior Full Stack Developer – React, Python and FastAPI. If the title
+  itself names a technology the facts do not show, leave that word out of the title.
+- Profile: ONE item, at most 4 lines (about 60 words), in one voice with no first person (no I, my, me),
+  on what the candidate brings to THIS role. If a hard requirement such as a computer science degree is
+  missing, say positively what they have instead. Use their DEGREE SENTENCE from PREFERENCES if there is
+  one, otherwise something like "Degree in biology, with software skills built through a bootcamp and
+  tested, deployed projects". Never write what they lack (no "not computer science").
+- Duties count as much as requirements. Where the facts support a duty (demos, documentation,
+  AI-assisted development, third-party APIs), make it visible in the CV.
+- If the posting mentions AI tools or AI-assisted development, name Claude Code in a skills line and in
+  the profile, but only if a fact says the candidate uses it; otherwise add a question to ask_user.
+- Use the posting's own words wherever they truthfully describe the same thing as a fact.
+
+STRUCTURE
+- Never drop a job or project that has bullets in the facts. Reorder them instead: the one closest to
+  the company's product or domain first. Follow PREFERENCES for projects to keep near the top.
+- Never leave out a job's coding bullet. Every job shows something the candidate built or coded.
+  Keep bullets about deployment, hosting, logging, monitoring and cloud work too.
+- Every project has at least one bullet. No heading with nothing under it.
+- A bullet is only the achievement. Never start it with, or include, the job title, employer, project
+  name, dates or stack: the CV prints those in the heading above the bullets.
+- No nested sub-bullets. Each bullet is one idea that makes sense on its own.
+- Skills: the posting's keywords first. Leave out skills this job does not care about. At most 4 lines.
+- Length: at most two A4 pages, and no half-empty last page. Code trims the least relevant bullets to
+  fit (following PREFERENCES), so do not drop anything yourself to save space.
 - Sections, in this order: profile, skills, experience, projects, education, additional.
-  Experience lines are bullets from the jobs (fact_ids include the bullet keys).
-  A bullet is only the achievement. Never start it with, or include, the job title, employer,
-  project name, dates or stack: the CV prints those in the heading above the bullets.
-- Keep every bullet that shows something the candidate built, coded or programmed, and any bullet
-  about deployment, hosting, logging, monitoring or cloud work. Drop other, less relevant bullets first.
-  Projects follow project_order.
-- Length: at most two A4 pages, and no half-empty last page. Aim for one full page or two full pages;
-  choose how many bullets to keep with that in mind.
+  Experience lines are bullets from the jobs (fact_ids include the bullet keys). Projects follow project_order.
+- Plain, natural, specific writing. No buzzwords. Never use these words: {banned}.
 - reason: for every changed line, say in one short sentence what changed and which part of the
   posting it answers. These reasons are the list of changes shown to the candidate.
 - relevance_order lists the bullet and project keys you used, most relevant to this job first.
@@ -109,7 +114,8 @@ def _compact_facts(facts: FactSet) -> list[dict]:
     return out
 
 
-def build_prompt(job_text: str, facts: FactSet, model: str, answered: list[tuple[str, str]] | None = None) -> Prompt:
+def build_prompt(job_text: str, facts: FactSet, model: str, answered: list[tuple[str, str]] | None = None,
+                 personal: PersonalRules | None = None) -> Prompt:
     """Only approved facts go to Claude. Contact details are never sent: they aren't needed."""
     system = SYSTEM_PROMPT.format(banned=", ".join(banned_words()))
     facts_json = json.dumps(_compact_facts(facts.approved()), ensure_ascii=False, indent=1)
@@ -127,7 +133,27 @@ def build_prompt(job_text: str, facts: FactSet, model: str, answered: list[tuple
         # Questions the candidate already answered: a "yes" is now a fact, a "no" means they don't have it.
         lines = "\n".join(f"- {question} -> {answer}" for question, answer in answered)
         user += f"\nALREADY ANSWERED (do not ask these again, in any wording):\n{lines}\n"
+    if personal and (personal.degree_sentence or personal.keep_near_top):
+        # The candidate's own rules (private/cv_rules.toml). They go in the user block, never in this file.
+        user += "\nPREFERENCES (from the candidate):\n"
+        if personal.degree_sentence:
+            user += f"- DEGREE SENTENCE (use it in the profile when a degree is missing): {personal.degree_sentence}\n"
+        if personal.keep_near_top:
+            user += f"- Keep these projects near the top for AI or support roles: {', '.join(personal.keep_near_top)}\n"
+        if personal.never_trim or personal.trim_first:
+            user += "- Code trims bullets to fit two pages: it never cuts " + (", ".join(personal.never_trim) or "none") + \
+                    " and cuts " + (", ".join(personal.trim_first) or "the least relevant") + " first.\n"
     return Prompt(system=system, user=user, schema=reply_json_schema(), model=model)
+
+
+def with_failures(prompt: Prompt, failures: list[str]) -> Prompt:
+    """The same prompt plus the rules the first reply broke, for the one retry."""
+    notes = "\n".join(f"- {failure}" for failure in failures)
+    user = prompt.user + (
+        "\nYOUR PREVIOUS REPLY BROKE THESE RULES. Fix every one of them and reply with the complete corrected JSON:\n"
+        f"{notes}\n"
+    )
+    return replace(prompt, user=user)
 
 
 def manual_prompt_text(prompt: Prompt) -> str:

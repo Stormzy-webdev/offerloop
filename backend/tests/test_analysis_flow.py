@@ -206,7 +206,8 @@ def test_analyse_without_facts_explains_what_to_do(make_client):
 # ---- 1d: what the Job screen gets after an analysis -------------------------
 
 def analysed_job(make_client, reply: dict | None = None, text: str = "Junior Developer at Acme. Posted 2 days ago."):
-    client = make_client(FakeEngine([reply or valid_reply()]))
+    # Twice: a reply that breaks a CV rule (e.g. a number your facts lack) is sent back once.
+    client = make_client(FakeEngine([reply or valid_reply(), reply or valid_reply()]))
     job_id = new_job(client, text)
     wait_for(client, client.post(f"/api/jobs/{job_id}/analyse").json()["id"])
     return client, job_id, client.get(f"/api/jobs/{job_id}").json()
@@ -244,7 +245,8 @@ def test_lines_are_fact_checked_and_unchanged_ones_preaccepted(make_client):
         ("Built a Kubernetes platform for 400 dispatchers", ["job.lantern.b1"], "reworded"),
     )
     _, _, view = analysed_job(make_client, reply)
-    lines = view["tailored"]["lines"]
+    # Only the experience lines: code also adds the projects back, as accepted lines of their own.
+    lines = [ln for ln in view["tailored"]["lines"] if ln["section"] == "experience"]
     assert [ln["state"] for ln in lines] == ["accepted", "proposed", "proposed"]
     assert [ln["check"]["ok"] for ln in lines] == [True, True, False]
     assert lines[1]["original_text"].startswith("Built a React dashboard that 40")
@@ -262,7 +264,7 @@ def test_line_actions(make_client):
     assert client.patch(f"/api/tailored/{tid}/lines/l2", json={"action": "accept"}).status_code == 409
     result = client.post(f"/api/tailored/{tid}/accept-all").json()
     assert result["left_blocked"] == 1
-    assert [ln["state"] for ln in result["tailored"]["lines"]] == ["accepted", "proposed"]
+    assert [ln["state"] for ln in result["tailored"]["lines"] if ln["section"] == "experience"] == ["accepted", "proposed"]
 
     # Editing re-runs the check; a passing edit can then be used.
     edited = client.patch(f"/api/tailored/{tid}/lines/l2", json={"action": "edit", "text": "Built a React dashboard used daily"}).json()
@@ -444,7 +446,7 @@ def test_left_out_bullets_can_be_added_back_and_removed(make_client):
     client, job_id, view = analysed_job(make_client, with_lines(("Built a React dashboard used daily", ["job.lantern.b1"], "reworded")))
     left = {item["key"]: item for item in view["left_out"]}
     assert {"job.lantern.b2", "job.lantern.b3"} <= set(left)       # the job's other bullets
-    assert left["proj.weather.b1"]["owner_in_cv"] is False           # a whole missing project is offered too
+    assert "proj.weather.b1" not in left                             # code added the missing projects back (never drop a project)
     assert left["job.lantern.b2"]["owner_in_cv"] is True
 
     tid = view["tailored"]["id"]
