@@ -295,7 +295,8 @@ def test_the_rules_are_in_the_prompt_and_personal_ones_are_not_in_the_shared_tex
     prompt = build_prompt(ADVERT, FACTS, "sonnet", None, PersonalRules(
         degree_sentence="Degree in Biology, with software skills built through the bootcamp.", keep_near_top=["proj.helpdesk"]))
     for phrase in ("exact job title", "No nested sub-bullets", "Every project has at least one bullet", "Never drop a job or project",
-                   "at most 4 lines", "no first person", "name Claude Code"):
+                   "at most 4 lines", "no first person", "name Claude Code",
+                   "a skills fact (a key starting with skill.) counts", "fold it into the parent"):
         assert phrase in prompt.system, phrase
     assert "Degree in Biology" in prompt.user and "proj.helpdesk" in prompt.user
     assert "Degree in Biology" not in prompt.system                           # your own rules stay out of the shared prompt

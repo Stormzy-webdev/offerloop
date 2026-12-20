@@ -18,7 +18,7 @@ from ..cv.facts import FactSet
 from .engine import Prompt
 from .schema import reply_json_schema
 
-PROMPT_VERSION = "8"  # 8: one-shot rules (content and structure), PREFERENCES, retry on broken rules. Older versions: see git log
+PROMPT_VERSION = "9"  # 9: fact_ids must include skill facts for profile and skills lines, sub-points fold or stand alone. 8: one-shot rules (content and structure), PREFERENCES, retry on broken rules. Older versions: see git log
 
 SYSTEM_PROMPT = """\
 You help one job seeker decide whether to apply for a job and tailor their CV to it.
@@ -61,6 +61,8 @@ CONTENT
   list. It never goes on the CV.
 - Every line lists in fact_ids every fact key it uses. Any number, technology, employer, job title
   or date in the line must appear in those facts. Keep every number when you reword a bullet.
+  This includes the profile, headline and skills lines: a technology named there must come from a fact you list,
+  and a skills fact (a key starting with skill.) counts, so list it. Check each technology word against fact_ids.
 - Headline: the posting's exact job title, then an en dash, then 2 or 3 of the posting's main skills
   that the facts show. Example: Junior Full Stack Developer – React, Python and FastAPI. If the title
   itself names a technology the facts do not show, leave that word out of the title.
@@ -83,7 +85,9 @@ STRUCTURE
 - Every project has at least one bullet. No heading with nothing under it.
 - A bullet is only the achievement. Never start it with, or include, the job title, employer, project
   name, dates or stack: the CV prints those in the heading above the bullets.
-- No nested sub-bullets. Each bullet is one idea that makes sense on its own.
+- No nested sub-bullets. Each bullet is one idea that makes sense on its own. A fact with a parent is a
+  sub-point of that parent bullet: either fold it into the parent's line (list both keys), or reword it so it
+  names its own subject and stands alone. Never write a sub-point as a continuation of the line above.
 - Skills: the posting's keywords first. Leave out skills this job does not care about. At most 4 lines.
 - Length: at most two A4 pages, and no half-empty last page. Code trims the least relevant bullets to
   fit (following PREFERENCES), so do not drop anything yourself to save space.
