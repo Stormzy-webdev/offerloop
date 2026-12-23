@@ -325,9 +325,9 @@ button.big {
   gap: var(--space-4);
 }
 .score-total {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: var(--text-display);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   letter-spacing: -0.04em;
 }

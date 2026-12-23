@@ -71,9 +71,21 @@ a {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
+  font-family: var(--font);
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+/* The serif is for page titles and the big numbers only. */
+h1,
+.stat-number,
+.score-big {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-size: 2.25rem;
+  line-height: 1.15;
 }
 
 /* Small uppercase label above a group, e.g. FIT or GAPS. */

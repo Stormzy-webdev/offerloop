@@ -23,6 +23,12 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader/Newsreader-Variable.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
 /* Lato stays: the CV PDF and its on-screen page use it. */
 @font-face {
   font-family: "Lato";
@@ -56,15 +62,15 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #15171b;
-  --surface: #1c1f24;
-  --surface-raised: #262a31;
-  --border: #33373f;
-  --text: #eceae5;
-  --text-muted: #a5a8b0;
-  --data: #d9d7d2;             /* score bars */
-  --accent: #8ea1ff;           /* links, focus, current item */
-  --accent-strong: #4a66e8;    /* filled primary buttons */
+  --bg: #16140f;
+  --surface: #1e1b15;
+  --surface-raised: #29251d;
+  --border: #3a352a;
+  --text: #efe9dc;
+  --text-muted: #b3ab99;
+  --data: #ddd6c6;             /* score bars */
+  --accent: #8fb0ea;           /* links, focus, current item */
+  --accent-strong: #2f5aa8;    /* filled primary buttons */
   --accent-contrast: #ffffff;  /* text on --accent-strong: 4.8 */
   --positive: #62c48e;
   --caution: #e2b04c;
@@ -74,15 +80,15 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f1ec;
-  --surface: #ffffff;
-  --surface-raised: #eae7e0;
-  --border: #dcd8cf;
-  --text: #17191e;
-  --text-muted: #5b5e66;
-  --data: #17191e;
-  --accent: #2d4fd6;
-  --accent-strong: #2d4fd6;
+  --bg: #f6f1e7;
+  --surface: #fffdf8;
+  --surface-raised: #ece5d6;
+  --border: #ddd3bf;
+  --text: #1d1a14;
+  --text-muted: #5e574a;
+  --data: #1d1a14;
+  --accent: #1f4690;
+  --accent-strong: #1f4690;
   --accent-contrast: #ffffff;  /* 6.6 */
   --positive: #1e6b45;
   --caution: #8a5300;
@@ -115,7 +121,7 @@
 }
 :root {
   --font: "Geist", system-ui, sans-serif;
-  --font-display: "Geist", system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;   /* page titles and big numbers only */
   --font-mono: "Geist Mono", ui-monospace, monospace; /* scores and counts */
   --font-paper: "Lato", system-ui, sans-serif;      /* the CV page */
   /* Type scale: seven sizes, no others (the paper CV page keeps its own, to match the PDF). */
