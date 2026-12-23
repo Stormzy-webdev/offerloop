@@ -122,6 +122,13 @@ export interface ClaudeStatus {
   message: string;
 }
 
+export interface BackupRow {
+  name: string;
+  made_at: string;
+  size_kb: number;
+  jobs: number | null;
+}
+
 export interface BackupInfo {
   latest: string | null;
   latest_at: string | null;
@@ -550,6 +557,9 @@ export const api = {
   heartbeat: () => request<SystemStatus>("/heartbeat", { method: "POST" }),
   quitApp: () => request<{ ok: boolean }>("/system/quit", { method: "POST" }),
   getBackups: () => request<BackupInfo>("/backups"),
+  listBackups: () => request<BackupRow[]>("/backups/list"),
+  restoreBackup: (name: string) =>
+    request<{ safety_copy: string }>(`/backups/${encodeURIComponent(name)}/restore`, { method: "POST", ...json({ confirm: "restore" }) }),
   backUpNow: () => request<BackupInfo>("/backups", { method: "POST" }),
 
   createJob: (rawText: string) =>

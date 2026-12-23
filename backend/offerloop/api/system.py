@@ -7,7 +7,7 @@ import threading
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
-from ..backup import BackupInfo, backup_info, make_backup
+from ..backup import BackupInfo, BackupRow, RestoreError, backup_info, list_backups, make_backup, restore
 
 router = APIRouter(prefix="/api", tags=["system"])
 
@@ -42,3 +42,26 @@ def quit_app(request: Request) -> dict:
     # Stop a moment later, so this reply still reaches the window.
     threading.Timer(0.5, lifecycle.quit).start()
     return {"ok": True}
+
+
+class RestoreRequest(BaseModel):
+    confirm: str
+
+
+@router.get("/backups/list")
+def read_backup_list(request: Request) -> list[BackupRow]:
+    return list_backups(request.app.state.paths)
+
+
+@router.post("/backups/{name}/restore")
+def restore_backup(name: str, body: RestoreRequest, request: Request) -> dict[str, str]:
+    """Replace everything with a backup. The body must say "restore", so it can't happen by accident."""
+    if body.confirm != "restore":
+        raise HTTPException(422, 'Send {"confirm": "restore"} to restore a backup.')
+    if request.app.state.worker.busy:
+        raise HTTPException(409, "Claude is working on a job. Wait for it to finish, or cancel it, then restore.")
+    try:
+        safety = restore(request.app.state.paths, name)
+    except RestoreError as error:
+        raise HTTPException(409, str(error)) from error
+    return {"safety_copy": safety.name}

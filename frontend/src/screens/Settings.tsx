@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type BackupInfo, type ClaudeStatus, type ModelChoice, type Settings as SettingsData, type Usage } from "../api/client";
+import { api, type BackupInfo, type BackupRow, type ClaudeStatus, type ModelChoice, type Settings as SettingsData, type Usage } from "../api/client";
 import { chooseTheme, currentTheme, THEME_EVENT, type Theme } from "../theme/theme";
 import "./Settings.css";
 
@@ -25,6 +25,8 @@ export function Settings() {
   const [stopped, setStopped] = useState(false);
   const [computerMessage, setComputerMessage] = useState<string | null>(null);
   const [backups, setBackups] = useState<BackupInfo | null>(null);
+  const [restoreList, setRestoreList] = useState<BackupRow[] | null>(null); // null while the list is closed
+  const [confirmRestore, setConfirmRestore] = useState<string | null>(null);
   const [theme, setTheme] = useState<Theme>(currentTheme());
   // Follow the top bar's switch too.
   useEffect(() => {
@@ -92,6 +94,28 @@ export function Settings() {
       setBackups(await api.backUpNow());
       setComputerMessage("Backup made.");
     } catch (e) {
+      setComputerMessage(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function openRestoreList() {
+    setRestoreList(null);
+    try {
+      setRestoreList(await api.listBackups());
+    } catch (e) {
+      setComputerMessage(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function restoreNow(name: string) {
+    try {
+      const { safety_copy } = await api.restoreBackup(name);
+      setConfirmRestore(null);
+      setComputerMessage(`Restored. What you had before is kept as ${safety_copy}. Reloading…`);
+      // Everything on screen is old now, so start again from a clean page.
+      window.setTimeout(() => window.location.assign("/"), 1500);
+    } catch (e) {
+      setConfirmRestore(null);
       setComputerMessage(e instanceof Error ? e.message : String(e));
     }
   }
@@ -235,8 +259,42 @@ export function Settings() {
               One is made each day you use Offerloop; the last 14 are kept in private\backups.
             </span>
           </span>
-          <button onClick={() => void backUpNow()}>Back up now</button>
+          <span className="button-row">
+            <button onClick={() => void openRestoreList()}>Restore…</button>
+            <button onClick={() => void backUpNow()}>Back up now</button>
+          </span>
         </div>
+        {restoreList && (
+          <div className="restore-list" role="region" aria-label="Restore from a backup">
+            {restoreList.length === 0 ? (
+              <p className="muted small">No backups yet.</p>
+            ) : (
+              <ul>
+                {restoreList.map((b) => (
+                  <li key={b.name}>
+                    <span>
+                      {new Date(b.made_at).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                      <span className="muted small"> · {b.jobs === null ? "can't be read" : `${b.jobs} ${b.jobs === 1 ? "job" : "jobs"}`} · {b.size_kb} KB</span>
+                      {b.name.startsWith("before-restore-") && <span className="muted small"> · kept before a restore</span>}
+                    </span>
+                    {confirmRestore === b.name ? (
+                      <span className="restore-confirm">
+                        <span className="small">
+                          This replaces everything in Offerloop with the copy from{" "}
+                          {new Date(b.made_at).toLocaleDateString("en-ZA", { day: "numeric", month: "short" })}. A copy of what you have now is kept first.
+                        </span>
+                        <button onClick={() => setConfirmRestore(null)}>Cancel</button>
+                        <button className="primary" onClick={() => void restoreNow(b.name)}>Restore</button>
+                      </span>
+                    ) : (
+                      <button disabled={b.jobs === null} onClick={() => setConfirmRestore(b.name)}>Restore</button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
         <div className="setting-row">
           <span className="setting-label">
             Export
