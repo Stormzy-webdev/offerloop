@@ -7,6 +7,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  position: relative; /* keeps visually hidden boxes inside this column, not stretching the whole page */
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -44,37 +45,72 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex-wrap: wrap;
   justify-content: end;
 }
-
+/* Facts about the posting: plain, read-only text. Buttons look like buttons; these don't. */
+.job-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+}
 .chip {
   font-size: var(--text-sm);
-  font-weight: 500;
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
   color: var(--text-muted);
   white-space: nowrap;
   cursor: default;
 }
 .chip.fresh-new {
   color: var(--positive);
-  background: var(--positive-tint);
-}
-.chip.fresh-recent {
-  color: var(--text);
 }
 .chip.fresh-old {
   color: var(--caution);
-  background: var(--caution-tint);
 }
 .chip.closing-soon {
   color: var(--accent);
-  background: var(--accent-tint);
 }
-.chip.closed {
+button.small-button {
+  min-height: 32px;
+  font-size: var(--text-sm);
+  padding: 0 var(--space-3);
+}
+button.icon-dots {
+  padding: 0 var(--space-2);
+  letter-spacing: 0.1em;
   color: var(--text-muted);
+}
+.more-menu {
+  position: relative;
+}
+.more-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-1));
+  z-index: 20;
+  min-width: 11rem;
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px color-mix(in srgb, black 25%, transparent);
+}
+.more-menu-list button.menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  min-height: 34px;
+  font-size: var(--text-sm);
+}
+.more-menu-list button.menu-item.danger:hover {
+  color: var(--negative);
+}
+.more-menu-list .delete-confirm {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
 }
 
 .job-edit {
@@ -113,28 +149,39 @@
 .steps {
   flex: none;
   display: flex;
-  gap: var(--space-2);
+  align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .steps li {
-  flex: 1;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
   color: var(--text-muted);
   font-size: var(--text-sm);
   white-space: nowrap;
 }
+/* The line that joins a step to the next one. */
+.steps li:not(:last-child) {
+  flex: 1;
+}
+.steps li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  min-width: var(--space-6);
+  margin: 0 var(--space-3);
+  background: var(--border);
+}
+.steps li.done:not(:last-child)::after {
+  background: color-mix(in srgb, var(--positive) 60%, var(--border));
+}
 .step-mark {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 1px solid var(--border);
   font-family: var(--font-mono);
@@ -149,8 +196,6 @@
   color: var(--positive);
 }
 .steps li.current {
-  border-color: var(--accent);
-  background: var(--accent-tint);
   color: var(--text);
   font-weight: 600;
 }

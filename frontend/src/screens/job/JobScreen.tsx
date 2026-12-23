@@ -22,10 +22,11 @@ import "./Job.css";
 function Steps({ view }: { view: JobView }) {
   const left = view.tailored?.lines.filter((line) => line.state === "proposed").length ?? 0;
   const applied = AFTER_APPLYING.some((s) => s.value === view.job.status);
+  // Once a job is applied for, every step is behind you, whatever was left to review.
   const steps = [
     { label: "Analysed", done: true },
-    { label: left > 0 ? `Review · ${left} left` : "Reviewed", done: left === 0 },
-    { label: view.export ? "PDF made" : "Make PDF", done: view.export !== null },
+    { label: left > 0 && !applied ? `Review · ${left} left` : "Reviewed", done: applied || left === 0 },
+    { label: view.export || applied ? "PDF made" : "Make PDF", done: applied || view.export !== null },
     { label: applied ? "Applied" : "Mark applied", done: applied },
   ];
   const current = steps.findIndex((step) => !step.done);

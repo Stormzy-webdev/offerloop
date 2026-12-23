@@ -29,6 +29,7 @@ a {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  overflow: hidden; /* only the screens inside scroll, never the whole window */
 }
 
 ::selection {

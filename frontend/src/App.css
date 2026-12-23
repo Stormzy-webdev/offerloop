@@ -5,7 +5,6 @@
   flex: none;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--space-6);
   padding: 0 var(--space-6);
   min-height: 56px;
@@ -23,6 +22,11 @@
 .topbar nav {
   display: flex;
   gap: var(--space-1);
+}
+.topbar,
+.topbar nav a,
+.topbar-end {
+  white-space: nowrap;
 }
 .topbar nav a {
   color: var(--text-muted);
@@ -44,7 +48,7 @@
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-2);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -59,7 +63,7 @@
 }
 .topbar-bar {
   display: inline-block;
-  width: 72px;
+  width: 48px;
   height: 4px;
   border-radius: var(--radius-sm);
   background: var(--border);
@@ -72,6 +76,52 @@
 }
 .topbar-bar span.met {
   background: var(--positive);
+}
+.status-group {
+  position: relative;
+}
+button.status-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-3);
+}
+.status-caret {
+  font-size: var(--text-xs);
+}
+/* On a narrow window keep just the numbers; the panel has the words. */
+@media (max-width: 1180px) {
+  .topbar {
+    gap: var(--space-4);
+  }
+  .topbar-word,
+  .topbar-bar {
+    display: none;
+  }
+  button.status-button {
+    gap: var(--space-3);
+  }
+}
+.status-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 30;
+  width: 20rem;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px color-mix(in srgb, black 25%, transparent);
+}
+.status-panel dt {
+  color: var(--text);
+}
+.status-panel dd {
+  margin: 0;
 }
 button.icon-button {
   display: inline-grid;

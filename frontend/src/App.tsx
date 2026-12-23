@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, type Summary, type Usage } from "./api/client";
 import { AnswerDrawer } from "./components/AnswerDrawer";
@@ -86,8 +86,6 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
     };
   }, []);
 
-  const goal = summary?.weekly_goal ?? 0;
-  const done = summary?.applied_this_week ?? 0;
   return (
     <>
     <header className="topbar">
@@ -105,26 +103,9 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
         <NavLink to="/settings">Settings</NavLink>
       </nav>
       <div className="topbar-end">
-        {summary && goal > 0 && (
-          <span className="topbar-stat" title="Applications marked applied since Monday">
-            This week <span className="num strong">{done} / {goal}</span>
-            <span className="topbar-bar" aria-hidden="true">
-              <span style={{ width: `${Math.min(done / goal, 1) * 100}%` }} className={done >= goal ? "met" : ""} />
-            </span>
-          </span>
-        )}
-        {summary && summary.message_goal > 0 && (
-          <span className="topbar-stat" title="Messages you sent since Monday, logged with Message sent on a job">
-            Messages <span className="num strong">{summary.messages_this_week} / {summary.message_goal}</span>
-          </span>
-        )}
-        {usage && (
-          <span className="topbar-stat" title="Claude calls today; resets at midnight">
-            Claude <span className="num strong">{usage.used_today} / {usage.limit}</span> today
-          </span>
-        )}
-        <button className="quiet" onClick={() => setAnswersOpen(true)} title="Saved answers to common application questions">
-          Answers
+        <StatusGroup summary={summary} usage={usage} />
+        <button className="icon-button" onClick={() => setAnswersOpen(true)} aria-label="Answers" title="Answers: your saved replies to common application questions">
+          <AnswersIcon />
         </button>
         <button
           className="icon-button"
@@ -142,6 +123,73 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
   );
 }
 
+/**
+ * One compact button with this week's applications and today's Claude calls. It opens a small
+ * panel with the detail: the week, messages (only if you set a goal) and the daily call limit.
+ */
+function StatusGroup({ summary, usage }: { summary: Summary | null; usage: Usage | null }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  if (!summary && !usage) return null;
+
+  const goal = summary?.weekly_goal ?? 0;
+  const done = summary?.applied_this_week ?? 0;
+  return (
+    <div className="status-group" ref={box}>
+      <button className="quiet status-button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" title="This week and today's Claude calls">
+        {goal > 0 && (
+          <span className="topbar-stat">
+            <span className="num strong">{done} / {goal}</span> <span className="topbar-word">this week</span>
+            <span className="topbar-bar" aria-hidden="true">
+              <span style={{ width: `${Math.min(done / goal, 1) * 100}%` }} className={done >= goal ? "met" : ""} />
+            </span>
+          </span>
+        )}
+        {usage && (
+          <span className="topbar-stat">
+            <span className="num strong">{usage.used_today} / {usage.limit}</span> <span className="topbar-word">Claude</span>
+          </span>
+        )}
+        <span aria-hidden="true" className="status-caret">▾</span>
+      </button>
+      {open && (
+        <dl className="status-panel">
+          {goal > 0 && (
+            <div>
+              <dt>Applications this week</dt>
+              <dd><span className="num strong">{done} / {goal}</span> marked applied since Monday</dd>
+            </div>
+          )}
+          {summary && summary.message_goal > 0 && (
+            <div>
+              <dt>Messages this week</dt>
+              <dd><span className="num strong">{summary.messages_this_week} / {summary.message_goal}</span> logged with Message sent</dd>
+            </div>
+          )}
+          {usage && (
+            <div>
+              <dt>Claude calls today</dt>
+              <dd><span className="num strong">{usage.used_today} / {usage.limit}</span> used, resets at midnight</dd>
+            </div>
+          )}
+        </dl>
+      )}
+    </div>
+  );
+}
+
 /** The app icon, drawn small: a loop that isn't quite closed, finished by a dot. */
 function BrandMark() {
   return (
@@ -149,6 +197,14 @@ function BrandMark() {
       <rect width="24" height="24" rx="6" fill="var(--accent-strong)" />
       <path d="M17 7.5A6 6 0 1 0 18 12" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
       <circle cx="17.6" cy="7.2" r="1.9" fill="#fff" />
+    </svg>
+  );
+}
+
+function AnswersIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z" />
     </svg>
   );
 }
