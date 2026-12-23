@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { api, type BankAnswer } from "../api/client";
+import { answerHint } from "./answerHints";
 import "./AnswerDrawer.css";
 
 /**
@@ -89,7 +90,7 @@ function AnswerItem({ answer, onDelete }: { answer: BankAnswer; onDelete: () => 
         value={text}
         rows={3}
         maxLength={5000}
-        placeholder="Fill this in once and copy it from any screen."
+        placeholder={answerHint(answer.question)}
         onChange={(event) => setText(event.target.value)}
         onBlur={() => void save()}
       />
