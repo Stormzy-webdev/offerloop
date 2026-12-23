@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { showDateChips } from "./dateChips";
 import { api, type EditableJobField, type FreshnessInfo, type JobView } from "../../api/client";
 import { DeleteJob } from "./DeleteJob";
 
@@ -80,8 +81,8 @@ export function JobHeader({ view, onEdited, onDeleted }: { view: JobView; onEdit
         <h1>{job.title || "Untitled job"}</h1>
       </div>
       <div className="job-head-side">
-        <FreshnessChip info={freshness} userSet={job.user_edits.includes("date_posted")} />
-        {freshness.closing_in_days !== null && <ClosingChip days={freshness.closing_in_days} />}
+        {showDateChips(job.status) && <FreshnessChip info={freshness} userSet={job.user_edits.includes("date_posted")} />}
+        {showDateChips(job.status) && freshness.closing_in_days !== null && <ClosingChip days={freshness.closing_in_days} />}
         <button className="quiet" onClick={() => setShowAdvert(!showAdvert)} aria-expanded={showAdvert}>
           {showAdvert ? "Hide advert" : "Show advert"}
         </button>
