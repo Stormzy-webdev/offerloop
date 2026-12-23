@@ -73,17 +73,17 @@ export function TrackingBar({ job, onChanged }: { job: Job; onChanged: () => Pro
       )}
       {followUpDue && (
         <span className="tracking-due">
-          <strong>Time to follow up.</strong> Send a short check-in yourself, then
+          <strong>Follow-up due.</strong>
           <button
             className="quiet"
             onClick={() => void navigator.clipboard.writeText(followUpMessage(job)).then(() => setCopied(true))}
             title={followUpMessage(job)}
           >
-            {copied ? "Message copied" : "Copy a message"}
+            {copied ? "Message copied" : "Copy message"}
           </button>
-          <button className="primary" disabled={busy} onClick={() => run(() => api.followUp(job.id, "done"))}>Done</button>
-          <button className="quiet" disabled={busy} onClick={() => run(() => api.followUp(job.id, "snooze"))} title="Remind me in 3 days">
-            Later
+          <button className="primary" disabled={busy} onClick={() => run(() => api.followUp(job.id, "done"))}>Mark done</button>
+          <button className="quiet" disabled={busy} onClick={() => run(() => api.followUp(job.id, "snooze"))} title="Ask again in 3 days">
+            Remind me in 3 days
           </button>
         </span>
       )}
