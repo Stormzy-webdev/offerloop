@@ -13,5 +13,5 @@ INSERT INTO answers (question, position) VALUES
     ('Salary expectation', 2),
     ('Location and transport', 3),
     ('Why this role?', 4),
-    ('Why are you moving from 3D and VR into software?', 5),
+    ('Why are you moving into software?', 5),
     ('Your strongest project', 6);

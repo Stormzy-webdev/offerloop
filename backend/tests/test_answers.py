@@ -26,3 +26,23 @@ def test_limits(client):
     assert client.put(f"/api/answers/{first['id']}", json={"text": "x" * 5001}).status_code == 422
     assert client.post("/api/answers", json={"question": "   "}).status_code == 422
     assert client.put("/api/answers/9999", json={"text": "hi"}).status_code == 404
+
+
+def test_seed_wording_is_generic(client):
+    questions = [a["question"] for a in client.get("/api/answers").json()]
+    assert "Why are you moving into software?" in questions
+    assert not any("moving from" in q for q in questions)
+
+
+def test_migration_0005_renames_old_wording(tmp_path):
+    """A database seeded before the wording change gets the generic question."""
+    import sqlite3
+    from offerloop import db
+
+    conn = sqlite3.connect(tmp_path / "old.db")
+    db.migrate(conn)
+    conn.execute("UPDATE answers SET question = 'Why are you moving from games into software?' WHERE position = 5")
+    conn.execute("DELETE FROM schema_migrations WHERE version = 5")
+    conn.commit()
+    db.migrate(conn)
+    assert conn.execute("SELECT question FROM answers WHERE position = 5").fetchone()[0] == "Why are you moving into software?"
