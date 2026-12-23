@@ -17,7 +17,7 @@ def test_finds_a_careers_page_and_skips_other_links():
 
 
 def test_no_job_link_gives_empty():
-    assert find_advert_link("Email jobs@fictional.example or visit https://fictional.example/about") == ""
+    assert find_advert_link("Email jobs@example.com or visit https://fictional.example/about") == ""
 
 
 def test_only_web_links_are_accepted():
