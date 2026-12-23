@@ -65,7 +65,7 @@ button.rail-tab.active {
   font-size: var(--text-xs);
 }
 .rail-tab.alert .rail-tab-count {
-  color: var(--negative);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -150,7 +150,7 @@ button.rail-tab.active {
 
 .accent-text { color: var(--accent); font-weight: 500; }
 .positive-text { color: var(--positive); font-weight: 500; }
-.caution-text { color: var(--caution); font-weight: 500; }
+.caution-text { color: var(--accent); font-weight: 500; }
 
 .jobs-main {
   min-width: 0;

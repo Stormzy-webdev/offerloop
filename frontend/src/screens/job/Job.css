@@ -65,14 +65,16 @@
 .chip.fresh-recent {
   color: var(--text);
 }
-.chip.fresh-old,
-.chip.closing-soon {
+.chip.fresh-old {
   color: var(--caution);
   background: var(--caution-tint);
 }
+.chip.closing-soon {
+  color: var(--accent);
+  background: var(--accent-tint);
+}
 .chip.closed {
-  color: var(--negative);
-  background: var(--negative-tint);
+  color: var(--text-muted);
 }
 
 .job-edit {

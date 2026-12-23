@@ -161,7 +161,7 @@ function Stats({ summary }: { summary: Summary }) {
       <div className="card stat">
         <dt>To do</dt>
         <dd className="stat-number num">{summary.to_do}</dd>
-        {summary.closing_soon > 0 && <dd className="stat-note caution-text">{summary.closing_soon} closing soon</dd>}
+        {summary.closing_soon > 0 && <dd className="stat-note caution-text">{summary.closing_soon} closing in the next few days</dd>}
       </div>
       <div className="card stat">
         <dt>Heard back</dt>
