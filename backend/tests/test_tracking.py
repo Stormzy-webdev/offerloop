@@ -47,6 +47,22 @@ def test_statuses_follow_the_rules(client, paths):
         assert conn.execute("SELECT COUNT(*) FROM events WHERE job_id = ? AND type = 'status'", (job,)).fetchone()[0] == 3
 
 
+def test_undoing_a_move_out_of_applied_restores_the_follow_up_date(client, paths):
+    job = _job(client)
+    _mark_applied(paths, job, follow_up_in=5)
+    before = client.get(f"/api/jobs/{job}").json()["job"]["follow_up_on"]
+    assert before
+    moved = client.put(f"/api/jobs/{job}/status", json={"status": "replied"}).json()
+    assert moved["follow_up_on"] is None
+    # Undo: back to applied with the old date.
+    back = client.put(f"/api/jobs/{job}/status", json={"status": "applied", "restore_follow_up_on": before}).json()
+    assert back["status"] == "applied" and back["follow_up_on"] == before
+    # A made-up date is refused.
+    client.put(f"/api/jobs/{job}/status", json={"status": "replied"})
+    bad = client.put(f"/api/jobs/{job}/status", json={"status": "applied", "restore_follow_up_on": "soon"})
+    assert bad.status_code == 409
+
+
 def test_follow_ups_show_when_due_and_can_be_done_or_snoozed(client, paths):
     due, later = _job(client), _job(client)
     _mark_applied(paths, due, days_ago=8, follow_up_in=-1)

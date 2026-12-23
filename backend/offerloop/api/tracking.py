@@ -17,6 +17,8 @@ router = APIRouter(prefix="/api", tags=["tracking"])
 
 class StatusChange(BaseModel):
     status: Status
+    # Only for Undo on the Pipeline: the follow-up date a job had before it was moved.
+    restore_follow_up_on: str | None = None
 
 
 class FollowUpAction(BaseModel):
@@ -31,7 +33,7 @@ def read_summary(conn: sqlite3.Connection = Depends(get_db)) -> Summary:
 @router.put("/jobs/{job_id}/status")
 def change_status(job_id: int, body: StatusChange, conn: sqlite3.Connection = Depends(get_db)) -> Job:
     try:
-        return set_status(conn, job_id, body.status)
+        return set_status(conn, job_id, body.status, body.restore_follow_up_on)
     except TrackingError as error:
         raise HTTPException(409, str(error)) from error
 

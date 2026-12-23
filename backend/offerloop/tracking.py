@@ -61,7 +61,7 @@ def closes_in_days(job: Job, on: date | None = None) -> int | None:
 
 
 # ---- changing a job ---------------------------------------------------------------
-def set_status(conn: sqlite3.Connection, job_id: int, new: Status) -> Job:
+def set_status(conn: sqlite3.Connection, job_id: int, new: Status, restore_follow_up_on: str | None = None) -> Job:
     job = get_job(conn, job_id)
     if job is None:
         raise TrackingError("Job not found.")
@@ -78,6 +78,12 @@ def set_status(conn: sqlite3.Connection, job_id: int, new: Status) -> Job:
 
     # Once they've answered (or it's over), there's nothing to follow up.
     follow_up = job.follow_up_on if new == "applied" else None
+    # Undoing a move back to Applied puts the follow-up date back the way it was.
+    if new == "applied" and follow_up is None and restore_follow_up_on:
+        try:
+            follow_up = date.fromisoformat(restore_follow_up_on).isoformat()
+        except ValueError:
+            raise TrackingError("That follow-up date isn't a date.") from None
     conn.execute("UPDATE jobs SET status = ?, follow_up_on = ? WHERE id = ?", (new, follow_up, job_id))
     conn.commit()
     record_event(conn, job_id, "status", {"from": old, "to": new})

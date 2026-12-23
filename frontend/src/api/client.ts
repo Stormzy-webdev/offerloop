@@ -609,8 +609,9 @@ export const api = {
   openExportsFolder: () => request<{ ok: boolean }>("/exports/open-folder", { method: "POST" }),
   markApplied: (jobId: number) => request<Job>(`/jobs/${jobId}/applied`, { method: "POST" }),
   undoApplied: (jobId: number) => request<Job>(`/jobs/${jobId}/applied`, { method: "DELETE" }),
-  setStatus: (jobId: number, status: JobStatus) =>
-    request<Job>(`/jobs/${jobId}/status`, { method: "PUT", ...json({ status }) }),
+  /** `restoreFollowUpOn` is only for Undo: it puts back the follow-up date a job had in Applied. */
+  setStatus: (jobId: number, status: JobStatus, restoreFollowUpOn?: string | null) =>
+    request<Job>(`/jobs/${jobId}/status`, { method: "PUT", ...json({ status, restore_follow_up_on: restoreFollowUpOn ?? null }) }),
   followUp: (jobId: number, action: "done" | "snooze") =>
     request<Job>(`/jobs/${jobId}/follow-up`, { method: "POST", ...json({ action }) }),
   getSummary: () => request<Summary>("/summary"),

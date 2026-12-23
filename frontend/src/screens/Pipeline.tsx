@@ -45,6 +45,10 @@ export function Pipeline() {
   const [message, setMessage] = useState("");
   const [asking, setAsking] = useState<JobListItem | null>(null); // a job waiting for its closing reason
   const [dragging, setDragging] = useState<number | null>(null);
+  // The last move, offered as "Undo" for a few seconds.
+  const [undo, setUndo] = useState<{ item: JobListItem; text: string } | null>(null);
+  const undoTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(undoTimer.current), []);
 
   const load = useCallback(() => {
     api.listJobs().then(setJobs).catch(() => setMessage("Couldn't load your jobs."));
@@ -57,8 +61,26 @@ export function Pipeline() {
       await api.setStatus(item.job.id, status);
       load();
       announceChange();
+      setUndo({ item, text: `Moved ${item.job.title || "the job"} to ${STATUS_LABEL[status]}.` });
+      window.clearTimeout(undoTimer.current);
+      undoTimer.current = window.setTimeout(() => setUndo(null), 8000);
     } catch (failure) {
       setMessage(failure instanceof Error ? failure.message : "Couldn't move that job.");
+    }
+  }
+
+  async function undoMove() {
+    if (!undo) return;
+    const { item } = undo;
+    setUndo(null);
+    window.clearTimeout(undoTimer.current);
+    try {
+      // Moving out of Applied clears the follow-up date, so send the old one back.
+      await api.setStatus(item.job.id, item.job.status, item.job.follow_up_on);
+      load();
+      announceChange();
+    } catch (failure) {
+      setMessage(failure instanceof Error ? failure.message : "Couldn't undo that.");
     }
   }
 
@@ -116,6 +138,13 @@ export function Pipeline() {
           );
         })}
       </div>
+
+      {undo && (
+        <div className="undo-toast" role="status">
+          <span>{undo.text}</span>
+          <button onClick={() => void undoMove()}>Undo</button>
+        </div>
+      )}
 
       {asking && (
         <div className="reason" role="alertdialog" aria-label="Why is it closed?">
