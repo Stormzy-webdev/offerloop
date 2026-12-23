@@ -11,6 +11,8 @@ every line against the facts in my own Master CV before anything can end up in a
 
 It's built with Python, FastAPI, SQLite, React and TypeScript, and I used Claude Code to build it.
 
+It's a portfolio project, made for one person on Windows. The screenshots and demo data use an invented person and invented jobs.
+
 ![Home screen](docs/screenshots/home.png)
 
 ![A job: score, gaps and the tailored CV with tracked changes](docs/screenshots/job.png)

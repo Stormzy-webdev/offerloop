@@ -8,8 +8,8 @@ web
 
 ## Users
 
-- **Primary: the owner, a junior full-stack developer in South Africa looking for work.** Uses Offerloop daily on a Windows PC, on a 1920-wide desktop monitor, in its own app window (Edge/Chrome app mode). Copies job adverts from LinkedIn and PNet and decides which to apply for, tailors the CV for each one, and tracks every application.
-- **Secondary: hiring managers and recruiters** who see it as a portfolio piece through a static demo with a fictional person (Phase 5). They skim for a couple of minutes and should understand what it does and why it can be trusted.
+- **Primary: the owner, a junior full-stack developer in South Africa looking for work.** Uses Offerloop daily on a Windows PC, on a 1920-wide desktop monitor, in its own app window. Copies job adverts from LinkedIn and PNet and decides which to apply for, tailors the CV for each one, and tracks every application.
+- **Secondary: hiring managers and recruiters** who see it as a portfolio piece through a demo with a fictional person (planned). They skim for a couple of minutes and should understand what it does and why it can be trusted.
 
 ## Product Purpose
 
@@ -33,7 +33,7 @@ The owner built an earlier version and abandoned it because every application to
 
 ## Capabilities and Constraints
 
-- Phase 1 screens: job list, Job screen, Master CV, Settings. Later phases add Today, Pipeline, Stats and a light game layer (XP, weekly streak).
+- Screens: Home, job list, Job screen, Pipeline, History, Stats, Master CV, Answers and Settings. A light game layer (XP, weekly streak) is on hold.
 - Terminology: **verdict** (Apply / Apply with changes / Skip), **match score** (0–100), **chance of contact** (Low / Fair / Good, always labelled "Estimate", never a percentage), **fact**, **master CV version**, **blocked line**, **override**.
 - Extra help (best projects, later who-to-message and an answer bank) sits below the three main panels, collapsed, and must never add steps to the core flow.
 - Never make the user type what's already in the pasted text; extracted fields are editable but never a required form.
@@ -42,7 +42,7 @@ The owner built an earlier version and abandoned it because every application to
 
 - Name: **Offerloop**.
 - Voice: calm, plain and encouraging. No guilt messages, no "you failed" states, no countdown pressure, no buzzwords. Rejections are logged quietly; an interview deserves a real celebration.
-- Dark mode by default with an optional light mode, never flashing white on load. One accent colour. The look is "Studio grey" (chosen 2026-12-16): warm stone greys, off-white text, and one signal orange used only for things you can act on; data and status never borrow the orange. Headings in Inter Tight, body in Lato. The user rejected a cool grey with a teal accent as generic. The game elements (Phase 3) are small, polished details, not the whole look.
+- Dark mode by default with an optional light mode, never flashing white on load. One accent colour. The look is "Paper & ink": a dark page, with the CV shown as a paper page with tracked changes. One accent colour, used only for things you can act on; data and status never borrow it. Type is Geist. The first look (a cool grey with a teal accent) was dropped as generic.
 - The exported CV PDF has its own fixed look (A4, Lato, navy #1F3A5F headings with a thin rule), matching the owner's existing CV.
 
 ## Evidence on Hand
@@ -60,4 +60,4 @@ The owner built an earlier version and abandoned it because every application to
 ## Accessibility & Inclusion
 
 - WCAG AA contrast in both themes; keyboard-friendly throughout (paste, analyse, review lines, download without a mouse); visible focus; respects reduced motion.
-- Desktop first; usable on a phone-sized screen for the demo.
+- Built for a desktop window. Phone layouts are not a goal (the demo may say it is best viewed on a computer).
