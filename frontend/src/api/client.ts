@@ -152,6 +152,8 @@ export interface Job {
   closing_date: string | null;
   contact_person: string | null;
   source: string | null;
+  /** Link to the original advert ("" when the pasted text had none). */
+  source_url: string;
   status: JobStatus;
   applied_at: string | null;
   follow_up_on: string | null;
@@ -163,7 +165,7 @@ export interface Job {
 /** Job fields the user may correct by hand (jobs.EDITABLE on the backend). */
 export type EditableJobField =
   | "company" | "title" | "location" | "work_type" | "salary"
-  | "date_posted" | "closing_date" | "contact_person" | "source";
+  | "date_posted" | "closing_date" | "contact_person" | "source" | "source_url";
 
 /** One row of the Jobs rail: the job and its latest score (null until analysed). */
 export interface JobListItem {

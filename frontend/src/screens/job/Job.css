@@ -70,7 +70,8 @@
 .chip.closing-soon {
   color: var(--accent);
 }
-button.small-button {
+.small-button,
+a.button-link.small-button {
   min-height: 32px;
   font-size: var(--text-sm);
   padding: 0 var(--space-3);

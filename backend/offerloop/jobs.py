@@ -9,6 +9,7 @@ from datetime import date, datetime, timezone
 from pydantic import BaseModel
 
 from .ai.schema import ExtractedJob
+from .domain.advert_link import find_advert_link, is_web_link
 from .domain.dedupe import SIMILAR_AT, overlap, same_role, shingles
 from .domain.freshness import closing_date, parse_date_text, posted_date
 from .domain.normalise import text_hash
@@ -16,7 +17,7 @@ from .domain.normalise import text_hash
 # Fields read from the advert that the user may correct by hand. Once edited,
 # a field is never overwritten by a later analysis.
 EDITABLE = ("company", "title", "location", "work_type", "salary", "date_posted", "closing_date",
-            "contact_person", "source")
+            "contact_person", "source", "source_url")
 
 
 class Job(BaseModel):
@@ -33,6 +34,7 @@ class Job(BaseModel):
     closing_date: str | None
     contact_person: str | None
     source: str | None
+    source_url: str = ""  # link to the original advert, if the pasted text had one
     status: str
     applied_at: str | None
     follow_up_on: str | None
@@ -69,11 +71,11 @@ def create_job(conn: sqlite3.Connection, raw_text: str) -> Job:
     posted = posted_date(raw_text, today)
     closing = closing_date(raw_text)
     cursor = conn.execute(
-        """INSERT INTO jobs (created_at, raw_text, norm_hash, date_posted, date_posted_basis, closing_date)
-           VALUES (?, ?, ?, ?, ?, ?)""",
+        """INSERT INTO jobs (created_at, raw_text, norm_hash, date_posted, date_posted_basis, closing_date, source_url)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
         (now.isoformat(timespec="seconds"), raw_text, text_hash(raw_text),
          posted.value.isoformat() if posted else None, posted.basis if posted else None,
-         closing.value.isoformat() if closing else None),
+         closing.value.isoformat() if closing else None, find_advert_link(raw_text)),
     )
     conn.commit()
     job = get_job(conn, int(cursor.lastrowid or 0))
@@ -98,7 +100,13 @@ def update_fields(conn: sqlite3.Connection, job_id: int, changes: dict[str, str 
     for field, value in changes.items():
         if field not in EDITABLE:
             raise ValueError(f"'{field}' can't be edited.")
-        conn.execute(f"UPDATE jobs SET {field} = ? WHERE id = ?", (value or None, job_id))  # field is whitelisted
+        if field == "source_url":
+            value = (value or "").strip()
+            if value and not is_web_link(value):
+                raise ValueError("The advert link must start with http:// or https://.")
+            conn.execute("UPDATE jobs SET source_url = ? WHERE id = ?", (value, job_id))
+        else:
+            conn.execute(f"UPDATE jobs SET {field} = ? WHERE id = ?", (value or None, job_id))  # field is whitelisted
         edits.add(field)
     conn.execute("UPDATE jobs SET user_edits_json = ? WHERE id = ?", (json.dumps(sorted(edits)), job_id))
     conn.commit()

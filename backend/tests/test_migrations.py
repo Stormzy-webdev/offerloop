@@ -11,7 +11,7 @@ def tables(conn: sqlite3.Connection) -> set[str]:
 
 def test_migrations_create_phase1_tables(tmp_path):
     conn = connect(tmp_path / "t.db")
-    assert migrate(conn) == [1, 2, 3, 4, 5]
+    assert migrate(conn) == [1, 2, 3, 4, 5, 6]
     assert {"jobs", "analyses", "fact_versions", "tailored_cvs", "events", "settings", "claude_calls"} <= tables(conn)
 
 

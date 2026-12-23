@@ -12,6 +12,7 @@ const FIELDS: { field: EditableJobField; label: string; type?: "date" }[] = [
   { field: "work_type", label: "Work type (onsite, hybrid, remote)" },
   { field: "salary", label: "Salary" },
   { field: "contact_person", label: "Contact person" },
+  { field: "source_url", label: "Advert link (https://…)" },
   { field: "date_posted", label: "Posted on", type: "date" },
   { field: "closing_date", label: "Closes on", type: "date" },
 ];
@@ -117,6 +118,11 @@ export function JobHeader({ view, onEdited, onDeleted }: { view: JobView; onEdit
         )}
       </div>
       <div className="job-head-side">
+        {job.source_url && (
+          <a className="button-link small-button" href={job.source_url} target="_blank" rel="noreferrer" title={job.source_url}>
+            Open advert
+          </a>
+        )}
         <button className="small-button" onClick={() => setShowAdvert(!showAdvert)} aria-expanded={showAdvert}>
           {showAdvert ? "Hide advert" : "Show advert"}
         </button>

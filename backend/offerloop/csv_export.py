@@ -13,7 +13,7 @@ import sqlite3
 from .jobview import job_list
 
 COLUMNS = ["Title", "Company", "Location", "Status", "Score", "Verdict", "Posted", "Closes",
-           "Applied", "Follow up", "Source", "Contact", "Notes"]
+           "Applied", "Follow up", "Source", "Advert link", "Contact", "Notes"]
 
 # A cell starting with one of these is run as a formula by spreadsheet apps.
 # Company names and titles come from pasted adverts (untrusted text), so such
@@ -35,7 +35,7 @@ def applications_csv(conn: sqlite3.Connection) -> str:
         writer.writerow([_cell(v) for v in (
             job.title, job.company, job.location, job.status, item.score, item.verdict,
             job.date_posted, job.closing_date, (job.applied_at or "")[:10], job.follow_up_on,
-            job.source, job.contact_person, job.notes,
+            job.source, job.source_url, job.contact_person, job.notes,
         )])
     # The byte-order mark makes Excel read the file as UTF-8 (names with accents stay right).
     return "﻿" + out.getvalue()
