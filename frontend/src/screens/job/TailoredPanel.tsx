@@ -420,7 +420,7 @@ function LeftOutList({ items, onAdd }: { items: LeftOut[]; onAdd: (key: string) 
   return (
     <details className="left-out" open={building > 0 || missingProjects.length > 0}>
       <summary>
-        Left out by Claude <span className="count">{items.length}</span>
+        Not in this CV <span className="count">{items.length}</span>
         {missingProjects.length > 0 && (
           <span className="caution-text small"> · missing projects: {missingProjects.join(", ")}</span>
         )}
