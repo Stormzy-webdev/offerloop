@@ -1,5 +1,7 @@
 # Offerloop
 
+![CI](https://github.com/Stormzy-webdev/offerloop/actions/workflows/ci.yml/badge.svg)
+
 A local app for my job search. I paste in a job advert and it scores how well I fit, shows what my
 CV is missing for that job, and makes a tailored CV as a PDF. After I apply, it tracks the application.
 
