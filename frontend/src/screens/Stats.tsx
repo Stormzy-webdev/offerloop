@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type GroupStats, type Stats as StatsData } from "../api/client";
+import { interviewNote, replyNote, type Note } from "./statsNotes";
 import "./Stats.css";
 
 const percent = (rate: number | null) => (rate === null ? "n/a" : `${Math.round(rate * 100)}%`);
@@ -67,9 +68,9 @@ export function Stats() {
 
       <dl className="stats">
         <Figure label="Applied" value={stats.applied_total} note={stats.waiting > 0 ? `${stats.waiting} still waiting` : undefined} />
-        <Figure label="Replies" value={stats.replies} note={`${percent(stats.reply_rate)} of ${stats.known_outcomes} known outcomes`} />
+        <Figure label="Replies" value={stats.replies} note={replyNote(stats)} />
         <Figure label="No response" value={stats.no_response} note={`after ${stats.thresholds.silence_days}+ days`} />
-        <Figure label="Interviews" value={stats.interviews} note={stats.replies > 0 ? `${percent(stats.interview_rate)} of ${stats.replies} replies` : undefined} />
+        <Figure label="Interviews" value={stats.interviews} note={interviewNote(stats)} />
         <Figure label="Offers" value={stats.offers} />
       </dl>
 
@@ -92,12 +93,13 @@ export function Stats() {
   );
 }
 
-function Figure({ label, value, note }: { label: string; value: number; note?: string }) {
+function Figure({ label, value, note }: { label: string; value: number; note?: string | Note }) {
+  const shown = typeof note === "string" ? { text: note, muted: false } : note;
   return (
     <div className="card stat">
       <dt>{label}</dt>
       <dd className="stat-number num">{value}</dd>
-      {note && <dd className="stat-note">{note}</dd>}
+      {shown && <dd className={shown.muted ? "stat-note muted" : "stat-note"}>{shown.text}</dd>}
     </div>
   );
 }
