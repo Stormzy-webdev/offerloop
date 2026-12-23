@@ -2,7 +2,7 @@
 
 .jobs {
   display: grid;
-  grid-template-columns: 296px minmax(0, 1fr);
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
   height: 100%;
 }
 
@@ -37,7 +37,7 @@ button.rail-paste {
 .rail-tabs {
   display: flex;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--surface-raised);
 }
 button.rail-tab {
@@ -49,10 +49,10 @@ button.rail-tab {
   min-height: 30px;
   padding: 0 6px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 button.rail-tab.active {
@@ -62,7 +62,7 @@ button.rail-tab.active {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
 }
 .rail-tab-count {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 .rail-tab.alert .rail-tab-count {
   color: var(--negative);
@@ -85,7 +85,7 @@ button.rail-tab.active {
   align-items: center;
   gap: var(--space-3);
   padding: 10px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid transparent;
   color: var(--text);
   text-decoration: none;
@@ -115,7 +115,7 @@ button.rail-tab.active {
   white-space: nowrap;
 }
 .rail-meta {
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -134,7 +134,7 @@ button.rail-tab.active {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   font-weight: 600;
   background: var(--surface-raised);
 }
@@ -145,7 +145,7 @@ button.rail-tab.active {
   background: transparent;
   border: 1px dashed var(--border);
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .accent-text { color: var(--accent); font-weight: 500; }
@@ -164,7 +164,7 @@ button.rail-tab.active {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-8) max(var(--space-8), calc((100% - 1040px) / 2)) 56px;
+  padding: var(--space-8) max(var(--page-pad), calc((100% - 1040px) / 2)) 56px;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -174,7 +174,7 @@ button.rail-tab.active {
 }
 .home-title {
   margin: var(--space-1) 0 0;
-  font-size: 2.25rem;
+  font-size: var(--text-2xl);
   line-height: 1.15;
 }
 
@@ -186,7 +186,7 @@ button.rail-tab.active {
 }
 .card h2 {
   margin: 0 0 var(--space-1);
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
 }
 
 .paste-zone {
@@ -195,13 +195,13 @@ button.rail-tab.active {
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-6);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   border: 2px dashed color-mix(in srgb, var(--text-muted) 55%, transparent);
   background: color-mix(in srgb, var(--surface) 60%, transparent);
 }
 .paste-zone h2 {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
 }
 .paste-zone p {
   margin: 0;
@@ -232,12 +232,12 @@ button.rail-tab.active {
 }
 .stat .stat-number {
   margin-top: var(--space-1);
-  font-size: 1.875rem;
+  font-size: var(--text-2xl);
   font-weight: 600;
   line-height: 1.2;
 }
 .stat-of {
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   color: var(--text-muted);
 }
 .stat .stat-note {
@@ -250,7 +250,7 @@ button.rail-tab.active {
 .stat .stat-bar {
   height: 6px;
   margin-top: var(--space-2);
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
   overflow: hidden;
 }

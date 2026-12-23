@@ -10,7 +10,7 @@
   margin: 0;
 }
 .stuck-title {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 600;
   margin: var(--space-3) 0 var(--space-1);
 }
@@ -58,7 +58,7 @@
 .week-bar {
   width: 100%;
   min-height: 2px;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   background: var(--accent);
 }
 .groups {

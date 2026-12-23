@@ -15,7 +15,7 @@
   color: var(--caution);
 }
 .usage {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
 }
 fieldset {
   border: none;
