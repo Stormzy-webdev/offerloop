@@ -1,0 +1,19 @@
+Frontend Developer (React)
+Pebble Foundry · Remote (South Africa)
+Posted 1 week ago
+
+Pebble Foundry makes booking tools for independent gyms. Our web app is React and TypeScript, and we care about small, fast screens.
+
+What you'll do
+- Build and maintain React components for the booking and payments screens
+- Work with designers to turn mockups into accessible pages
+- Write unit tests for the components you build
+- Review other people's pull requests
+
+What we're looking for
+- 1 to 3 years of React and TypeScript
+- Comfortable with Git and pull request reviews
+- Some experience calling REST APIs
+- A degree is not required
+
+Apply by 14 February 2027.

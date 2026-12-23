@@ -1,0 +1,18 @@
+Associate Software Developer
+Quartz Learning · Pretoria (on-site)
+Posted 10 days ago
+
+Quartz Learning builds revision tools for high school students. We work in small teams and use AI coding assistants every day.
+
+What you'll do
+- Build features across our Node.js API and React front end
+- Use AI-assisted development tools (Claude Code, Copilot) in your daily work and tell us what works
+- Write short technical documentation and record demo videos for each release
+- Take part in weekly demos with the product team
+
+Requirements
+- A BSc in Computer Science or a related degree (required)
+- Node.js, React, and one SQL database
+- Good communication skills
+
+Apply by 12 March 2027.

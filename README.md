@@ -73,7 +73,7 @@ flowchart LR
 
 ## Tests
 
-The backend has 240 pytest tests. They cover scoring, the fact checker, reply validation, freshness
+The backend has over 300 pytest tests. They cover scoring, the fact checker, reply validation, freshness
 dates, duplicate detection, the analysis flow (with a fake AI engine), the PDF and application tracking.
 The frontend has a few Vitest tests and a strict TypeScript check.
 
@@ -82,6 +82,13 @@ backend\.venv\Scripts\python -m pytest backend\tests
 npm --prefix frontend test
 npm --prefix frontend run typecheck
 ```
+
+### Checking a prompt change
+
+The prompt has changed a lot, and I wanted to know if a change actually helped. `scripts\eval_prompt.py` runs five
+invented adverts through Claude and writes a small table: how many calls each needed, how many CV rules were still
+broken, how many lines the fact check blocked. It tells you how many calls it will use and asks first. Run it before
+and after a change, then `--compare` the two reports.
 
 ## Install and start
 

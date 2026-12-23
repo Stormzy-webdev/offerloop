@@ -1,0 +1,5 @@
+Junior Data Analyst
+Marlin Data · Durban
+Posted 5 days ago
+
+We are a small analytics studio looking for someone curious who likes turning messy spreadsheets into clear answers. You should know SQL and Python, have used a dashboard tool such as Power BI or Metabase, and explain numbers to people who are not technical. Experience with pandas is a plus. Good written English matters because you will write short reports for clients every week.

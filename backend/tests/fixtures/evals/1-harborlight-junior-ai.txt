@@ -1,0 +1,26 @@
+Junior Software Engineer
+Harborlight Systems · Cape Town (hybrid)
+Posted 3 days ago · 18 applicants
+
+About us
+Harborlight Systems builds customer-support software for small shipping companies. We are a team of twelve and we ship every week.
+
+The role
+You'll join our product team to build and demo new features, with AI at the centre of what we do.
+
+What you'll do
+- Build working demos and proof-of-concepts of new product ideas
+- Develop AI-powered support chatbots and integrations with large language models
+- Connect to third-party APIs and webhooks
+- Write clear documentation for the features you build
+- Use AI-assisted development tools as part of your daily workflow
+
+What we're looking for
+- Solid JavaScript or TypeScript, and a backend language such as Node.js or Python
+- Experience building REST APIs
+- Familiarity with cloud deployment
+- A computer science degree is preferred, but equivalent experience counts
+- Curious about AI and eager to learn
+
+Applications close on 30 January 2027.
+Contact: Priya Naidoo, Talent Lead

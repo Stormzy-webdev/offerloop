@@ -1,0 +1,19 @@
+Backend Engineer (Python)
+Cobalt Ledger · Johannesburg (hybrid, 3 days in the office)
+Posted 2 days ago
+
+Cobalt Ledger processes invoices for mid-sized retailers. You will own services that must never lose a transaction.
+
+What you'll do
+- Design and build Python services with FastAPI and PostgreSQL
+- Keep payment flows correct: transactions, retries, idempotency
+- Add monitoring and write runbooks for the services you own
+- Mentor junior developers
+
+What we're looking for
+- 3+ years of backend development in Python
+- Strong SQL and database design
+- Experience deploying with Docker
+- A computer science or engineering degree
+
+Closing date: 28 February 2027.
