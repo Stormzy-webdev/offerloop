@@ -34,6 +34,11 @@ export function Home({ summary, jobs, onSave, onChanged }: {
     .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
     .slice(0, 4);
 
+  // To-do jobs whose advert closes within 3 days, soonest first. Hidden when there are none.
+  const closing = jobs
+    .filter((item) => item.job.status === "saved" && item.closes_in_days !== null && item.closes_in_days >= 0 && item.closes_in_days <= 3)
+    .sort((a, b) => (a.closes_in_days ?? 0) - (b.closes_in_days ?? 0));
+
   return (
     <div className="home">
       <header>
@@ -45,6 +50,26 @@ export function Home({ summary, jobs, onSave, onChanged }: {
       <NewJob onSave={onSave} />
 
       {summary && <Stats summary={summary} />}
+
+      {closing.length > 0 && (
+        <section className="card" aria-labelledby="closing-heading">
+          <h2 id="closing-heading">Closing soon</h2>
+          <ul className="home-rows">
+            {closing.map(({ job, closes_in_days }) => (
+              <li key={job.id}>
+                <span className="home-row-text">
+                  <strong className="clamp-2">{job.title || "Untitled job"}</strong>
+                  <span className="muted small">{job.company || "Unknown company"}</span>
+                </span>
+                <span className="caution-text small keep-together">
+                  {closes_in_days === 0 ? "closes today" : closes_in_days === 1 ? "closes tomorrow" : `closes in ${closes_in_days} days`}
+                </span>
+                <Link to={`/jobs/${job.id}`} className="home-open">Open</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="home-lists">
         {summary && <FollowUps summary={summary} onChanged={onChanged} />}
