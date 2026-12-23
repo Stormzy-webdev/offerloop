@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, isBlocked, type CVLine, type LeftOut, type LineAction, type TailoredCV } from "../../api/client";
-import { wordDiff } from "./diff";
+import { BIG_REWRITE, changeRatio, wordDiff } from "./diff";
 
 const SECTION_NAMES: Record<string, string> = {
   profile: "Profile",
@@ -36,6 +36,32 @@ function Tracked({ before, after }: { before: string; after: string }) {
 }
 
 /**
+ * A suggested change on the page. A light edit is shown as tracked changes. A heavy
+ * rewrite is hard to read that way ("Wrote Built a FastAPI REST service API with in..."),
+ * so it shows the new text clean with the original small underneath, and a toggle
+ * to see the tracked changes anyway.
+ */
+function Rewrite({ before, after }: { before: string; after: string }) {
+  const [showChanges, setShowChanges] = useState(false);
+  if (changeRatio(before, after) <= BIG_REWRITE) return <Tracked before={before} after={after} />;
+  return (
+    <>
+      {showChanges ? (
+        <Tracked before={before} after={after} />
+      ) : (
+        <>
+          {after}
+          <span className="was">Was: {before}</span>
+        </>
+      )}
+      <button type="button" className="toggle-changes" onClick={() => setShowChanges(!showChanges)}>
+        {showChanges ? "Hide changes" : "Show changes"}
+      </button>
+    </>
+  );
+}
+
+/**
  * The tailored CV as a page of paper, the way it will print, with Claude's
  * suggestions shown as tracked changes. Each changed line has a note in the
  * margin: why it changed, and Accept / Keep original / Edit.
@@ -53,6 +79,8 @@ export function TailoredPanel({ tailored, ownHeadline, leftOut, cvProjects, onCh
   onChange: (cv: TailoredCV) => void;
 }) {
   const [error, setError] = useState("");
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useNoteLayout(sheetRef, tailored);
   const toReview = tailored.lines.filter((line) => line.state === "proposed");
   const changed = tailored.lines.filter((line) => line.change_type !== "unchanged").length;
 
@@ -144,13 +172,12 @@ export function TailoredPanel({ tailored, ownHeadline, leftOut, cvProjects, onCh
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
 
-      {/* The white page and the margin are one grid, so each note sits beside its line. */}
-      <div className="sheet">
+      {/* Lines flow down the page. Each note sits in the margin level with its line. */}
+      <div className="sheet" ref={sheetRef}>
         <Headline tailored={tailored} ownHeadline={ownHeadline} onChange={onChange} onError={setError} />
         {sections.map((section, index) => (
           <div key={`${section.name}-${index}`} className="sheet-section" role="group" aria-label={SECTION_NAMES[section.name] ?? section.name}>
             <h3 className="paper-heading">{SECTION_NAMES[section.name] ?? section.name}</h3>
-            <div className="margin" />
             {section.lines.map((line) =>
               line.change_type === "added" ? (
                 <AddedLine key={line.id} line={line} onRemove={() => void removeLine(line)} />
@@ -195,7 +222,7 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
   // Writing your own headline: replaces the line on the page until you save or cancel.
   if (editing) {
     return (
-      <>
+      <div className="sheet-row">
         <form className="paper line-edit" onSubmit={(event) => { event.preventDefault(); void saveEdit(); }}>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} autoFocus aria-label="Headline" />
           <div className="note-actions">
@@ -203,20 +230,20 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
             <button type="button" className="quiet" onClick={() => setEditing(false)}>Cancel</button>
           </div>
         </form>
-        <aside className="margin note"><span className="note-state">Headline · your own wording, fact-checked</span></aside>
-      </>
+        <aside className="note"><span className="note-state">Headline · your own wording, fact-checked</span></aside>
+      </div>
     );
   }
   const startEditing = () => { setDraft(usesNew ? tailored.headline : ownHeadline); setEditing(true); };
 
   if (!suggested || suggested === ownHeadline.trim()) {
     return (
-      <>
+      <div className="sheet-row">
         <p className="paper paper-headline" id="cv-headline">{ownHeadline}</p>
-        <aside className="margin note">
+        <aside className="note">
           <div className="note-actions"><button className="quiet" onClick={startEditing}>Edit headline</button></div>
         </aside>
-      </>
+      </div>
     );
   }
 
@@ -229,22 +256,22 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
   }
 
   return (
-    <>
+    <div className="sheet-row">
       <p id="cv-headline" className={`paper paper-headline ${blocked ? "blocked" : ""}`}>
         {tailored.headline_state === "proposed" || blocked ? (
-          <Tracked before={ownHeadline} after={tailored.headline} />
+          <Rewrite before={ownHeadline} after={tailored.headline} />
         ) : usesNew ? (
           tailored.headline
         ) : (
           ownHeadline
         )}
       </p>
-      <aside className={`margin note ${tailored.headline_state === "proposed" ? "open" : ""} ${blocked ? "blocked" : ""}`}>
+      <aside className={`note ${tailored.headline_state === "proposed" ? "open" : ""} ${blocked ? "blocked" : ""}`}>
         <span className="note-state">Headline · {usesNew ? "using the suggestion" : tailored.headline_state === "rejected" ? "kept yours" : "suggested"}</span>
         {blocked && <p className="note-problem">{tailored.headline_check.problems.join(" ")}</p>}
         <div className="note-actions">
           {!usesNew && (
-            <button className="primary" onClick={() => void act("accept")} disabled={blocked} title={blocked ? "It names something your facts don't show" : undefined}>
+            <button className="accept" onClick={() => void act("accept")} disabled={blocked} title={blocked ? "It names something your facts don't show" : undefined}>
               Accept
             </button>
           )}
@@ -252,7 +279,7 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
           <button className="quiet" onClick={startEditing}>Edit</button>
         </div>
       </aside>
-    </>
+    </div>
   );
 }
 
@@ -273,10 +300,9 @@ function Line({ line, focused, onAct }: {
   // An untouched line is just text on the page, with an empty margin.
   if (line.change_type === "unchanged" && line.state === "accepted" && !blocked) {
     return (
-      <>
+      <div className="sheet-row">
         <p className="paper" id={`line-${line.id}`}>{line.text}</p>
-        <div className="margin" />
-      </>
+      </div>
     );
   }
 
@@ -309,12 +335,12 @@ function Line({ line, focused, onAct }: {
   } else if (line.state === "rejected") {
     page = line.original_text;
   } else {
-    page = <Tracked before={line.original_text} after={newText} />;
+    page = <Rewrite before={line.original_text} after={newText} />;
   }
 
   const open = line.state === "proposed" || blocked;
   return (
-    <>
+    <div className="sheet-row">
       <div
         ref={ref}
         id={`line-${line.id}`}
@@ -322,7 +348,7 @@ function Line({ line, focused, onAct }: {
       >
         {page}
       </div>
-      <aside className={`margin note ${open ? "open" : ""} ${blocked ? "blocked" : ""} ${focused ? "focused" : ""}`}>
+      <aside className={`note ${open ? "open" : ""} ${blocked ? "blocked" : ""} ${focused ? "focused" : ""}`}>
         <span className={`note-state state-${line.state}`}>
           {blocked ? "Blocked by the fact check" : STATE_TEXT[line.state]}
           {line.override_at && " · check overridden"}
@@ -346,7 +372,7 @@ function Line({ line, focused, onAct }: {
           <div className="note-actions">
             {line.state !== "accepted" && line.state !== "edited" && (
               <button
-                className={open && !blocked ? "primary" : ""}
+                className="accept"
                 onClick={() => void onAct("accept")}
                 disabled={blocked}
                 title={blocked ? "Edit or override first" : undefined}
@@ -360,7 +386,7 @@ function Line({ line, focused, onAct }: {
           </div>
         )}
       </aside>
-    </>
+    </div>
   );
 }
 
@@ -368,15 +394,15 @@ function Line({ line, focused, onAct }: {
 /** A bullet you added back yourself: your facts' own words, so there is nothing to review. */
 function AddedLine({ line, onRemove }: { line: CVLine; onRemove: () => void }) {
   return (
-    <>
+    <div className="sheet-row">
       <p id={`line-${line.id}`} className="paper line uses-new added">{line.text}</p>
-      <aside className="margin note">
+      <aside className="note">
         <span className="note-state state-accepted">Added back by you</span>
         <div className="note-actions">
           <button onClick={onRemove}>Remove</button>
         </div>
       </aside>
-    </>
+    </div>
   );
 }
 
@@ -441,4 +467,43 @@ function ProjectOrder({ projects, onMove }: {
       </ol>
     </details>
   );
+}
+
+/**
+ * Places the margin notes. Each note starts level with its line (CSS, top: 0 inside
+ * the line's row). Here we only push a note down when it would overlap the note above
+ * it, and add space under the page if the last note hangs below it. Nothing here
+ * moves a line of the CV, so the page never gets gaps.
+ */
+function useNoteLayout(sheetRef: React.RefObject<HTMLDivElement | null>, dependsOn: unknown) {
+  useLayoutEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const GAP = 6;
+
+    function place() {
+      if (!sheet) return;
+      const notes = Array.from(sheet.querySelectorAll<HTMLElement>(".note"));
+      // Start from the natural position, then read everything, then write.
+      sheet.style.marginBottom = "";
+      for (const note of notes) note.style.transform = "";
+      const rects = notes.map((note) => note.getBoundingClientRect());
+      let bottom = -Infinity;
+      notes.forEach((note, index) => {
+        const rect = rects[index]!;
+        const push = Math.max(0, bottom + GAP - rect.top);
+        if (push > 0) note.style.transform = `translateY(${push}px)`;
+        bottom = rect.top + push + rect.height;
+      });
+      const overhang = bottom - sheet.getBoundingClientRect().bottom;
+      if (overhang > 0) sheet.style.marginBottom = `${Math.ceil(overhang) + GAP}px`;
+    }
+
+    place();
+    // Re-place when the page or a note changes size (window resize, a note opening, fonts loading).
+    const observer = new ResizeObserver(place);
+    observer.observe(sheet);
+    sheet.querySelectorAll(".note").forEach((note) => observer.observe(note));
+    return () => observer.disconnect();
+  }, [sheetRef, dependsOn]);
 }

@@ -509,38 +509,36 @@ kbd {
   color: var(--text);
 }
 
-/* Two columns: the page, and the margin. Every line is a pair of cells
-   (text, note), so a note always starts level with its line. Sections use
-   display: contents so their cells join this same grid. */
+/* The page is one column of lines that flow at their natural height. Notes sit
+   in the margin to the right, each level with its line (position: absolute, so a
+   tall note never moves a line). TailoredPanel nudges a note down only when it
+   would overlap the note above. */
 .sheet {
   --margin-width: 240px;
   --margin-gap: var(--space-4);
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--margin-width);
-  column-gap: var(--margin-gap);
+  margin-right: calc(var(--margin-width) + var(--margin-gap));
   padding: 44px 0 52px;
 }
-/* The white page itself, drawn behind the left column. */
+/* The page itself. Soft off-white, not pure white: on a dark screen a #fff page is the brightest thing there. */
 .sheet::before {
   content: "";
   position: absolute;
-  inset: 0 calc(var(--margin-width) + var(--margin-gap)) 0 0;
-  background: var(--paper);
+  inset: 0;
+  background: var(--paper-bg);
   border-radius: 6px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 32px rgb(0 0 0 / 0.18);
 }
-.sheet-section {
-  display: contents;
-}
 .sheet > *,
 .sheet-section > * {
-  position: relative; /* above the white page */
+  position: relative; /* above the page */
+}
+/* One line of the CV and its margin note. */
+.sheet-row {
+  position: relative;
 }
 
-/* align-self: a tall margin note doesn't stretch the line's tint; the page behind stays continuous. */
 .paper {
-  align-self: start;
   margin: 0;
   padding: 3px 44px;
   font-family: var(--font-paper);
@@ -602,7 +600,7 @@ kbd {
   box-shadow: inset 3px 0 0 var(--paper-blocked-ink);
 }
 .paper.focused {
-  background: color-mix(in srgb, var(--paper-insert) 45%, var(--paper));
+  background: color-mix(in srgb, var(--paper-insert) 45%, var(--paper-bg));
 }
 .paper.blocked.focused {
   background: var(--paper-blocked);
@@ -615,18 +613,45 @@ kbd {
 .line-edit textarea {
   min-height: 4.5em;
   font-family: var(--font-paper);
-  background: #fff;
+  background: var(--paper-bg);
   color: var(--paper-ink);
   border-color: var(--paper-muted);
 }
 
-/* Margin notes. Decided lines get a quiet one-liner; open ones a card. */
-.margin {
-  min-width: 0;
+/* A big rewrite shows the new text clean, with the original small underneath. */
+.paper .was {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--paper-muted);
 }
+.paper .toggle-changes {
+  display: block;
+  min-height: 0;
+  margin: 2px 0 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--paper-insert-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.paper .toggle-changes:hover {
+  background: var(--paper-insert);
+}
+
+/* Margin notes. Decided lines get a quiet one-liner; open ones a card. */
 .note {
-  align-self: start;
-  margin: 2px 0 var(--space-1);
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--margin-gap));
+  width: var(--margin-width);
+  margin: 2px 0 0;
   padding: 2px 0 2px var(--space-3);
   border-left: 2px solid var(--border);
   font-size: 0.8125rem;
@@ -637,13 +662,20 @@ kbd {
   border-left: 3px solid var(--accent);
   border-radius: var(--radius);
   background: var(--surface);
-  margin-bottom: var(--space-2);
 }
 .note.blocked {
   border-left-color: var(--negative);
 }
 .note.focused {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+/* Only the focused (J / K) or hovered note gets the bright Accept; the others stay plain. */
+.note.focused button.accept:not(:disabled),
+.note:hover button.accept:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-contrast);
+  font-weight: 600;
 }
 .note-state {
   display: block;
