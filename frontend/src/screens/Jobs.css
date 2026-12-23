@@ -164,10 +164,10 @@ button.rail-tab.active {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: var(--space-8) max(var(--page-pad), calc((100% - 1040px) / 2)) 56px;
+  padding: var(--space-6) max(var(--page-pad), calc((100% - 1040px) / 2)) 48px;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--space-6);
 }
 .home-date {
   margin: 0;
@@ -176,6 +176,9 @@ button.rail-tab.active {
   margin: var(--space-1) 0 0;
   font-size: var(--text-2xl);
   line-height: 1.15;
+}
+.home-sub {
+  margin: var(--space-1) 0 0;
 }
 
 .card {
@@ -189,66 +192,87 @@ button.rail-tab.active {
   font-size: var(--text-lg);
 }
 
+/* The paste box: words on the left, a three-line box, then the button. About 120px tall. */
 .paste-zone {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
   border-radius: var(--radius-lg);
-  border: 2px dashed color-mix(in srgb, var(--text-muted) 55%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--text-muted) 55%, transparent);
   background: color-mix(in srgb, var(--surface) 60%, transparent);
 }
+.paste-intro {
+  align-self: start;
+}
 .paste-zone h2 {
-  margin: 0;
+  margin: 0 0 var(--space-1);
   font-size: var(--text-lg);
 }
 .paste-zone p {
   margin: 0;
-  max-width: 70ch;
 }
 .paste-box {
-  width: 100%;
+  display: block;
 }
 .paste-box textarea {
-  min-height: 6rem;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  height: 5.5rem;
+  resize: none;
+}
+@media (max-width: 760px) {
+  .paste-zone {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: var(--space-3);
+/* The numbers, as one strip. Only the two weekly goals get a bar. */
+.stat-strip {
+  display: flex;
   margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
 }
-.card.stat {
-  padding: var(--space-4) 18px;
+.stat-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
 }
-.stat dt {
+.stat-cell + .stat-cell {
+  border-left: 1px solid var(--border);
+}
+.stat-cell dt {
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
-.stat dd {
+.stat-cell dd {
   margin: 0;
 }
-.stat .stat-number {
-  margin-top: var(--space-1);
-  font-size: var(--text-2xl);
+.stat-cell .stat-number {
+  margin-top: 2px;
+  font-size: var(--text-lg);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 .stat-of {
-  font-size: var(--text-lg);
-  color: var(--text-muted);
-}
-.stat .stat-note {
   font-size: var(--text-sm);
+  font-weight: 400;
   color: var(--text-muted);
 }
-.stat .stat-note.caution-text {
+.stat-cell .stat-note {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.stat-cell .stat-note.caution-text {
   color: var(--caution);
 }
-.stat .stat-bar {
-  height: 6px;
+.stat-cell .stat-bar {
+  height: 4px;
   margin-top: var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--surface-raised);
@@ -263,11 +287,15 @@ button.rail-tab.active {
   background: var(--positive);
 }
 
+/* Follow-ups and best matches: two cards, same height. */
 .home-lists {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
   gap: var(--space-4);
-  align-items: start;
+  align-items: stretch;
+}
+.home-empty {
+  margin: var(--space-3) 0 0;
 }
 .home-rows {
   list-style: none;
@@ -292,9 +320,59 @@ button.rail-tab.active {
 a.home-row-text:hover strong {
   text-decoration: underline;
 }
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .home-open {
   font-weight: 600;
   text-decoration: none;
+}
+/* A follow-up row: the title gets the full width (two lines at most). Underneath, the date on the
+   left and the buttons on the right. */
+.home-rows li.follow-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title title" "meta actions";
+  align-items: end;
+  gap: var(--space-1) var(--space-3);
+}
+.follow-row .home-row-text {
+  display: contents;
+}
+.follow-row .clamp-2 {
+  grid-area: title;
+}
+.follow-row .home-row-text .muted {
+  grid-area: meta;
+}
+.keep-together {
+  white-space: nowrap;
+}
+.follow-actions {
+  grid-area: actions;
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Skills asked for but not on the CV: a compact two-column list, full width. */
+.gap-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-2) var(--space-6);
+}
+.gap-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
 }
 
 /* A title guessed from the pasted text, before the job is analysed. */
