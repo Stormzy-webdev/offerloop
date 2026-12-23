@@ -22,5 +22,5 @@ Desktop.ini
 *.log
 *.tsbuildinfo
 
-# Claude Code local-only settings
-.claude/settings.local.json
+# Claude Code tooling and local settings (other people's skill files, not part of the app)
+.claude/
