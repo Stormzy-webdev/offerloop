@@ -137,7 +137,7 @@
   /* One content rule. Home's column (1040px) is centred right of the job rail.
      Reading screens (Master CV, Settings, Stats) are a 960px column that starts at
      the same left edge, so content doesn't jump sideways when you switch screen. */
-  --rail-w: 296px;
+  --rail-w: 320px;
   --page-pad: var(--space-8);
   --col-left: calc(var(--rail-w) + max(var(--page-pad), (100% - var(--rail-w) - 1040px) / 2));
 

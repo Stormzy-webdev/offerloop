@@ -19,6 +19,13 @@ const TABS: { value: Tab; label: string; matches: (item: JobListItem) => boolean
   { value: "all", label: "All", matches: () => true },
 ];
 const TAB_KEY = "offerloop.rail-tab";
+/** One quiet line for an empty tab, so it says what to do next. */
+const EMPTY_TEXT: Record<Tab, string> = {
+  todo: "Nothing waiting. Paste a job to start.",
+  followup: "No follow-ups due today.",
+  applied: "Nothing applied for yet.",
+  all: "No jobs yet. Paste one to start.",
+};
 
 /**
  * The Jobs area: a rail of saved jobs on the left, the selected job (or the
@@ -144,7 +151,7 @@ export function Jobs() {
                   onClick={() => chooseTab(t.value)}
                 >
                   {t.label}
-                  {t.value !== "all" && count > 0 && <span className="rail-tab-count num">{count}</span>}
+                  <span className="rail-tab-count num">{count}</span>
                 </button>
               );
             })}
@@ -161,7 +168,7 @@ export function Jobs() {
         </ol>
         {shown.length === 0 && (
           <p className="rail-empty">
-            {query ? "No job matches that search." : jobs.length === 0 ? "No jobs yet." : `Nothing in ${current.label}.`}
+            {query ? "No job matches that search." : EMPTY_TEXT[current.value]}
           </p>
         )}
       </aside>
@@ -274,6 +281,7 @@ function AnalyseWaiting({ jobs, queue, onQueued }: { jobs: JobListItem[]; queue:
 /** One job in the rail: a score tile, the title, and one line about where it stands. */
 function RailItem({ item, waiting }: { item: JobListItem; waiting?: QueueItem }) {
   const { job, score, verdict } = item;
+  const fullTitle = job.title || item.title_guess || "Untitled job";
   return (
     <NavLink to={`/jobs/${job.id}`} className={`rail-item${job.status === "skipped" || job.status === "expired" ? " skipped" : ""}`}>
       {score !== null && verdict ? (
@@ -284,8 +292,11 @@ function RailItem({ item, waiting }: { item: JobListItem; waiting?: QueueItem })
         <span className="score-tile empty">{waiting ? "…" : "new"}</span>
       )}
       <span className="rail-text">
-        <span className={`rail-title${!job.title && item.title_guess ? " guessed" : ""}`} title={!job.title && item.title_guess ? "Guessed from the pasted text. Analyse to read it properly." : undefined}>
-          {job.title || item.title_guess || "Untitled job"}
+        <span
+          className={`rail-title${!job.title && item.title_guess ? " guessed" : ""}`}
+          title={!job.title && item.title_guess ? "Guessed from the pasted text. Analyse to read it properly." : fullTitle}
+        >
+          {fullTitle}
         </span>
         <span className="rail-meta">
           {job.company || (item.title_guess && !job.title ? "not analysed yet" : "Company not read yet")}
