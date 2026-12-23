@@ -52,3 +52,23 @@ export function wordDiff(before: string, after: string): DiffPart[] {
   while (j < b.length) push("ins", b[j++]!);
   return parts;
 }
+
+/** Words in a piece of text (spaces don't count). */
+const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+/**
+ * How much of a line was rewritten, from 0 (same) to 1 (nothing in common):
+ * removed words plus added words, as a share of the words in both versions.
+ * A heavy rewrite is hard to read as tracked changes, so the page shows it clean.
+ */
+export function changeRatio(before: string, after: string): number {
+  const total = wordCount(before) + wordCount(after);
+  if (total === 0) return 0;
+  const changed = wordDiff(before, after)
+    .filter((part) => part.kind !== "same")
+    .reduce((sum, part) => sum + wordCount(part.text), 0);
+  return changed / total;
+}
+
+/** Above this share of changed words, show the new text clean with the original underneath. */
+export const BIG_REWRITE = 0.4;

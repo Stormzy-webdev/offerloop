@@ -99,14 +99,19 @@
 
   /* The CV page: always paper-white with dark ink, like the PDF. */
   --paper: #ffffff;
+  --paper-bg: #f7f5f0;          /* the page on screen: soft, so it doesn't glare on dark */
   --paper-ink: #17191e;
   --paper-muted: #5b5e66;
   --paper-navy: #1f3a5f;
   --paper-insert: #e6ecff;
   --paper-insert-ink: #1f3aa8;
-  --paper-delete: #8a8d94;
+  --paper-delete: #656870;      /* 5.1:1 on --paper-bg */
   --paper-blocked: #fbe4e2;
   --paper-blocked-ink: #7a1c16;
+}
+/* Light theme: the page is nearly white. (After the block above, which would otherwise win.) */
+[data-theme="light"] {
+  --paper-bg: #fdfcfa;
 }
 :root {
   --font: "Geist", system-ui, sans-serif;

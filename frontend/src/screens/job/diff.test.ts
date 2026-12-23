@@ -1,5 +1,5 @@
 ﻿import { describe, expect, it } from "vitest";
-import { wordDiff } from "./diff";
+import { changeRatio, wordDiff } from "./diff";
 
 /** Put the diff back together: "same" and "del" give the old text, "same" and "ins" the new. */
 const rebuild = (parts: ReturnType<typeof wordDiff>, kinds: string[]) =>
@@ -27,5 +27,27 @@ describe("wordDiff", () => {
   it("handles an empty side", () => {
     expect(wordDiff("", "New text")).toEqual([{ kind: "ins", text: "New text" }]);
     expect(wordDiff("Old text", "")).toEqual([{ kind: "del", text: "Old text" }]);
+  });
+});
+
+describe("changeRatio", () => {
+  it("is 0 for the same text and for two empty texts", () => {
+    expect(changeRatio("Same line here", "Same line here")).toBe(0);
+    expect(changeRatio("", "")).toBe(0);
+  });
+
+  it("is 1 when nothing is shared", () => {
+    expect(changeRatio("one two three", "four five six")).toBe(1);
+    expect(changeRatio("", "New text")).toBe(1);
+  });
+
+  it("is small for a one-word swap", () => {
+    // 1 word removed + 1 added, out of 12 words in both versions.
+    expect(changeRatio("Led a team of 3 interns", "Led a team of 3 juniors")).toBeCloseTo(2 / 12);
+  });
+
+  it("is high for a heavy rewrite and low for a light one", () => {
+    expect(changeRatio("Backend: Python, FastAPI", "Designed dashboards for logistics managers")).toBeGreaterThan(0.4);
+    expect(changeRatio("Wrote a REST API in FastAPI", "Wrote a REST API in FastAPI and PostgreSQL")).toBeLessThan(0.4);
   });
 });
