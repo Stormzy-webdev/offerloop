@@ -42,7 +42,7 @@ The owner built an earlier version and abandoned it because every application to
 
 - Name: **Offerloop**.
 - Voice: calm, plain and encouraging. No guilt messages, no "you failed" states, no countdown pressure, no buzzwords. Rejections are logged quietly; an interview deserves a real celebration.
-- Dark mode by default with an optional light mode, never flashing white on load. One accent colour. The look is "Paper & ink": a dark page, with the CV shown as a paper page with tracked changes. One accent colour, used only for things you can act on; data and status never borrow it. Type is Geist. The first look (a cool grey with a teal accent) was dropped as generic.
+- Dark mode by default with an optional light mode, never flashing white on load. One accent colour. The look is "Paper & ink": a warm charcoal page (or warm off-white in light mode), with the CV shown as a paper page with tracked changes. One ink-blue accent, used only for things you can act on; data and status never borrow it. Body text is Geist, page titles and the big numbers are Newsreader (a serif). The first look (a cool grey with a teal accent) was dropped as generic.
 - The exported CV PDF has its own fixed look (A4, Lato, navy #1F3A5F headings with a thin rule), matching the owner's existing CV.
 
 ## Evidence on Hand

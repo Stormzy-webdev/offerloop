@@ -2,9 +2,9 @@
  * Design tokens: the only place colours, spacing and type sizes are defined.
  * Components use these variables, never raw values.
  *
- * Look: "Paper & ink". Calm ink-blue greys (dark, the default) or warm paper
- * (light), one cobalt accent that marks only what you can act on, Geist for
- * text and Geist Mono for numbers. The tailored CV is always shown on a
+ * Look: "Paper & ink". Warm charcoal (dark, the default) or warm paper
+ * (light), one ink-blue accent that marks only what you can act on, Geist for
+ * text, Geist Mono for small numbers and Newsreader for page titles and big numbers. The tailored CV is always shown on a
  * white page (--paper), whatever the theme, because that's what gets sent.
  *
  * Every text colour is at least 4.5:1 (WCAG AA) on --bg, --surface and
