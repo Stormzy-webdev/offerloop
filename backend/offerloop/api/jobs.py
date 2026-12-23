@@ -34,6 +34,7 @@ from ..settings import get_settings
 from ..tailoring import (LineError, TailoredCV, accept_all, add_fact_line, apply_action, get_tailored_cv, headline_action,
                          edit_headline, move_project, remove_added_line)
 from ..ai.polish import Polished, polish
+from ..ai.review import Review, review
 from ..config import personal_rules
 from ..domain.cvrules import repair_reply
 from ..usage import calls_today, finish_call, record_call
@@ -369,6 +370,34 @@ def polish_answer(question_id: int, body: PolishRequest, request: Request,
         raise HTTPException(status_code=409, detail=error.message)
     finish_call(conn, call_id, "ok")
     return result
+
+@router.post("/jobs/{job_id}/review")
+def second_opinion(job_id: int, request: Request, conn: sqlite3.Connection = Depends(get_db)) -> Review:
+    """A second opinion on the finished CV. One Claude call, only on click; it never changes the CV itself."""
+    view = job_view(conn, job_id)
+    if view is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    if view.tailored is None:
+        raise HTTPException(status_code=409, detail="Analyse the job first, so there is a CV to look at.")
+    worker = request.app.state.worker
+    if worker.busy:
+        raise HTTPException(status_code=409, detail="Claude is busy with an analysis. Ask again once it has finished.")
+    settings = get_settings(conn)
+    if calls_today(conn) >= settings.daily_limit:
+        raise HTTPException(status_code=409, detail=f"You've used all {settings.daily_limit} Claude calls for today.")
+    version = get_version(conn, view.tailored.fact_version_id)
+    if version is None:
+        raise HTTPException(status_code=409, detail="The Master CV version this CV was made from is missing.")
+    failures = [item.detail for item in view.checklist if item.severity == "fix" and not item.passed]
+    call_id = record_call(conn, None, 1)   # counts toward the daily limit, like an analysis
+    try:
+        result = review(worker.engine_factory(), view.tailored, FactSet(facts=version.facts), view.job.raw_text, failures, settings.model)
+    except AIError as error:
+        finish_call(conn, call_id, error.kind)
+        raise HTTPException(status_code=409, detail=error.message)
+    finish_call(conn, call_id, "ok")
+    return result
+
 
 @router.post("/fact-questions/{question_id}/answer")
 def answer(question_id: int, body: Answer, conn: sqlite3.Connection = Depends(get_db)) -> dict:

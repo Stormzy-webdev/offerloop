@@ -496,6 +496,13 @@ export interface Polished {
   check: LineCheck; // checked against what you typed
 }
 
+/** A second opinion on the finished CV (one Claude call, on click). Nothing is applied by itself. */
+export interface Review {
+  suggestions: { line_id: string; section: string; old_text: string; new_text: string; reason: string }[];
+  comments: string[];
+  dropped: number; // suggestions thrown away because they claimed things your facts don't show
+}
+
 /** One line of the "Before you send" checklist (backend domain/checklist.py). */
 export interface CheckItem {
   id: string;
@@ -602,6 +609,7 @@ export const api = {
   analyse: (jobId: number) => request<Analysis>(`/jobs/${jobId}/analyse`, { method: "POST" }),
   cancelAnalysis: (analysisId: number) => request<Analysis>(`/analyses/${analysisId}/cancel`, { method: "POST" }),
   getQueue: () => request<QueueItem[]>("/queue"),
+  review: (jobId: number) => request<Review>(`/jobs/${jobId}/review`, { method: "POST" }),
   getManualPrompt: (jobId: number) => request<{ text: string }>(`/jobs/${jobId}/manual-prompt`),
   sendManualReply: (jobId: number, text: string) =>
     request<Analysis>(`/jobs/${jobId}/manual-reply`, { method: "POST", ...json({ text }) }),

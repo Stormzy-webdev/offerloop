@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DeleteJob } from "./DeleteJob";
 import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem } from "../../api/client";
+import { SecondOpinion } from "./SecondOpinion";
 import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
 import { GapsPanel } from "./GapsPanel";
 import { JobHeader } from "./JobHeader";
@@ -174,6 +175,9 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
               {["replied", "interview", "offer"].includes(view.job.status) && <PrepareCard view={view} />}
               <ScorePanel score={view.score} requirements={view.requirements} />
               <GapsPanel view={view} onChanged={load} />
+              {view.tailored && view.job.status === "saved" && (
+                <SecondOpinion jobId={view.job.id} tailored={view.tailored} onTailored={(tailored) => setView({ ...view, tailored })} />
+              )}
               <PeopleCard jobId={view.job.id} contactHint={view.job.contact_person} />
               <Notes job={view.job} onSaved={(job) => setView({ ...view, job })} />
               <History jobId={view.job.id} refreshKey={historyKey} />
