@@ -126,20 +126,25 @@ def _shows_build(text: str, starts: tuple[str, ...]) -> bool:
     return any(re.search(rf"(?<![a-z]){re.escape(s)}", lowered) for s in starts)
 
 
-def _least_relevant(doc: CVDocument, relevance: list[str], rules: TrimRules = TrimRules()):
+def _least_relevant(doc: CVDocument, relevance: list[str], rules: TrimRules = TrimRules(),
+                    relax_never_trim: bool = False):
     """The bullet to cut next, or None if nothing may be cut.
 
     Never cut: the last bullet of any job or project (no empty headings), bullets of projects
     in never_trim, or a job's coding bullets (every role must show something you built).
     Cut first: bullets of projects in trim_first. Then the least relevant by Claude's order;
     unranked bullets go first, from the bottom.
+
+    relax_never_trim: last resort, used only when nothing else can be cut and the CV is still
+    over the page limit. A 3-page CV is worse than a never-trim project losing a bullet, so
+    those bullets become cuttable (the other rules still hold).
     """
     rank = {key: i for i, key in enumerate(relevance)}
     candidates = []
     for entry, holder, bullet in _cuttable(doc):
         if holder is entry.bullets and len(entry.bullets) == 1:
             continue
-        if entry.key in rules.never_trim:
+        if entry.key in rules.never_trim and not relax_never_trim:
             continue
         if entry in doc.experience and _shows_build(bullet.text, rules.build_starts):
             continue
@@ -161,7 +166,7 @@ def render(doc: CVDocument, relevance: list[str], max_pages: int = MAX_PAGES, ma
         pages = page_count(pdf)
         if pages <= max_pages:
             return Rendered(pdf=pdf, html=page_html, pages=pages, cut=cut)
-        choice = _least_relevant(doc, relevance, rules)
+        choice = _least_relevant(doc, relevance, rules) or _least_relevant(doc, relevance, rules, relax_never_trim=True)
         if choice is None:
             break
         entry, holder, bullet = choice

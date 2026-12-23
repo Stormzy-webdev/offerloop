@@ -298,7 +298,12 @@ class FactChecker:
         problems += [f"Unknown fact: {k}" for k in unknown]
 
         evidence = evidence_text([k for k in fact_ids if k in self.facts], self.facts, with_children)
-        sources = ", ".join(fact_ids) or "no facts"
+        # A profile or skills line can cite most of the Master CV. Listing every id
+        # buried the actual problem, so a long list becomes a count.
+        if len(fact_ids) > 4:
+            sources = f"{len(fact_ids)} facts"
+        else:
+            sources = ", ".join(fact_ids) or "no facts"
 
         line_terms, rest_of_line = find_terms(text, self.vocab, in_line=True)
         if free_label and ":" in rest_of_line:

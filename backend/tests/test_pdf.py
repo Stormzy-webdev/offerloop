@@ -98,3 +98,23 @@ def test_fit_to_one_page_cuts_until_it_fits(demo):
     assert one["pages"] == 1 and 0 < one["last_page_fill"] <= 1
     assert client.get(f"/api/jobs/{job_id}").json()["export"]["last_page_fill"] == one["last_page_fill"]
     assert client.post(f"/api/jobs/{job_id}/pdf?pages=3").status_code == 422
+
+
+def test_a_cv_with_only_never_trim_projects_still_ends_on_two_pages():
+    """Regression: when every cuttable project was in never_trim, nothing was cut and the CV ran to 3 pages."""
+    from offerloop.cv.contact import Contact
+    from offerloop.pdf.document import Bullet, CVDocument, Entry
+    from offerloop.pdf.render import TrimRules, render
+
+    words = "Built a small tested service for the support team and wrote up how it works for the next person. " * 2
+    projects = [Entry(key=f"proj.p{n}", heading=f"Project {n}", stack="Stack: Python, React",
+                      bullets=[Bullet(text=f"{words}{b}", fact_key=f"proj.p{n}.b{b}") for b in range(4)])
+                for n in range(11)]
+    doc = CVDocument(contact=Contact(name="Thandi Mokoena"), profile="Developer.", projects=projects)
+    rules = TrimRules(never_trim=tuple(p.key for p in projects))
+
+    result = render(doc, [], rules=rules)
+
+    assert result.pages <= 2
+    assert result.cut                                   # something was cut, and the user is told what
+    assert all(p.bullets for p in doc.projects)         # but no heading was left empty

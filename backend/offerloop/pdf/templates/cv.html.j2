@@ -53,7 +53,12 @@ li ul { padding-left: 13pt; margin-top: 2.5pt; }
 li li::before { content: "◦"; left: -7.8pt; }
 .label { font-weight: 700; }
 
-.entry { margin-top: 7pt; break-inside: avoid-page; }
+/* An entry may split across pages (a whole project jumping to the next page left a gap), but its
+   heading stays with its first bullets and no bullet is cut in half. */
+.entry { margin-top: 7pt; }
+.entry-head, .stack { break-after: avoid; }
+.entry li { break-inside: avoid; }
+.entry li:first-child { break-after: avoid; }
 .entry:first-of-type { margin-top: 0; }
 .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
 .entry-title { font-weight: 700; }
