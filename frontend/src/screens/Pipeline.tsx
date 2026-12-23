@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { AFTER_APPLYING, api, STATUS_LABEL, type JobListItem, type JobStatus } from "../api/client";
 import { announceChange } from "../theme/theme";
@@ -74,6 +74,10 @@ export function Pipeline() {
     void setStatus(item, COLUMN_STATUS[column]!);
   }
 
+  const renderCard = (item: JobListItem) => (
+    <Card key={item.job.id} item={item} onDragStart={() => setDragging(item.job.id)} onDragEnd={() => setDragging(null)} onStatus={(s) => void setStatus(item, s)} />
+  );
+
   return (
     <div className="pipeline">
       <h1>Pipeline</h1>
@@ -90,11 +94,24 @@ export function Pipeline() {
               onDrop={() => drop(column.id)}
             >
               <h2>{column.label} <span className="count num">{cards.length}</span></h2>
-              <ul>
-                {cards.map((item) => (
-                  <Card key={item.job.id} item={item} onDragStart={() => setDragging(item.job.id)} onStatus={(s) => void setStatus(item, s)} />
-                ))}
-              </ul>
+              {cards.length === 0 && (
+                <p className="column-empty muted">{dragging !== null ? "Drop a card here" : "Nothing here"}</p>
+              )}
+              {column.id === "closed" ? (
+                // Closed gathers several endings, so group them under small labels.
+                column.statuses.map((status) => {
+                  const group = cards.filter((j) => j.job.status === status);
+                  if (group.length === 0) return null;
+                  return (
+                    <div key={status} className="closed-group">
+                      <h3>{REASON_LABEL[status]} <span className="num">{group.length}</span></h3>
+                      <ul>{group.map(renderCard)}</ul>
+                    </div>
+                  );
+                })
+              ) : (
+                <ul>{cards.map(renderCard)}</ul>
+              )}
             </section>
           );
         })}
@@ -119,31 +136,58 @@ export function Pipeline() {
   );
 }
 
-function Card({ item, onDragStart, onStatus }: { item: JobListItem; onDragStart: () => void; onStatus: (status: JobStatus) => void }) {
+function Card({ item, onDragStart, onDragEnd, onStatus }: { item: JobListItem; onDragStart: () => void; onDragEnd: () => void; onStatus: (status: JobStatus) => void }) {
   const { job, score, verdict } = item;
   const days = job.applied_at ? Math.max(Math.floor((Date.now() - new Date(job.applied_at).getTime()) / 86_400_000), 0) : null;
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  // Close the menu on a click elsewhere or Escape.
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => !menuRef.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const title = job.title || "Untitled job";
   return (
-    <li className="card-item" draggable onDragStart={onDragStart}>
-      <NavLink to={`/jobs/${job.id}`} className="card-link">
+    <li className="card-item" draggable onDragStart={onDragStart} onDragEnd={onDragEnd}>
+      <NavLink to={`/jobs/${job.id}`} className="card-link" title={title}>
         {score !== null && verdict ? (
           <span className={`score-tile num ${VERDICT_CLASS[verdict]}`}>{score}</span>
-        ) : (
+        ) : wasApplied(job.status) ? null : (
           <span className="score-tile empty">new</span>
         )}
         <span className="rail-text">
-          <span className="rail-title">{job.title || "Untitled job"}</span>
+          <span className="rail-title">{title}</span>
           <span className="rail-meta">
             {job.company || "Company not read yet"}
             {days !== null && ` · ${days === 0 ? "today" : `${days}d ago`}`}
           </span>
         </span>
       </NavLink>
-      <label className="visually-hidden" htmlFor={`status-${job.id}`}>Move {job.title ?? "job"}</label>
-      <select id={`status-${job.id}`} value={job.status} onChange={(event) => onStatus(event.target.value as JobStatus)}>
-        {allowedStatuses(job.status).map((status) => (
-          <option key={status} value={status}>{STATUS_LABEL[status]}</option>
-        ))}
-      </select>
+      <div className="card-menu" ref={menuRef}>
+        <button className="quiet card-menu-button" aria-haspopup="menu" aria-expanded={open} aria-label={`Move ${title}`} onClick={() => setOpen(!open)}>
+          ···
+        </button>
+        {open && (
+          <ul className="card-menu-list" role="menu">
+            {allowedStatuses(job.status).map((status) => (
+              <li key={status} role="none">
+                <button
+                  role="menuitemradio"
+                  aria-checked={status === job.status}
+                  className={`menu-item${status === job.status ? " current" : ""}`}
+                  onClick={() => { setOpen(false); if (status !== job.status) onStatus(status); }}
+                >
+                  {STATUS_LABEL[status]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </li>
   );
 }

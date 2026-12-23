@@ -9,6 +9,29 @@
 .stats-screen h2 {
   margin: 0;
 }
+.advice {
+  border-left: 3px solid var(--accent);
+  padding: var(--space-5, 24px) var(--space-6);
+}
+.progress-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 28rem;
+}
+.outcome-bar {
+  display: block;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+.outcome-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
 .stuck-title {
   font-size: var(--text-xl);
   font-weight: 600;
@@ -56,10 +79,29 @@
   gap: 2px;
 }
 .week-bar {
-  width: 100%;
+  width: 55%;
+  max-width: 44px;
   min-height: 2px;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border-radius: 3px 3px 0 0;
   background: var(--accent);
+}
+.weeks li:has(.week-count)::after {
+  content: none;
+}
+/* A thin baseline under the bars, so an empty week still reads as a week. */
+.weeks {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+.weeks li {
+  position: relative;
+}
+.week-label {
+  position: absolute;
+  top: calc(100% + 4px);
+}
+.weeks-wrap-space {
+  height: 1.25rem;
 }
 .groups {
   width: 100%;
@@ -88,7 +130,7 @@
 /* The number cards on this screen. */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-3);
   margin: 0;
 }
@@ -108,6 +150,7 @@
   font-weight: 600;
   line-height: 1.2;
 }
+.weeks { margin-bottom: var(--space-5, 24px); }
 .stat .stat-note {
   font-size: var(--text-sm);
   color: var(--text-muted);

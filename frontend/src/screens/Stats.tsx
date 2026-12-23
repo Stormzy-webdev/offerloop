@@ -36,7 +36,7 @@ export function Stats() {
     <div className="stats-screen">
       <h1>Stats</h1>
 
-      <section className="card" aria-labelledby="stuck-heading">
+      <section className="card advice" aria-labelledby="stuck-heading">
         <h2 id="stuck-heading">Where am I stuck?</h2>
         {stats.advice ? (
           <>
@@ -47,10 +47,26 @@ export function Stats() {
             </ul>
           </>
         ) : (
-          <p>
-            Too early to judge. <strong>{stats.outcomes_needed} more</strong> applications need a known outcome (an answer, or{" "}
-            {stats.thresholds.silence_days} days of silence) before this check says anything. You have {stats.known_outcomes} so far.
-          </p>
+          <>
+            <p className="stuck-title">Too early to judge</p>
+            <p>
+              An application counts once it has an answer, or {stats.thresholds.silence_days} days of silence. This check says
+              nothing until {stats.known_outcomes + stats.outcomes_needed} have.
+            </p>
+            <div className="progress-line">
+              <span className="num">{stats.known_outcomes} of {stats.known_outcomes + stats.outcomes_needed}</span>
+              <span
+                className="outcome-bar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={stats.known_outcomes + stats.outcomes_needed}
+                aria-valuenow={stats.known_outcomes}
+                aria-label="Known outcomes"
+              >
+                <span style={{ width: `${(stats.known_outcomes / (stats.known_outcomes + stats.outcomes_needed)) * 100}%` }} />
+              </span>
+            </div>
+          </>
         )}
         <details className="thresholds">
           <summary>The numbers behind this check</summary>
@@ -75,11 +91,13 @@ export function Stats() {
       </dl>
 
       <section className="card" aria-labelledby="weeks-heading">
-        <h2 id="weeks-heading">Applications per week</h2>
+        <h2 id="weeks-heading">
+          Applications per week <span className="muted small">· busiest week {busiest === 1 && stats.weeks.every((w) => w.applications === 0) ? 0 : busiest}</span>
+        </h2>
         <ol className="weeks">
           {stats.weeks.map((week) => (
             <li key={week.week_start} title={`Week of ${week.week_start}: ${week.applications}`}>
-              <span className="week-count num">{week.applications}</span>
+              {week.applications > 0 && <span className="week-count num">{week.applications}</span>}
               <span className="week-bar" style={{ height: `${(week.applications / busiest) * 100}%` }} />
               <span className="week-label small muted">{new Date(week.week_start).toLocaleDateString("en-ZA", { day: "numeric", month: "short" })}</span>
             </li>

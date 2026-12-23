@@ -17,56 +17,84 @@
 .usage {
   font-size: var(--text-xl);
 }
-fieldset {
-  border: none;
-  padding: 0;
-  margin: var(--space-4) 0;
+/* One setting per row: label and hint on the left, the control on the right. */
+.setting-row {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-size: var(--text-md);
 }
-legend {
+.setting-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.setting-label .small {
   font-size: var(--text-sm);
+  max-width: 60ch;
+}
+.with-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--text-muted);
-  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
 }
-label.radio {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text);
-  font-size: var(--text-md);
+.with-unit input {
+  width: 5.5rem;
 }
-label.radio input {
-  width: auto;
+.check-row input {
+  width: 20px;
+  height: 20px;
   accent-color: var(--accent);
 }
-label.narrow input {
-  max-width: 8rem;
+/* Segmented control, the same look as the rail tabs. */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius);
+  background: var(--surface-raised);
 }
-.settings-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+.segmented button {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
-label.check {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-2);
+.segmented button:hover {
   color: var(--text);
-  font-size: var(--text-md);
 }
-label.check input {
-  width: auto;
-  accent-color: var(--accent);
+.segmented button.on {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
 }
-.quit-row {
+.segmented button .muted {
+  font-weight: 400;
+}
+/* Appears only when something changed, and stays in view. */
+.save-bar {
+  position: sticky;
+  bottom: var(--space-4);
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-3);
-  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
 }
-.settings-card .settings-actions {
-  margin-top: var(--space-4);
+.save-bar span {
+  margin-right: auto;
 }

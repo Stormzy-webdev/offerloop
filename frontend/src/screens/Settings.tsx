@@ -9,7 +9,7 @@ import "./Settings.css";
  */
 
 const MODELS: { value: ModelChoice; label: string; hint: string }[] = [
-  { value: "sonnet", label: "Sonnet (recommended)", hint: "Careful tailoring, good value on Pro limits." },
+  { value: "sonnet", label: "Sonnet", hint: "Careful tailoring, good value on Pro limits." },
   { value: "haiku", label: "Haiku", hint: "Lightest on limits; rewords more loosely." },
   { value: "opus", label: "Opus", hint: "Most capable; uses Pro limits much faster." },
 ];
@@ -106,52 +106,66 @@ export function Settings() {
   }
 
   const resetTime = new Date(usage.resets_at).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  const modelHint = MODELS.find((m) => m.value === settings.model)?.hint;
 
   return (
     <div className="settings">
       <h1>Settings</h1>
 
       <section className="settings-card" aria-labelledby="look-heading">
-        <h2 id="look-heading">Look and goals</h2>
-        <fieldset>
-          <legend>Theme</legend>
-          {(["dark", "light"] as const).map((value) => (
-            <label key={value} className="radio">
-              <input
-                type="radio"
-                name="theme"
-                value={value}
-                checked={theme === value}
-                onChange={() => { chooseTheme(value); setTheme(value); }}
-              />
-              <span>
+        <h2 id="look-heading">Appearance and goals</h2>
+        <div className="setting-row">
+          <div className="setting-label">
+            <span id="theme-label">Theme</span>
+            <span className="muted small">{theme === "dark" ? "The default, easy on the eyes." : "Paper-white, for bright rooms."} Applies at once.</span>
+          </div>
+          <div className="segmented" role="radiogroup" aria-labelledby="theme-label">
+            {(["dark", "light"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={theme === value}
+                className={theme === value ? "on" : ""}
+                onClick={() => { chooseTheme(value); setTheme(value); }}
+              >
                 {value === "dark" ? "Dark" : "Light"}
-                <span className="muted"> · {value === "dark" ? "the default, easy on the eyes" : "paper-white, for bright rooms"}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <label className="narrow">
-          Weekly goal (applications)
-          <input
-            type="number"
-            min={1}
-            max={100}
-            value={settings.weekly_goal_applications}
-            onChange={(e) => setSettings({ ...settings, weekly_goal_applications: Number(e.target.value) })}
-          />
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="setting-row">
+          <span className="setting-label">
+            Weekly goal, applications
+            <span className="muted small">Shown in the top bar and on the home screen.</span>
+          </span>
+          <span className="with-unit">
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={settings.weekly_goal_applications}
+              onChange={(e) => setSettings({ ...settings, weekly_goal_applications: Number(e.target.value) })}
+            />
+            per week
+          </span>
         </label>
-        <label className="narrow">
-          Weekly goal (messages you send yourself)
-          <input
-            type="number"
-            min={0}
-            max={100}
-            value={settings.weekly_goal_messages}
-            onChange={(e) => setSettings({ ...settings, weekly_goal_messages: Number(e.target.value) })}
-          />
+        <label className="setting-row">
+          <span className="setting-label">
+            Weekly goal, messages
+            <span className="muted small">Messages you send yourself. 0 hides it.</span>
+          </span>
+          <span className="with-unit">
+            <input
+              type="number"
+              min={0}
+              max={100}
+              value={settings.weekly_goal_messages}
+              onChange={(e) => setSettings({ ...settings, weekly_goal_messages: Number(e.target.value) })}
+            />
+            per week
+          </span>
         </label>
-        <p className="muted small">Shown in the top bar and on the home screen. Saved with the button in the Claude card below.</p>
       </section>
 
       <section className="settings-card" aria-labelledby="claude-heading">
@@ -160,86 +174,107 @@ export function Settings() {
           {claude === null ? "Checking Claude Code…" : claude.message}
         </p>
         <p className="usage">
-          <strong>{usage.used_today}</strong> of {usage.limit} calls used today
+          <strong className="num">{usage.used_today}</strong> of {usage.limit} calls used today
           <span className="muted"> · resets {resetTime}</span>
         </p>
-
-        <fieldset>
-          <legend>Model</legend>
-          {MODELS.map((m) => (
-            <label key={m.value} className="radio">
-              <input
-                type="radio"
-                name="model"
-                value={m.value}
-                checked={settings.model === m.value}
-                onChange={() => setSettings({ ...settings, model: m.value })}
-              />
-              <span>
+        <div className="setting-row">
+          <div className="setting-label">
+            <span id="model-label">Model</span>
+            <span className="muted small">{modelHint}</span>
+          </div>
+          <div className="segmented" role="radiogroup" aria-labelledby="model-label">
+            {MODELS.map((m) => (
+              <button
+                key={m.value}
+                type="button"
+                role="radio"
+                aria-checked={settings.model === m.value}
+                className={settings.model === m.value ? "on" : ""}
+                onClick={() => setSettings({ ...settings, model: m.value })}
+              >
                 {m.label}
-                <span className="muted"> · {m.hint}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-
-        <label className="narrow">
-          Daily limit (Claude calls; a retry counts as a call)
-          <input
-            type="number"
-            min={1}
-            max={200}
-            value={settings.daily_limit}
-            onChange={(e) => setSettings({ ...settings, daily_limit: Number(e.target.value) })}
-          />
-        </label>
-        <div className="settings-actions">
-          <button className="primary" onClick={save} disabled={!dirty}>
-            Save settings
-          </button>
-          {message && <span role="status">{message}</span>}
+                {m.value === "sonnet" && <span className="muted"> · recommended</span>}
+              </button>
+            ))}
+          </div>
         </div>
+        <label className="setting-row">
+          <span className="setting-label">
+            Daily limit
+            <span className="muted small">A retry counts as a call.</span>
+          </span>
+          <span className="with-unit">
+            <input
+              type="number"
+              min={1}
+              max={200}
+              value={settings.daily_limit}
+              onChange={(e) => setSettings({ ...settings, daily_limit: Number(e.target.value) })}
+            />
+            calls a day
+          </span>
+        </label>
       </section>
 
       <section className="settings-card" aria-labelledby="computer-heading">
         <h2 id="computer-heading">This computer</h2>
-        <label className="check">
-          <input type="checkbox" checked={settings.start_with_windows} onChange={(e) => void setStartWithWindows(e.target.checked)} />
-          <span>
+        <label className="setting-row check-row">
+          <span className="setting-label">
             Start with Windows
-            <span className="muted"> · opens Offerloop when you sign in</span>
+            <span className="muted small">Opens Offerloop when you sign in.</span>
           </span>
+          <input type="checkbox" checked={settings.start_with_windows} onChange={(e) => void setStartWithWindows(e.target.checked)} />
         </label>
-        <div className="quit-row">
-          <button onClick={() => void backUpNow()}>Back up now</button>
-          <span className="muted small">
-            {backups?.latest_at
-              ? `Last backup ${new Date(backups.latest_at).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. `
-              : "No backup yet. "}
-            One is made each day you use Offerloop; the last 14 are kept in private\backups.
+        <div className="setting-row">
+          <span className="setting-label">
+            Backups
+            <span className="muted small">
+              {backups?.latest_at
+                ? `Last backup ${new Date(backups.latest_at).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. `
+                : "No backup yet. "}
+              One is made each day you use Offerloop; the last 14 are kept in private\backups.
+            </span>
           </span>
+          <button onClick={() => void backUpNow()}>Back up now</button>
         </div>
-        <div className="quit-row">
+        <div className="setting-row">
+          <span className="setting-label">
+            Export
+            <span className="muted small">Every job with its status, score, dates and notes, as a CSV file for Excel or Google Sheets.</span>
+          </span>
           <a className="button-link" href={api.applicationsCsvUrl} download>
             Export to spreadsheet
           </a>
-          <span className="muted small">
-            Every job with its status, score, dates and notes, as a CSV file for Excel or Google Sheets.
-          </span>
         </div>
-        <div className="quit-row">
+        <div className="setting-row">
+          <span className="setting-label">
+            Quit
+            <span className="muted small">
+              {canQuit
+                ? "Stops it now. It also stops by itself a few minutes after you close the window, but never while Claude is working."
+                : "Developer mode: stop it with Ctrl+C in the terminal."}
+            </span>
+          </span>
           <button onClick={() => void quit()} disabled={!canQuit}>
             Quit Offerloop
           </button>
-          <span className="muted small">
-            {canQuit
-              ? "Stops it now. It also stops by itself a few minutes after you close the window, but never while Claude is working."
-              : "Developer mode: stop it with Ctrl+C in the terminal."}
-          </span>
         </div>
         {computerMessage && <p role="status">{computerMessage}</p>}
       </section>
 
+      {(dirty || message) && (
+        <div className="save-bar" role="region" aria-label="Save settings">
+          <span role="status">{dirty ? "You have unsaved changes." : message}</span>
+          {dirty && (
+            <>
+              <button onClick={() => setSettings(JSON.parse(saved) as SettingsData)}>Discard</button>
+              <button className="primary" onClick={save}>
+                Save settings
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -60,14 +60,81 @@
   text-decoration: none;
   min-width: 0;
 }
-.card-item select {
-  font: inherit;
+/* The menu button sits in the bottom-right corner, so the title keeps the whole width. */
+.card-item {
+  position: relative;
+}
+.card-link {
+  align-items: flex-start;
+}
+.card-link .score-tile {
+  width: 32px;
+  height: 32px;
   font-size: var(--text-sm);
+}
+.card-link .rail-meta {
+  white-space: normal;
+  padding-right: 28px;
+}
+.card-menu {
+  position: absolute;
+  right: var(--space-1);
+  bottom: var(--space-1);
+}
+.card-menu-button {
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  letter-spacing: 1px;
   color: var(--text-muted);
-  background: var(--surface);
+}
+.card-menu-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  min-width: 11rem;
+  padding: var(--space-1);
+  list-style: none;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 2px var(--space-2);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow);
+  display: block;
+}
+.card-menu-list .menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+}
+.card-menu-list .menu-item:hover {
+  background: var(--surface);
+}
+.card-menu-list .menu-item.current {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.column-empty {
+  margin: 0;
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+.closed-group + .closed-group {
+  margin-top: var(--space-3);
+}
+.closed-group h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
 }
 .reason {
   position: sticky;
