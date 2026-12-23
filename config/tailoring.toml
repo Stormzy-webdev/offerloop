@@ -6,8 +6,8 @@ min_skills = 2          # skills named after the job title in the headline
 max_skills = 3
 
 [profile]
-min_words = 25
-max_words = 75
+min_words = 25          # shorter than this is only a tip
+hard_max_words = 72     # about 4 lines at the CV's font size; longer breaks a hard rule
 
 [junior]
 # Words in the job title that make it a junior role (then the skills list stays short).

@@ -20,12 +20,14 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import NamedTuple
 
+from ..config import tailoring_rules
 from ..cv.facts import Fact, FactSet
 from .factcheck import fact_text, find_numbers
 from .heading import owner_of, strip_heading
 
-PROFILE_MAX_WORDS = 72   # about 4 lines at the CV's font size (roughly 18 words a line)
+PROFILE_MAX_WORDS = tailoring_rules().profile["hard_max_words"]   # about 4 lines at the CV's font size
 _FIRST_PERSON = re.compile(r"\b(I|I'm|I've|I'd|my|me)\b")
 
 
@@ -34,6 +36,15 @@ class Item:
     section: str
     text: str
     fact_ids: list[str]
+    line_id: str = ""   # the tailored line this came from, so the checklist can point at it
+
+
+class Failure(NamedTuple):
+    """One broken hard rule. `rule` is the id the "Before you send" checklist files it under."""
+    rule: str
+    text: str
+    line_id: str = ""    # the line to open, when one line is to blame
+    add_back: str = ""   # a fact key that fixes it when added back (a missing job or project)
 
 
 def _label(owner: Fact) -> str:
@@ -83,9 +94,14 @@ def _is_only_heading(text: str, owner: Fact) -> bool:
 
 def check_cv(items: list[Item], headline: str, facts: FactSet, job_title: str) -> list[str]:
     """Every hard-rule failure in this CV, as plain sentences. An empty list means it passes."""
+    return [failure.text for failure in check_cv_detailed(items, headline, facts, job_title)]
+
+
+def check_cv_detailed(items: list[Item], headline: str, facts: FactSet, job_title: str) -> list[Failure]:
+    """The same checks as check_cv, each failure tagged with its rule id (see domain/checklist.py)."""
     approved = facts.approved()
     by_key = approved.by_key()
-    failures: list[str] = []
+    failures: list[Failure] = []
 
     # Which job or project each experience/projects line belongs to.
     owned: dict[str, list[Item]] = {}
@@ -100,7 +116,7 @@ def check_cv(items: list[Item], headline: str, facts: FactSet, job_title: str) -
         # 1. heading, dates or stack repeated in the bullet
         why = _repeats_heading(item.text, owner)
         if why:
-            failures.append(f"A bullet under {_label(owner)} {why}: \"{item.text[:70]}…\"")
+            failures.append(Failure("repeats_heading", f"A bullet under {_label(owner)} {why}: \"{item.text[:70]}…\"", item.line_id))
 
         # 6. a sub-point written as if it sat under its lead bullet
         for key in item.fact_ids:
@@ -109,33 +125,36 @@ def check_cv(items: list[Item], headline: str, facts: FactSet, job_title: str) -
             if lead is not None and lead.kind == "bullet" and lead.key not in item.fact_ids:
                 lead_words = " ".join(lead.text.split()[:3]).lower()
                 if lead_words not in item.text.lower():
-                    failures.append(f"A bullet under {_label(owner)} reads as a sub-point of \"{lead.text[:40]}…\": "
-                                    "make it a standalone bullet that says what it is about.")
+                    failures.append(Failure("sub_point", f"A bullet under {_label(owner)} reads as a sub-point of \"{lead.text[:40]}…\": "
+                                            "make it a standalone bullet that says what it is about.", item.line_id))
                     break
 
     # 2. every job and project from the Master CV (that has bullets) is in the CV
     for fact in approved.facts:
         if fact.kind in ("job", "project") and any(f.parent == fact.key for f in approved.facts if f.kind == "bullet"):
             if fact.key not in owned:
-                failures.append(f"Missing from the CV: {_label(fact)}.")
+                first = next(b for b in approved.facts if b.kind == "bullet" and b.parent == fact.key)
+                failures.append(Failure("missing_entry", f"Missing from the CV: {_label(fact)}.", add_back=first.key))
 
     # 3. every job and project in the CV has at least one real bullet
     for key, lines in owned.items():
         owner = by_key[key]
         if all(_is_only_heading(strip_heading(line.text, owner), owner) for line in lines):
-            failures.append(f"{_label(owner)} has no bullets under its heading.")
+            failures.append(Failure("empty_entry", f"{_label(owner)} has no bullets under its heading."))
 
     # 4. the headline contains the job title
     if job_title.strip() and job_title.strip().lower() not in headline.lower():
-        failures.append(f"The headline doesn't contain the job title \"{job_title.strip()}\".")
+        failures.append(Failure("headline_title", f"The headline doesn't contain the job title \"{job_title.strip()}\"."))
 
     # 5. profile: at most 4 lines, one voice
     profile = " ".join(item.text for item in items if item.section == "profile")
     words = len(profile.split())
     if words > PROFILE_MAX_WORDS:
-        failures.append(f"The profile is {words} words, more than 4 lines (about {PROFILE_MAX_WORDS} words).")
+        failures.append(Failure("profile_length", f"The profile is {words} words, more than 4 lines (about {PROFILE_MAX_WORDS} words).",
+                                next((i.line_id for i in items if i.section == "profile"), "")))
     if _FIRST_PERSON.search(profile):
-        failures.append("The profile uses \"I\" or \"my\": keep one voice with no first person.")
+        failures.append(Failure("one_voice", "The profile uses \"I\" or \"my\": keep one voice with no first person.",
+                                next((i.line_id for i in items if i.section == "profile"), "")))
 
     # 7. every number is somewhere in the Master CV
     master_numbers = set().union(*(find_numbers(fact_text(f)) for f in approved.facts)) if approved.facts else set()
@@ -143,7 +162,7 @@ def check_cv(items: list[Item], headline: str, facts: FactSet, job_title: str) -
         if item.section in ("profile", "experience", "projects"):
             unknown = find_numbers(item.text) - master_numbers
             if unknown:
-                failures.append(f"The number {', '.join(sorted(unknown))} isn't in your Master CV: \"{item.text[:70]}…\"")
+                failures.append(Failure("number_unknown", f"The number {', '.join(sorted(unknown))} isn't in your Master CV: \"{item.text[:70]}…\"", item.line_id))
     return failures
 
 
@@ -161,21 +180,22 @@ def items_from_reply(reply, facts: FactSet) -> tuple[list[Item], str]:
     return items, reply.tailored_cv.headline
 
 
-def items_from_tailored(cv, own_headline: str, facts: FactSet) -> tuple[list[Item], str]:
-    """The CV as it stands: Claude's suggestions you haven't decided on yet count as if accepted (so the
-    failures shown are the ones left in Claude's reply), while your edits, "keep original" choices and
-    blocked lines count as they are. A repeated heading is already removed, as the PDF builder does."""
+def items_from_tailored(cv, own_headline: str, facts: FactSet, accept_pending: bool = False) -> tuple[list[Item], str]:
+    """The CV's final wording, which is what the PDF would print now: unreviewed suggestions and blocked
+    lines use the facts' own words. With accept_pending, suggestions you haven't decided on count as if
+    accepted (the checklist uses that to tell you "accepting the suggestion fixes this"). A repeated
+    heading is already removed, as the PDF builder does."""
     from ..tailoring import final_headline, final_text
     by_key = facts.approved().by_key()
     items = []
     for line in cv.lines:
-        text = line.text if (line.state == "proposed" and not line.blocked) else final_text(line)
+        text = line.text if (accept_pending and line.state == "proposed" and not line.blocked) else final_text(line)
         if not text:
             continue
         if line.section in ("experience", "projects"):
             text = strip_heading(text, owner_of(line.fact_ids, by_key))
-        items.append(Item(line.section, text, list(line.fact_ids)))
-    pending = cv.headline_state == "proposed" and cv.headline_check.ok and cv.headline.strip()
+        items.append(Item(line.section, text, list(line.fact_ids), line.id))
+    pending = accept_pending and cv.headline_state == "proposed" and cv.headline_check.ok and cv.headline.strip()
     return items, (cv.headline.strip() if pending else final_headline(cv, own_headline))
 
 

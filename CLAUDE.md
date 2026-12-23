@@ -46,7 +46,7 @@ Structure
 Checks (`domain/cvrules.py`)
 - After Claude replies, code repairs what it can for free (a missing role or project, an empty heading, a role's coding
   bullet), then checks the rules above. If any still fail, Claude gets ONE retry with the failures listed. The retry
-  counts as a call. Failures that remain are shown on the Job screen (`hard_rules`), never hidden.
+  counts as a call. Failures that remain are shown in the "Before you send" checklist on the Job screen (`domain/checklist.py`), never hidden.
 - The same checks run on the final wording (the user's Accept and Keep decisions applied) every time a job is shown.
 - Regression test: `backend/tests/test_one_shot_cv.py` (invented advert and person).
 ## Stack

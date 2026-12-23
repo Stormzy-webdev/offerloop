@@ -139,7 +139,7 @@ def analyse(make_client, *replies: dict, accept: bool = False):
 # ---- The whole flow -------------------------------------------------------------------------
 
 def test_a_reply_that_breaks_rules_is_repaired_then_sent_back_once_and_the_fixed_one_passes(make_client):
-    engine, view = analyse(make_client, bad_reply(), good_reply())
+    engine, view = analyse(make_client, bad_reply(), good_reply(), accept=True)
 
     assert len(engine.prompts) == 2                                     # one retry, no more
     retry = engine.prompts[1].user
@@ -148,9 +148,14 @@ def test_a_reply_that_breaks_rules_is_repaired_then_sent_back_once_and_the_fixed
     assert "first person" in retry                                      # "I moved from..."
     assert "reads as a sub-point" in retry
     assert "Missing from the CV" not in retry and "no bullets" not in retry   # code had already repaired those
-    assert view["hard_rules"] == []
+    assert broken(view) == []
     assert client_lines_are_all_ok(view)
     assert view["tailored"]["headline"] == GOOD_HEADLINE
+
+
+def broken(view) -> list[str]:
+    """The hard rules (severity "fix") the checklist says are still broken, as plain sentences."""
+    return [item["detail"] for item in view["checklist"] if item["severity"] == "fix" and not item["passed"]]
 
 
 def client_lines_are_all_ok(view) -> bool:
@@ -158,15 +163,15 @@ def client_lines_are_all_ok(view) -> bool:
 
 
 def test_failures_that_remain_after_the_retry_are_shown(make_client):
-    engine, view = analyse(make_client, bad_reply())                    # the same bad reply twice
+    engine, view = analyse(make_client, bad_reply(), accept=True)       # the same bad reply twice, then accepted
     assert len(engine.prompts) == 2
-    problems = " ".join(view["hard_rules"])
+    problems = " ".join(broken(view))
     assert "headline doesn't contain the job title" in problems and "first person" in problems
 
 
 def test_a_clean_first_reply_needs_no_retry(make_client):
-    engine, view = analyse(make_client, good_reply())
-    assert len(engine.prompts) == 1 and view["hard_rules"] == []
+    engine, view = analyse(make_client, good_reply(), accept=True)
+    assert len(engine.prompts) == 1 and broken(view) == []
 
 
 def test_the_final_cv_passes_every_rule(make_client):
