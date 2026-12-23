@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, isBlocked, type CVLine, type LeftOut, type LineAction, type RuleResult, type TailoredCV } from "../../api/client";
+import { api, isBlocked, type CVLine, type LeftOut, type LineAction, type TailoredCV } from "../../api/client";
 import { wordDiff } from "./diff";
 
 const SECTION_NAMES: Record<string, string> = {
@@ -45,13 +45,11 @@ function Tracked({ before, after }: { before: string; after: string }) {
  * the PDF in its original wording. Accept all and Make PDF are in the action
  * bar at the bottom of the screen (SendBar).
  */
-export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, cvProjects, hardRules, onChange }: {
+export function TailoredPanel({ tailored, ownHeadline, leftOut, cvProjects, onChange }: {
   tailored: TailoredCV;
   ownHeadline: string;
-  rules: RuleResult[];
   leftOut: LeftOut[];
   cvProjects: { key: string; name: string }[];
-  hardRules: string[];
   onChange: (cv: TailoredCV) => void;
 }) {
   const [error, setError] = useState("");
@@ -138,7 +136,6 @@ export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, cvProject
         <span className="muted small">
           {changed} of {tailored.lines.length} lines changed
         </span>
-        <RulesChip rules={rules} />
         {toReview.length > 0 && (
           <span className="keys-hint muted small">
             <kbd>J</kbd> <kbd>K</kbd> move · <kbd>A</kbd> accept · <kbd>O</kbd> keep original
@@ -146,15 +143,6 @@ export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, cvProject
         )}
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
-      {hardRules.length > 0 && (
-        <div className="notice caution" role="status">
-          <strong>{hardRules.length === 1 ? "A CV rule is still broken:" : `${hardRules.length} CV rules are still broken:`}</strong>
-          <ul>
-            {hardRules.map((problem) => <li key={problem}>{problem}</li>)}
-          </ul>
-          <span className="muted small">Claude was asked to fix these once. Edit the line, or use Add back and Project order below.</span>
-        </div>
-      )}
 
       {/* The white page and the margin are one grid, so each note sits beside its line. */}
       <div className="sheet">
@@ -174,41 +162,8 @@ export function TailoredPanel({ tailored, ownHeadline, rules, leftOut, cvProject
         ))}
       </div>
       {cvProjects.length > 1 && <ProjectOrder projects={cvProjects} onMove={(key, direction) => void moveProject(key, direction)} />}
-      {leftOut.length > 0 && <LeftOutList items={leftOut} onAdd={(key) => void addBack(key)} />}    </section>
-  );
-}
-
-/**
- * "Rules 5/7": how many of your tailoring rules the CV follows right now.
- * Click for the checklist; a failed rule says what to fix. These only advise.
- */
-function RulesChip({ rules }: { rules: RuleResult[] }) {
-  const [open, setOpen] = useState(false);
-  if (rules.length === 0) return null;
-  const passed = rules.filter((rule) => rule.ok).length;
-  return (
-    <span className="rules">
-      <button
-        className={`chip rules-chip ${passed === rules.length ? "all" : "some"}`}
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        Rules {passed}/{rules.length}
-      </button>
-      {open && (
-        <ul className="rules-list" aria-label="Tailoring rules">
-          {rules.map((rule) => (
-            <li key={rule.id} className={rule.ok ? "ok" : "fail"}>
-              <span className="rule-mark" aria-hidden="true">{rule.ok ? "✓" : "!"}</span>
-              <span>
-                {rule.label}
-                {!rule.ok && rule.detail && <span className="rule-detail">{rule.detail}</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </span>
+      {leftOut.length > 0 && <LeftOutList items={leftOut} onAdd={(key) => void addBack(key)} />}
+    </section>
   );
 }
 
@@ -257,7 +212,7 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
   if (!suggested || suggested === ownHeadline.trim()) {
     return (
       <>
-        <p className="paper paper-headline">{ownHeadline}</p>
+        <p className="paper paper-headline" id="cv-headline">{ownHeadline}</p>
         <aside className="margin note">
           <div className="note-actions"><button className="quiet" onClick={startEditing}>Edit headline</button></div>
         </aside>
@@ -275,7 +230,7 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
 
   return (
     <>
-      <p className={`paper paper-headline ${blocked ? "blocked" : ""}`}>
+      <p id="cv-headline" className={`paper paper-headline ${blocked ? "blocked" : ""}`}>
         {tailored.headline_state === "proposed" || blocked ? (
           <Tracked before={ownHeadline} after={tailored.headline} />
         ) : usesNew ? (
@@ -319,7 +274,7 @@ function Line({ line, focused, onAct }: {
   if (line.change_type === "unchanged" && line.state === "accepted" && !blocked) {
     return (
       <>
-        <p className="paper">{line.text}</p>
+        <p className="paper" id={`line-${line.id}`}>{line.text}</p>
         <div className="margin" />
       </>
     );
@@ -362,6 +317,7 @@ function Line({ line, focused, onAct }: {
     <>
       <div
         ref={ref}
+        id={`line-${line.id}`}
         className={`paper line state-${line.state} ${blocked ? "blocked" : ""} ${focused ? "focused" : ""} ${usesNew ? "uses-new" : ""}`}
       >
         {page}
@@ -413,7 +369,7 @@ function Line({ line, focused, onAct }: {
 function AddedLine({ line, onRemove }: { line: CVLine; onRemove: () => void }) {
   return (
     <>
-      <p className="paper line uses-new added">{line.text}</p>
+      <p id={`line-${line.id}`} className="paper line uses-new added">{line.text}</p>
       <aside className="margin note">
         <span className="note-state state-accepted">Added back by you</span>
         <div className="note-actions">

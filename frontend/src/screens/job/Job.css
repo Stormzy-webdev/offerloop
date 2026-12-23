@@ -881,56 +881,74 @@ kbd {
   color: var(--negative);
 }
 
-/* ---- Rules checklist chip ---------------------------------------------------- */
+/* ---- Before you send (the checklist panel above the action bar) ----------------- */
 
-.rules {
-  position: relative;
+.checklist-button.fix { color: var(--negative); }
+.checklist-button.check { color: var(--caution); }
+.checklist-button.tip { color: var(--accent); }
+.checklist-button.clear { color: var(--positive); }
+.confirm-send {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
-button.rules-chip {
-  min-height: 0;
-  cursor: pointer;
-  border: 0;
-}
-button.rules-chip.all {
-  color: var(--positive);
-  background: var(--positive-tint);
-}
-button.rules-chip.some {
-  color: var(--caution);
-  background: var(--caution-tint);
-}
-.rules-list {
+.checklist {
   position: absolute;
   z-index: 6;
-  top: calc(100% + var(--space-1));
-  left: 0;
-  width: 380px;
-  margin: 0;
-  padding: var(--space-3);
-  list-style: none;
+  bottom: calc(100% + var(--space-2));
+  right: var(--space-8);
+  width: min(520px, calc(100% - 2 * var(--space-8)));
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: var(--space-4);
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow);
-  font-size: var(--text-sm);
 }
-.rules-list li {
+.checklist-head {
   display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.checklist-head h3 { margin: 0; }
+.checklist-head span { flex: 1; }
+.checklist-group ul,
+.checklist-passed ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
   gap: var(--space-2);
 }
-.rule-mark {
-  flex: none;
-  width: 18px;
-  text-align: center;
-  font-weight: 700;
+.checklist-severity {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
 }
-.rules-list .ok .rule-mark { color: var(--positive); }
-.rules-list .fail .rule-mark { color: var(--caution); }
-.rule-detail {
-  display: block;
-  color: var(--text-muted);
+.checklist-severity.fix { color: var(--negative); }
+.checklist-severity.check { color: var(--caution); }
+.checklist-severity.tip { color: var(--accent); }
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--border);
+}
+.checklist-item.fix { border-left-color: var(--negative); }
+.checklist-item.check { border-left-color: var(--caution); }
+.checklist-item p { margin: 2px 0 0; }
+.checklist-item button { flex: none; }
+.checklist-passed { font-size: var(--text-sm); color: var(--text-muted); }
+.checklist-passed summary { cursor: pointer; }
+.checklist-passed ul { margin-top: var(--space-2); }
+.pointed-at {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius);
 }
 
 /* ---- People ---------------------------------------------------------------------- */

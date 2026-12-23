@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { AFTER_APPLYING, api, isBlocked, type Export, type Job, type TailoredCV } from "../../api/client";
+import { AFTER_APPLYING, api, isBlocked, type CheckItem, type Export, type Job, type TailoredCV } from "../../api/client";
+import { BeforeYouSend, checklistSummary } from "./BeforeYouSend";
 
 function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
@@ -13,22 +14,38 @@ function shortDate(iso: string): string {
  * sent and sets a follow-up date a week later; Undo (in TrackingBar, under
  * the job title) puts everything back.
  */
-export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
+export function SendBar({ job, exported, tailored, checklist, onTailored, onChanged }: {
   job: Job;
   exported: Export | null;
   tailored: TailoredCV;
+  checklist: CheckItem[];
   onTailored: (cv: TailoredCV) => void;
   onChanged: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState<"" | "pdf" | "applied" | "status" | "accept">("");
   const [error, setError] = useState("");
   const [preview, setPreview] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false); // "N things to fix. Send anyway?"
   const applied = AFTER_APPLYING.some((s) => s.value === job.status);
   const skipped = job.status === "skipped" || job.status === "expired";
 
   const toReview = tailored.lines.filter((line) => line.state === "proposed");
-  const blocked = tailored.lines.filter(isBlocked).length;
   const acceptable = toReview.filter((line) => !isBlocked(line)).length;
+
+  const toFix = checklist.filter((item) => item.severity === "fix" && !item.passed).length;
+  const summary = checklistSummary(checklist);
+
+  // C opens and closes the "Before you send" list, unless you're typing in a box.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (event.ctrlKey || event.altKey || event.metaKey || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      if (event.key.toLowerCase() === "c") setListOpen((open) => !open);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   async function run(kind: typeof busy, action: () => Promise<unknown>) {
     setBusy(kind);
@@ -60,8 +77,6 @@ export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
   }
 
   const open = !applied && !skipped;
-  // A second page that's mostly empty looks unfinished: offer to squeeze it onto one (cuts the least relevant bullets).
-  const halfEmpty = open && exported !== null && exported.pages === 2 && exported.last_page_fill < 0.5;
   return (
     <div className="actionbar" role="region" aria-label="Send">
       <div className="actionbar-status">
@@ -73,16 +88,7 @@ export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
             <span className="muted small">
               {exported.pages} {exported.pages === 1 ? "page" : "pages"} · made {shortDate(exported.created_at)}
               {exported.cut.length > 0 && <> · <span title={exported.cut.join("\n")}>{exported.cut.length} cut to fit</span></>}
-              {!exported.readability.ok && <> · <span className="caution-text" title={exported.readability.problems.join("\n")}>check before sending</span></>}
             </span>
-            {halfEmpty && (
-              <span className="small">
-                <span className="caution-text">Page 2 is {Math.round(exported.last_page_fill * 100)}% full.</span>{" "}
-                <button className="quiet" disabled={busy !== ""} onClick={() => run("pdf", () => api.makePdf(job.id, 1))}>
-                  Fit to one page
-                </button>
-              </span>
-            )}
           </>
         ) : toReview.length > 0 ? (
           <>
@@ -92,11 +98,18 @@ export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
         ) : (
           <strong className="positive-text">All changes reviewed</strong>
         )}
-        {blocked > 0 && !exported && <span className="negative-text small">{blocked} blocked</span>}
         {error && <span className="error-text small" role="alert">{error}</span>}
       </div>
 
       <div className="actionbar-buttons">
+        <button
+          className={`quiet checklist-button ${summary.tone}`}
+          aria-expanded={listOpen}
+          onClick={() => setListOpen(!listOpen)}
+          title="Before you send (C)"
+        >
+          Before you send: {summary.text}
+        </button>
         {open && (
           <button className="quiet" disabled={busy !== ""} onClick={() => run("status", () => api.setStatus(job.id, "skipped"))}>
             Not applying
@@ -118,12 +131,28 @@ export function SendBar({ job, exported, tailored, onTailored, onChanged }: {
             {busy === "pdf" ? "Making PDF…" : exported ? "Make again" : "Make PDF"}
           </button>
         )}
-        {open && exported && (
-          <button className="primary" disabled={busy !== ""} onClick={() => run("applied", () => api.markApplied(job.id))}>
+        {open && exported && !confirming && (
+          <button
+            className="primary"
+            disabled={busy !== ""}
+            onClick={() => (toFix > 0 ? setConfirming(true) : void run("applied", () => api.markApplied(job.id)))}
+          >
             {busy === "applied" ? "Saving…" : "Mark applied"}
           </button>
         )}
+        {open && exported && confirming && (
+          <span className="confirm-send" role="alert">
+            <span className="small">{toFix} {toFix === 1 ? "thing" : "things"} to fix. Send anyway?</span>
+            <button className="quiet" onClick={() => { setConfirming(false); setListOpen(true); }}>Show me</button>
+            <button className="primary" disabled={busy !== ""} onClick={() => { setConfirming(false); void run("applied", () => api.markApplied(job.id)); }}>
+              Send anyway
+            </button>
+          </span>
+        )}
       </div>
+      {listOpen && (
+        <BeforeYouSend checklist={checklist} job={job} tailored={tailored} onChanged={onChanged} onClose={() => setListOpen(false)} />
+      )}
       {preview && exported && <PdfPreview file={exported.file} onClose={() => setPreview(false)} />}
     </div>
   );

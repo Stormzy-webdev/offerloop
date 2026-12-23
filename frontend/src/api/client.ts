@@ -481,11 +481,17 @@ export interface Polished {
   check: LineCheck; // checked against what you typed
 }
 
-export interface RuleResult {
+/** One line of the "Before you send" checklist (backend domain/checklist.py). */
+export interface CheckItem {
   id: string;
-  label: string;
-  ok: boolean;
-  detail: string; // what to fix, when not ok
+  severity: "fix" | "check" | "tip"; // fix = breaks a hard rule, check = fact check or PDF problem, tip = advice
+  title: string;
+  detail: string; // what is wrong and what to do; empty when passed
+  passed: boolean;
+  line_id: string | null; // the CV line to look at
+  // One-click fix: edit_headline, accept_headline, accept_all, add_back:<fact key>, open_line:<line id>,
+  // add_source:<line id>:<fact key>, fit_one_page.
+  fix: string | null;
 }
 
 export interface JobView {
@@ -495,10 +501,9 @@ export interface JobView {
   outreach: Outreach | null;
   cover_note: Outreach | null; // same shape as the recruiter message: the text is in `note`
   own_headline: string; // from your contact details
-  hard_rules: string[]; // CV rules still broken in the final wording (empty = passes)
+  checklist: CheckItem[]; // "Before you send": every check on the CV as it stands
   left_out: LeftOut[];
   cv_projects: { key: string; name: string }[]; // projects in this CV, in printed order
-  rules: RuleResult[]; // your tailoring rules, checked on the wording that will go in the PDF
   job: Job;
   freshness: FreshnessInfo;
   duplicates: Duplicate[];

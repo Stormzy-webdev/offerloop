@@ -71,8 +71,8 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('.job').scrollTo(0, 99999)")
     shot(page, "05-job-bottom", wait=300)
     page.evaluate("document.querySelector('.job').scrollTo(0, 0)")
-    page.click("button.rules-chip")
-    shot(page, "06-job-rules-open", wait=300)
+    page.click("button.checklist-button")
+    shot(page, "06-job-checklist-open", wait=300)
 
     shot(page, "07-job-applied", "/jobs/2")
     shot(page, "08-job-unanalysed", "/jobs/6")

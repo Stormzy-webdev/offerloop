@@ -7,6 +7,7 @@ const SHORTCUTS: { keys: string[]; what: string }[] = [
   { keys: ["K"], what: "Previous change to review" },
   { keys: ["A"], what: "Accept the highlighted change" },
   { keys: ["O"], what: "Keep the original wording instead" },
+  { keys: ["C"], what: "Open or close \"Before you send\" on a job" },
   { keys: ["Esc"], what: "Close a panel, or clear the search" },
   { keys: ["?"], what: "Show this list" },
 ];

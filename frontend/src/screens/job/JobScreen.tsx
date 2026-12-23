@@ -181,9 +181,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
               <TailoredPanel
                 tailored={view.tailored}
                 ownHeadline={view.own_headline}
-                rules={view.rules}
                 leftOut={view.left_out}
-                hardRules={view.hard_rules}
                 cvProjects={view.cv_projects}
                 onChange={(tailored) => setView({ ...view, tailored })}
               />
@@ -194,6 +192,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
               job={view.job}
               exported={view.export}
               tailored={view.tailored}
+              checklist={view.checklist}
               onTailored={(tailored) => setView({ ...view, tailored })}
               onChanged={async () => { await load(); onChanged(); }}
             />
