@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type GroupStats, type Stats as StatsData } from "../api/client";
-import { interviewNote, replyNote, type Note } from "./statsNotes";
+import { interviewNote, minutesAndSeconds, replyNote, type Note } from "./statsNotes";
 import "./Stats.css";
 
 const percent = (rate: number | null) => (rate === null ? "n/a" : `${Math.round(rate * 100)}%`);
@@ -89,6 +89,25 @@ export function Stats() {
         <Figure label="Interviews" value={stats.interviews} note={interviewNote(stats)} />
         <Figure label="Offers" value={stats.offers} />
       </dl>
+
+      <section className="card" aria-labelledby="time-heading">
+        <h2 id="time-heading">Time from paste to sent</h2>
+        {stats.median_attention_seconds === null ? (
+          <p className="muted">
+            Needs {stats.attention_jobs_needed} more {stats.attention_jobs_needed === 1 ? "application" : "applications"} to measure (you have{" "}
+            {stats.jobs_measured}).
+          </p>
+        ) : (
+          <p className="time-line">
+            <strong className="num time-number">{minutesAndSeconds(stats.median_attention_seconds)}</strong>
+            <span className="muted"> typical · {stats.under_target} of {stats.jobs_measured} under {stats.attention_target_seconds / 60} minutes</span>
+          </p>
+        )}
+        <p className="muted small">
+          Your own time, from pasting the advert to Mark applied. Claude's working time and gaps over {stats.thresholds["idle_gap_minutes"] ?? 10} minutes
+          (you were away) are left out.
+        </p>
+      </section>
 
       <section className="card" aria-labelledby="weeks-heading">
         <h2 id="weeks-heading">

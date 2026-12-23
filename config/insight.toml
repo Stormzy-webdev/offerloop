@@ -11,3 +11,8 @@ few_replies_below = 0.15       # reply rate below this = "few replies"
 mostly_share = 0.6             # "mostly" high or low scores = at least this share of applications
 few_interviews_below = 0.3     # interviews / replies below this = "few interviews"
 min_interviews_for_offers = 3  # "interviews but no offers" needs at least this many interviews
+
+[attention]
+idle_gap_minutes = 10   # a gap between two actions longer than this means you walked away, so it isn't counted
+target_minutes = 3      # the goal: paste to a sendable CV in under this much of your own time
+min_jobs = 5            # the time is only shown once this many applications can be measured

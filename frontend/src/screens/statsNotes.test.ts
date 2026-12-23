@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { interviewNote, replyNote } from "./statsNotes";
+import { interviewNote, minutesAndSeconds, replyNote } from "./statsNotes";
 
 describe("stats notes", () => {
   it("shows counts, not percentages, before there are enough outcomes", () => {
@@ -14,5 +14,13 @@ describe("stats notes", () => {
   });
   it("has no interview note without replies", () => {
     expect(interviewNote({ replies: 0, interviews: 0, outcomes_needed: 0, interview_rate: null })).toBeUndefined();
+  });
+});
+
+describe("minutesAndSeconds", () => {
+  it("writes seconds under a minute, and minutes with two-digit seconds", () => {
+    expect(minutesAndSeconds(45)).toBe("45s");
+    expect(minutesAndSeconds(160)).toBe("2m 40s");
+    expect(minutesAndSeconds(185)).toBe("3m 05s");
   });
 });

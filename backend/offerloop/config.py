@@ -98,6 +98,7 @@ class InsightConfig(BaseModel):
 
     outcomes: dict[str, int]
     stuck: dict[str, float]
+    attention: dict[str, int] = {"idle_gap_minutes": 10, "target_minutes": 3, "min_jobs": 5}
 
 
 @cache

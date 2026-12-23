@@ -471,6 +471,12 @@ export interface Stats {
   by_cv_version: GroupStats[];
   advice: Advice | null;
   thresholds: Record<string, number>;
+  /** The 3-minute test: your own time from paste to sent. */
+  jobs_measured: number;
+  median_attention_seconds: number | null; // null until enough applications are measured
+  under_target: number;
+  attention_target_seconds: number;
+  attention_jobs_needed: number;
 }
 
 /** A bullet in your facts that this tailored CV doesn't use. Add back puts it in as written. */

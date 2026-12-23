@@ -155,3 +155,10 @@
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
+
+.time-line {
+  margin: var(--space-2) 0;
+}
+.time-number {
+  font-size: var(--text-2xl);
+}

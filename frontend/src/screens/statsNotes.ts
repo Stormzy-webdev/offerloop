@@ -16,3 +16,10 @@ export function interviewNote(s: { replies: number; interviews: number; outcomes
   if (s.outcomes_needed > 0) return { text: `${s.interviews} of ${s.replies} replies so far`, muted: true };
   return { text: `${percent(s.interview_rate)} of ${s.replies} replies`, muted: false };
 }
+
+/** 160 seconds as "2m 40s"; under a minute as "45s". */
+export function minutesAndSeconds(total: number): string {
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return minutes === 0 ? `${seconds}s` : `${minutes}m ${String(seconds).padStart(2, "0")}s`;
+}

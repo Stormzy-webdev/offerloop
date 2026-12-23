@@ -13,6 +13,7 @@ kept. All dates are worked out here in code, in local time.
 from __future__ import annotations
 
 import sqlite3
+import statistics
 from datetime import date, datetime, timedelta
 from typing import Literal
 
@@ -198,6 +199,53 @@ class Stats(BaseModel):
     by_cv_version: list[GroupStats]
     advice: Advice | None
     thresholds: dict[str, float]    # shown next to the advice
+    # The 3-minute test: your own time from paste to sent, over the applications that can be measured.
+    jobs_measured: int = 0
+    median_attention_seconds: int | None = None   # None until enough jobs are measured
+    under_target: int = 0
+    attention_target_seconds: int = 180
+    attention_jobs_needed: int = 0                # more applications needed before a time is shown
+
+
+def attention_seconds(created: datetime, applied: datetime, points: list[datetime],
+                      claude: list[tuple[datetime, datetime]], idle_gap: timedelta) -> int:
+    """Your own time on one job, in seconds: paste to Mark applied, without Claude's time or long idle gaps.
+
+    `points` are the times you did something (events). Claude's start and finish are added as points,
+    so every stretch between two points either lies inside a Claude run (not yours) or is a gap you were
+    there for, unless it is longer than `idle_gap` (you walked away).
+    """
+    runs = [(max(a, created), min(b, applied)) for a, b in claude if b > created and a < applied and b > a]
+    marks = sorted({created, applied, *[t for t in points if created <= t <= applied], *[t for run in runs for t in run]})
+    total = timedelta()
+    for before, after in zip(marks, marks[1:]):
+        if any(a <= before and after <= b for a, b in runs):
+            continue          # Claude was working
+        if after - before > idle_gap:
+            continue          # you were away
+        total += after - before
+    return int(total.total_seconds())
+
+
+def attention_times(conn: sqlite3.Connection, idle_gap_minutes: int = 10) -> list[int]:
+    """Seconds of your own time for every applied job whose whole story is known (not imported ones)."""
+    def when(text: str) -> datetime:
+        return datetime.fromisoformat(text)
+
+    results = []
+    for job in list_jobs(conn):
+        events = conn.execute("SELECT type, at, undone_at FROM events WHERE job_id = ? ORDER BY id", (job.id,)).fetchall()
+        if any(e["type"] == "imported" for e in events):
+            continue
+        applied = [when(e["at"]) for e in events if e["type"] == "applied" and e["undone_at"] is None]
+        if not applied:
+            continue
+        runs = [(when(r["started_at"]), when(r["finished_at"])) for r in conn.execute(
+            "SELECT started_at, finished_at FROM analyses WHERE job_id = ? AND started_at IS NOT NULL AND finished_at IS NOT NULL",
+            (job.id,))]
+        points = [when(e["at"]) for e in events if e["undone_at"] is None]
+        results.append(attention_seconds(when(job.created_at), applied[-1], points, runs, timedelta(minutes=idle_gap_minutes)))
+    return results
 
 
 def _rate(part: int, whole: int) -> float | None:
@@ -259,14 +307,23 @@ def stats(conn: sqlite3.Connection, on: date | None = None) -> Stats:
     versions = sorted({r["version"] for r in rows if r["version"] is not None})
     advice = None if needed else _advice(known, replies, interviews, offers, config.stuck,
                                           verdict_rules.apply_at, verdict_rules.apply_with_changes_at)
+    attention = config.attention
+    seconds = sorted(attention_times(conn, attention["idle_gap_minutes"]))
+    target = attention["target_minutes"] * 60
+    enough = len(seconds) >= attention["min_jobs"]
     return Stats(
+        jobs_measured=len(seconds),
+        median_attention_seconds=int(statistics.median(seconds)) if enough else None,
+        under_target=sum(1 for t in seconds if t < target),
+        attention_target_seconds=target,
+        attention_jobs_needed=0 if enough else attention["min_jobs"] - len(seconds),
         applied_total=len(rows), waiting=sum(1 for r in rows if r["waiting"]),
         no_response=len(known) - replies, replies=replies, interviews=interviews, offers=offers,
         known_outcomes=len(known), outcomes_needed=needed,
         reply_rate=_rate(replies, len(known)), interview_rate=_rate(interviews, replies), weeks=weeks,
         by_source=[_group(s, [r for r in rows if (r["job"].source or "unknown") == s], minimum) for s in sources],
         by_cv_version=[_group(f"Master CV v{v}", [r for r in rows if r["version"] == v], minimum) for v in versions],
-        advice=advice, thresholds={**config.stuck, **{k: float(v) for k, v in config.outcomes.items()}},
+        advice=advice, thresholds={**config.stuck, **{k: float(v) for k, v in {**config.outcomes, **attention}.items()}},
     )
 
 
