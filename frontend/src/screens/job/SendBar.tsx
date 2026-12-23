@@ -108,7 +108,7 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
           onClick={() => setListOpen(!listOpen)}
           title="Before you send (C)"
         >
-          Before you send: {summary.text}
+          <span className="hide-narrow">Before you send: </span>{summary.text}
         </button>
         {open && (
           <button className="quiet" disabled={busy !== ""} onClick={() => run("status", () => api.setStatus(job.id, "skipped"))}>

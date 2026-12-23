@@ -44,6 +44,7 @@ export function Jobs() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
+  const [railOpen, setRailOpen] = useState(false); // only matters below 900px, where the rail is a drawer
   const [tab, setTab] = useState<Tab>(() => (localStorage.getItem(TAB_KEY) as Tab | null) ?? "todo");
 
   // Reload the rail. Called on start, after a paste, and whenever the open job changes.
@@ -118,7 +119,12 @@ export function Jobs() {
 
   return (
     <div className="jobs">
-      <aside className="rail" aria-label="Saved jobs">
+      <aside
+        className={`rail${railOpen ? " open" : ""}`}
+        aria-label="Saved jobs"
+        // On a narrow window the rail is a drawer: choosing a job or the paste button closes it.
+        onClick={(e) => (e.target as HTMLElement).closest("a, .rail-paste") && setRailOpen(false)}
+      >
         <button className="rail-paste" onClick={() => navigate("/")}>
           + Paste a job <span className="muted">· Ctrl+V</span>
         </button>
@@ -173,7 +179,11 @@ export function Jobs() {
         )}
       </aside>
 
+      {railOpen && <div className="rail-backdrop" onClick={() => setRailOpen(false)} />}
       <section className="jobs-main">
+        <button className="rail-toggle" aria-expanded={railOpen} onClick={() => setRailOpen(true)}>
+          Jobs <span className="num muted">{jobs.length}</span>
+        </button>
         {jobId === null ? (
           <Home summary={summary} jobs={jobs} onSave={saveAdvert} onChanged={refresh} />
         ) : (

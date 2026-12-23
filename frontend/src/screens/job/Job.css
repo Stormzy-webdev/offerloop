@@ -815,20 +815,27 @@ kbd {
   backdrop-filter: blur(8px);
 }
 .actionbar-status {
-  flex: 1;
+  flex: 1 1 16rem;
   min-width: 0;
+  overflow: hidden;
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
 }
 .actionbar-file {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   text-underline-offset: 3px;
 }
 .actionbar-buttons {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  margin-left: auto;
   gap: var(--space-2);
 }
 .negative-text {
@@ -925,12 +932,17 @@ kbd {
 
 /* Narrow windows: one column, notes under their lines. */
 @media (max-width: 1180px) {
+  .hide-narrow {
+    display: none;
+  }
   .job-columns {
     grid-template-columns: minmax(0, 1fr);
   }
   .job-side {
     position: static;
     max-height: none;
+    /* The CV is the main task, so it comes first and the side cards follow. */
+    order: 2;
   }
 }
 
