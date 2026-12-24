@@ -215,10 +215,20 @@ function FollowUps({ summary, onChanged }: { summary: Summary; onChanged: () => 
     }
   }
 
+  async function close(jobId: number) {
+    setError("");
+    try {
+      await api.setStatus(jobId, "no_reply");
+      onChanged();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Something went wrong.");
+    }
+  }
+
   return (
     <section className="card" aria-labelledby="followups-heading">
       <h2 id="followups-heading" title="A short check-in a week after applying. Send it yourself, then tick it off.">Follow up today</h2>
-      {summary.follow_ups.length === 0 ? (
+      {summary.follow_ups.length === 0 && summary.silent.length === 0 ? (
         <p className="muted small home-empty">Nothing to follow up today.</p>
       ) : (
         <>
@@ -246,6 +256,23 @@ function FollowUps({ summary, onChanged }: { summary: Summary; onChanged: () => 
               </li>
             ))}
           </ul>
+          {summary.silent.length > 0 && (
+            <ul className="home-rows">
+              {summary.silent.map((s) => (
+                <li key={s.job_id} className="follow-row">
+                  <Link to={`/jobs/${s.job_id}`} className="home-row-text">
+                    <strong className="clamp-2">{s.title || "Untitled job"}</strong>
+                    <span className="muted small">
+                      {s.company || "Unknown company"} · <span className="keep-together">their window ended {shortDate(s.since)}</span>
+                    </span>
+                  </Link>
+                  <span className="follow-actions">
+                    <button onClick={() => void close(s.job_id)} title="They said no reply means no. Moves it out of Applied.">Close: no response</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
       {error && <p className="error-text" role="alert">{error}</p>}

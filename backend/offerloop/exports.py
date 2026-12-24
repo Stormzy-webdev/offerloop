@@ -133,11 +133,42 @@ def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths, max_page
     )
     conn.commit()
     snapshot_id = int(cursor.lastrowid or 0)
+    archive_older_pdfs(conn, job_id, snapshot_id, paths)
     record_event(conn, job_id, "pdf_made", {"snapshot_id": snapshot_id, "file": name, "pages": rendered.pages,
                                             "cut": len(rendered.cut), "readable": readability.ok,
                                             "problems": readability.problems})
     return Export(snapshot_id=snapshot_id, file=name, pages=rendered.pages, cut=rendered.cut,
                   readability=readability, created_at=created, last_page_fill=_fill_of(rendered.pdf))
+
+
+def archive_older_pdfs(conn: sqlite3.Connection, job_id: int, keep_snapshot_id: int, paths: DataPaths) -> int:
+    """Move this job's earlier PDFs into exports/old, so only the newest one sits next to the others.
+
+    A job's title can change, and then so does the file name: two CVs for one job side by side, easy to attach
+    the wrong one. The snapshots keep working because their stored path is updated. The copy in exports/sent
+    (what you actually sent) is never touched.
+    """
+    newest = conn.execute("SELECT pdf_path FROM cv_snapshots WHERE id = ?", (keep_snapshot_id,)).fetchone()
+    keep = Path(newest["pdf_path"]) if newest else None
+    old_dir = paths.exports / "old"
+    moved = 0
+    for row in conn.execute("SELECT id, pdf_path FROM cv_snapshots WHERE job_id = ? AND id < ? AND pdf_path IS NOT NULL",
+                            (job_id, keep_snapshot_id)).fetchall():
+        path = Path(row["pdf_path"])
+        if path == keep or path.parent != paths.exports or not path.is_file():
+            continue   # same file name as the new one, already moved, or somewhere else
+        old_dir.mkdir(parents=True, exist_ok=True)
+        target = old_dir / path.name
+        if target.exists():
+            target = old_dir / f"{path.stem}_{row['id']}{path.suffix}"
+        try:
+            shutil.move(str(path), str(target))
+        except OSError:
+            continue   # open in a viewer: leave it, try again next time
+        conn.execute("UPDATE cv_snapshots SET pdf_path = ? WHERE id = ?", (str(target), row["id"]))
+        moved += 1
+    conn.commit()
+    return moved
 
 
 def latest_export(conn: sqlite3.Connection, job_id: int) -> Export | None:

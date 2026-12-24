@@ -49,13 +49,23 @@ export function TrackingBar({ job, onChanged }: { job: Job; onChanged: () => Pro
     );
   }
 
-  const followUpDue = job.status === "applied" && job.follow_up_on !== null && job.follow_up_on <= localToday();
+  const followUpDue = job.status === "applied" && !job.silence_until && job.follow_up_on !== null && job.follow_up_on <= localToday();
   return (
     <div className={`tracking${followUpDue ? " due" : ""}`}>
       <span className="tracking-note">
         Applied {job.applied_at ? shortDate(job.applied_at) : ""}
-        {job.follow_up_on && !followUpDue && <> · follow up {shortDate(job.follow_up_on)}</>}
+        {job.follow_up_on && !followUpDue && !job.silence_until && <> · follow up {shortDate(job.follow_up_on)}</>}
       </span>
+      {job.status === "applied" && job.silence_until && (
+        <span className="tracking-note" title="The advert says no reply by then means no, so there's no follow-up.">
+          {job.silence_until <= localToday()
+            ? <>Their window ended {shortDate(job.silence_until)}.</>
+            : <>They say no reply by {shortDate(job.silence_until)} means no.</>}
+        </span>
+      )}
+      {job.status === "applied" && job.silence_until && job.silence_until <= localToday() && (
+        <button disabled={busy} onClick={() => run(() => api.setStatus(job.id, "no_reply"))}>Close as no response</button>
+      )}
       <label className="status-pick">
         <span className="visually-hidden">What happened</span>
         <select value={job.status} disabled={busy} onChange={(e) => run(() => api.setStatus(job.id, e.target.value as JobStatus))}>

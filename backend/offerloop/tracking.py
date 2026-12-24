@@ -51,7 +51,18 @@ def applied_on(job: Job) -> date | None:
     return datetime.fromisoformat(job.applied_at).astimezone().date()
 
 
+def silent_since(job: Job, on: date | None = None) -> date | None:
+    """The day the agency's stated silence window ended, if it has and the job is still just Applied."""
+    if job.status != "applied" or not job.silence_until:
+        return None
+    end = date.fromisoformat(job.silence_until)
+    return end if end <= (on or today()) else None
+
+
 def follow_up_due(job: Job, on: date | None = None) -> bool:
+    # An agency that says silence means no gets no follow-up message: Home suggests closing the job instead.
+    if job.silence_until:
+        return False
     return job.status == "applied" and job.follow_up_on is not None and date.fromisoformat(job.follow_up_on) <= (on or today())
 
 
@@ -117,6 +128,13 @@ class FollowUp(BaseModel):
     contact_person: str | None = None   # for the copyable follow-up message
 
 
+class SilentJob(BaseModel):
+    job_id: int
+    title: str | None
+    company: str | None
+    since: str          # the day their window ended
+
+
 class Summary(BaseModel):
     week_start: str  # Monday
     applied_this_week: int
@@ -124,6 +142,7 @@ class Summary(BaseModel):
     to_do: int  # saved, not applied or skipped
     closing_soon: int  # to-do jobs closing within 3 days
     follow_ups: list[FollowUp]  # due today or earlier, oldest first
+    silent: list[SilentJob] = []  # their own window for "no reply means no" has passed: suggest closing
     applied_total: int
     heard_back: int
     interviews: int  # interview or offer
@@ -144,6 +163,8 @@ def summary(conn: sqlite3.Connection) -> Summary:
         weekly_goal=get_settings(conn).weekly_goal_applications,
         to_do=len(to_do),
         closing_soon=sum(1 for j in to_do if (d := closes_in_days(j, now)) is not None and 0 <= d <= CLOSES_SOON_DAYS),
+        silent=[SilentJob(job_id=j.id, title=j.title, company=j.company, since=d.isoformat())
+                for j in jobs if (d := silent_since(j, now)) is not None],
         follow_ups=[
             FollowUp(job_id=j.id, title=j.title, company=j.company, due=j.follow_up_on or "", contact_person=j.contact_person,
                      applied_on=(d.isoformat() if (d := applied_on(j)) else None))

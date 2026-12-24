@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from pydantic import BaseModel
 
@@ -13,6 +13,7 @@ from .domain.advert_link import find_advert_link, is_web_link
 from .domain.dedupe import SIMILAR_AT, overlap, same_role, shingles
 from .domain.freshness import closing_date, parse_date_text, posted_date
 from .domain.normalise import text_hash
+from .domain.silence import silence_days
 
 # Fields read from the advert that the user may correct by hand. Once edited,
 # a field is never overwritten by a later analysis.
@@ -40,6 +41,8 @@ class Job(BaseModel):
     follow_up_on: str | None
     user_edits: list[str]
     notes: str = ""  # private; never sent to Claude
+    # The advert says silence by this date means no (agencies do this). Worked out from the text, never stored.
+    silence_until: str | None = None
 
 
 class Duplicate(BaseModel):
@@ -51,8 +54,19 @@ class Duplicate(BaseModel):
 
 
 def _row_to_job(row: sqlite3.Row) -> Job:
-    data = {k: row[k] for k in Job.model_fields if k != "user_edits"}
-    return Job(**data, user_edits=sorted(json.loads(row["user_edits_json"])))
+    data = {k: row[k] for k in Job.model_fields if k not in ("user_edits", "silence_until")}
+    return Job(**data, user_edits=sorted(json.loads(row["user_edits_json"])), silence_until=_silence_until(row))
+
+
+def _silence_until(row: sqlite3.Row) -> str | None:
+    """The last day of the agency's stated silence window, once the job is applied for."""
+    if not row["applied_at"]:
+        return None
+    days = silence_days(row["raw_text"])
+    if days is None:
+        return None
+    applied = datetime.fromisoformat(row["applied_at"]).astimezone().date()
+    return (applied + timedelta(days=days)).isoformat()
 
 
 def pasted_on(job: Job) -> date:

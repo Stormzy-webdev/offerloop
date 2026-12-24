@@ -167,6 +167,8 @@ export interface Job {
   user_edits: string[];
   /** Private notes; never sent to Claude. */
   notes: string;
+  /** The advert says silence by this date means no (agencies do). Null when it doesn't say. */
+  silence_until: string | null;
 }
 
 /** Job fields the user may correct by hand (jobs.EDITABLE on the backend). */
@@ -230,6 +232,8 @@ export interface Summary {
   to_do: number;
   closing_soon: number;
   follow_ups: FollowUp[];
+  /** Applied jobs whose agency window for "no reply means no" has passed: suggest closing. */
+  silent: { job_id: number; title: string | null; company: string | null; since: string }[];
   applied_total: number;
   heard_back: number;
   interviews: number;
