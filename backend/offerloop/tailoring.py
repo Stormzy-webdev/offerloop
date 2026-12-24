@@ -72,15 +72,20 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def original_wording(fact_ids: list[str], facts: dict[str, Fact]) -> str:
-    """The facts' own words for a line, used when a change is rejected."""
+def original_wording(fact_ids: list[str], facts: dict[str, Fact], keep_skills: bool = True) -> str:
+    """The facts' own words for a line, used when a change is rejected.
+
+    keep_skills=False leaves out skill groups. A bullet often cites one only to back a word
+    ("REST API"), and "Built X. Backend: Python, FastAPI" is not a bullet anyone would write.
+    """
     texts = []
     for key in fact_ids:
         fact = facts.get(key)
         if fact is None:
             continue
         if fact.kind == "skill":
-            texts.append(f"{fact.label}: {', '.join(fact.items)}")
+            if keep_skills:
+                texts.append(f"{fact.label}: {', '.join(fact.items)}")
         elif fact.text:
             texts.append(fact.text)
     return " ".join(texts)
@@ -111,8 +116,12 @@ def build_lines(reply: AnalysisReply, facts: FactSet) -> tuple[list[CVLine], Lin
                 item = item.model_copy(update={"text": strip_heading(item.text, owner_of(item.fact_ids, by_key))})
             if section.name == "profile":
                 original = original_profile(item.fact_ids, by_key)
-            else:
+            elif section.name == "skills":
                 original = original_wording(item.fact_ids, by_key)
+            else:
+                # A bullet's own facts, without the skill groups it cites (unless that's all it cites).
+                original = (original_wording(item.fact_ids, by_key, keep_skills=False)
+                            or original_wording(item.fact_ids, by_key))
             unchanged = item.change_type == "unchanged" or item.text.strip() == original.strip()
             lines.append(
                 CVLine(

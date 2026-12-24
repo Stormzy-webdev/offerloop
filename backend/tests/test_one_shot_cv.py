@@ -273,7 +273,7 @@ def test_code_repairs_missing_projects_and_the_coding_bullet_without_asking_clau
     assert "Missing from the CV" not in problems and "no bullets" not in problems
 
 
-def test_a_blocked_profile_falls_back_to_the_profile_fact_not_every_fact_it_cites():
+def test_fallback_wording_is_the_line_own_fact_not_every_fact_it_cites():
     """The profile cites 7 facts. If it's blocked, the CV must print the Master CV profile, not all 7 joined."""
     sections = [(name, [dict(i) for i in items]) for name, items in GOOD_SECTIONS]
     sections[0][1][0]["text"] += " Knows Kubernetes."   # a claim no fact backs, so the line is blocked
@@ -282,9 +282,12 @@ def test_a_blocked_profile_falls_back_to_the_profile_fact_not_every_fact_it_cite
     assert profile.blocked
     assert profile.original_text == fact_text("profile")
     assert final_text(profile) == fact_text("profile")
-    # Bullets keep the old fallback: the cited facts' own words.
+    # A bullet falls back to its own fact's words, without the skill group it cites for "REST API".
     bullet = next(ln for ln in lines if ln.fact_ids == ["job.lantern.b2", "skill.backend"])
-    assert bullet.original_text.startswith(fact_text("job.lantern.b2"))
+    assert bullet.original_text == fact_text("job.lantern.b2")
+    # A skills line still falls back to its groups.
+    skills = next(ln for ln in lines if ln.section == "skills")
+    assert ":" in skills.original_text
 
 
 # ---- Trimming to two pages, and the prompt ---------------------------------------------------------
