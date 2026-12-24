@@ -27,7 +27,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from .ai.schema import AnalysisReply
-from .cv.facts import Fact, FactSet
+from .cv.facts import Fact, FactSet, get_version
 from .domain.factcheck import FactChecker, LineCheck
 from .domain.heading import owner_of, strip_heading
 from .events import record_event
@@ -292,6 +292,47 @@ def refresh_checks(conn: sqlite3.Connection, cv: TailoredCV, facts: FactSet) -> 
             fresh = checker.check(line.text, line.fact_ids, free_label=line.section == "skills")
             if fresh != line.check:
                 line.check, changed = fresh, True
+    if changed:
+        _save(conn, cv)
+    return cv
+
+
+def _new_original(line: CVLine, by_key: dict[str, Fact]) -> str:
+    """What this line's original wording is under the current rules (see build_lines)."""
+    if line.section == "profile":
+        return original_profile(line.fact_ids, by_key)
+    if line.section == "skills":
+        return original_wording(line.fact_ids, by_key)
+    return original_wording(line.fact_ids, by_key, keep_skills=False) or original_wording(line.fact_ids, by_key)
+
+
+def refresh_originals(conn: sqlite3.Connection, cv: TailoredCV) -> TailoredCV:
+    """Repair CVs made before the fallback wording was fixed (24 Dec).
+
+    Back then a line's "original" was every cited fact joined together: a profile became a wall of
+    text and a bullet got a skill list glued on. A stored original is replaced only when it equals
+    exactly what the old rule produced, so nothing you wrote is touched. A rejected line shows its
+    original, so it moves with it. Accepted and edited text is never changed.
+    """
+    version = get_version(conn, cv.fact_version_id)
+    if version is None:
+        return cv
+    checker = FactChecker(FactSet(facts=version.facts))
+    by_key = checker.facts
+    changed = False
+    for line in cv.lines:
+        if line.section == "skills":
+            continue
+        old = original_wording(line.fact_ids, by_key)
+        new = _new_original(line, by_key)
+        if not new or new == old or line.original_text != old:
+            continue
+        was_showing_original = line.state == "rejected" and line.text == line.original_text
+        line.original_text = new
+        if was_showing_original:
+            line.text = new
+            line.check = checker.check(new, line.fact_ids)
+        changed = True
     if changed:
         _save(conn, cv)
     return cv

@@ -290,6 +290,52 @@ def test_fallback_wording_is_the_line_own_fact_not_every_fact_it_cites():
     assert ":" in skills.original_text
 
 
+def _old_style_cv(conn):
+    """A stored CV made before 24 Dec: originals are every cited fact joined, skills lists included."""
+    from offerloop.cv.facts import save_version
+    from offerloop.tailoring import original_wording
+    version = save_version(conn, FACTS, note="test")
+    by_key = FACTS.approved().by_key()
+    def old(ids):
+        return original_wording(ids, by_key)
+    def mk(n, section, ids, state="proposed", text=None):
+        o = old(ids)
+        return {"id": f"l{n}", "section": section, "text": text or "New wording.", "proposed_text": "New wording.",
+                "original_text": o, "fact_ids": ids, "change_type": "reworded", "reason": "", "state": state,
+                "check": {"ok": True, "problems": [], "flags": [], "found_in": []}}
+    profile_ids = ["profile", "skill.frontend", "skill.backend", "edu.degree"]
+    bullet_ids = ["job.lantern.b2", "skill.backend"]
+    lines = [mk(1, "profile", profile_ids), mk(2, "experience", bullet_ids),
+             mk(3, "experience", bullet_ids, state="rejected", text=old(bullet_ids)),
+             mk(4, "experience", bullet_ids, state="edited", text="My own words."),
+             mk(5, "skills", ["skill.frontend", "skill.backend"])]
+    cv = TailoredCV(id=1, job_id=1, analysis_id=1, fact_version_id=version.id, headline=GOOD_HEADLINE,
+                    headline_check={"ok": True, "problems": [], "flags": [], "found_in": []}, updated_at="", lines=lines)
+    return cv
+
+
+def test_old_cvs_get_their_fallback_wording_repaired_and_nothing_you_wrote(tmp_path):
+    import sqlite3
+    from offerloop.db import open_and_migrate
+    from offerloop.tailoring import refresh_originals
+    conn = open_and_migrate(tmp_path / "t.db")
+    cv = _old_style_cv(conn)
+    conn.execute("INSERT INTO jobs (id, created_at, raw_text, norm_hash) VALUES (1, '', 'x', 'h')")
+    conn.execute("INSERT INTO analyses (id, job_id, cache_key, prompt_version, schema_version, fact_version_id, engine, model, status, queued_at) "
+                 "VALUES (1, 1, 'k', 1, 1, ?, 'e', 'm', 'done', '')", (cv.fact_version_id,))
+    conn.execute("INSERT INTO tailored_cvs (id, job_id, analysis_id, fact_version_id, lines_json, updated_at) VALUES (1, 1, 1, ?, '[]', '')",
+                 (cv.fact_version_id,))
+    cv = refresh_originals(conn, cv)
+    by_id = {ln.id: ln for ln in cv.lines}
+    assert by_id["l1"].original_text == fact_text("profile")           # the wall is gone
+    assert by_id["l2"].original_text == fact_text("job.lantern.b2")    # no skills list on the bullet
+    assert by_id["l3"].text == fact_text("job.lantern.b2")             # a rejected line shows the repaired original
+    assert by_id["l4"].text == "My own words."                         # an edit is untouched
+    assert ":" in by_id["l5"].original_text                            # skills lines keep their groups
+    again = refresh_originals(conn, cv)
+    assert [ln.original_text for ln in again.lines] == [ln.original_text for ln in cv.lines]
+
+
 # ---- Trimming to two pages, and the prompt ---------------------------------------------------------
 
 def test_trimming_follows_the_rules():

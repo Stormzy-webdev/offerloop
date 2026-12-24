@@ -28,7 +28,7 @@ from .domain.heading import owner_of
 from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
 from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
 from .questions import Question, open_questions
-from .tailoring import LeftOut, TailoredCV, latest_tailored_cv, left_out, refresh_checks
+from .tailoring import LeftOut, TailoredCV, latest_tailored_cv, left_out, refresh_checks, refresh_originals
 from .tracking import closes_in_days, follow_up_due
 from .usage import local_now
 
@@ -168,7 +168,7 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
     view.requirements = reply.requirements
     view.injection_flags = reply.injection_flags
     tailored = latest_tailored_cv(conn, analysis.id)
-    view.tailored = refresh_checks(conn, tailored, facts) if tailored else None
+    view.tailored = refresh_checks(conn, refresh_originals(conn, tailored), facts) if tailored else None
     if diff is not None and view.tailored is not None:
         used = {key for line in view.tailored.lines for key in line.fact_ids}
         view.cv_changes_touch_cv = diff.touches(used)
