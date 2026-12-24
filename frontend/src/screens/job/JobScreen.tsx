@@ -4,7 +4,8 @@ import { DeleteJob } from "./DeleteJob";
 import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem } from "../../api/client";
 import { SecondOpinion } from "./SecondOpinion";
 import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
-import { GapsPanel } from "./GapsPanel";
+import { GapsPanel, WritePanel } from "./GapsPanel";
+import { JobTabs, useJobTab } from "./JobTabs";
 import { JobHeader } from "./JobHeader";
 import { History } from "./History";
 import { Notes } from "./Notes";
@@ -58,6 +59,8 @@ interface Props {
 export function JobScreen({ jobId, queue, onChanged }: Props) {
   const [view, setView] = useState<JobView | null>(null);
   const [error, setError] = useState("");
+  const [tab, setTab] = useJobTab(jobId);
+  const [peopleCount, setPeopleCount] = useState(0);   // the number on the Track tab
   const navigate = useNavigate();
 
   const load = useCallback(async () => {
@@ -85,6 +88,11 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
       onChanged();
     };
   }, [active, load, onChanged]);
+
+  // People on this job, for the badge on the Track tab. Reloaded when you come back from another tab.
+  useEffect(() => {
+    api.getPeople(jobId).then((data) => setPeopleCount(data.people.length)).catch(() => undefined);
+  }, [jobId, tab]);
 
   // After a delete: back to the home screen, with the rail refreshed.
   function goHomeAfterDelete() {
@@ -167,52 +175,70 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
 
       {active && analysis ? (
         <ProgressPanel analysis={analysis} queue={queue} onCancelled={load} />
-      ) : done && view.score ? (
+      ) : (
         <>
-          {view.tailored && <Steps view={view} />}
-          <div className="job-columns">
-            <div className="job-side">
-              {["replied", "interview", "offer"].includes(view.job.status) && <PrepareCard view={view} />}
-              <ScorePanel score={view.score} requirements={view.requirements} />
-              <GapsPanel view={view} onChanged={load} />
-              {view.tailored && view.job.status === "saved" && (
-                <SecondOpinion jobId={view.job.id} tailored={view.tailored} onTailored={(tailored) => setView({ ...view, tailored })} />
+          {done && view.tailored && <Steps view={view} />}
+          <JobTabs
+            tab={tab}
+            onChange={setTab}
+            counts={{ track: peopleCount + (view.job.notes.trim() ? 1 : 0) }}
+          />
+
+          {tab === "tailor" && (done && view.score ? (
+            <div role="tabpanel" id="panel-tailor" aria-labelledby="tab-tailor">
+              <div className="job-columns">
+                <div className="job-side">
+                  <ScorePanel score={view.score} requirements={view.requirements} />
+                  <GapsPanel view={view} onChanged={load} />
+                  {view.tailored && view.job.status === "saved" && (
+                    <SecondOpinion jobId={view.job.id} tailored={view.tailored} onTailored={(tailored) => setView({ ...view, tailored })} />
+                  )}
+                </div>
+                {view.tailored && (
+                  <TailoredPanel
+                    tailored={view.tailored}
+                    ownHeadline={view.own_headline}
+                    leftOut={view.left_out}
+                    cvProjects={view.cv_projects}
+                    onChange={(tailored) => setView({ ...view, tailored })}
+                  />
+                )}
+              </div>
+              {view.tailored && (
+                <SendBar
+                  job={view.job}
+                  exported={view.export}
+                  tailored={view.tailored}
+                  checklist={view.checklist}
+                  onTailored={(tailored) => setView({ ...view, tailored })}
+                  onChanged={async () => { await load(); onChanged(); }}
+                />
               )}
+            </div>
+          ) : (
+            <div role="tabpanel" id="panel-tailor" aria-labelledby="tab-tailor">
+              <AnalysePanel
+                jobId={view.job.id}
+                analysis={analysis}
+                onStarted={async () => { await load(); onChanged(); }}
+              />
+            </div>
+          ))}
+
+          {tab === "write" && (
+            <div role="tabpanel" id="panel-write" aria-labelledby="tab-write" className="job-single">
+              {done && view.score ? <WritePanel view={view} /> : <p className="muted">Analyse this job first. The drafts come with the analysis.</p>}
+            </div>
+          )}
+
+          {tab === "track" && (
+            <div role="tabpanel" id="panel-track" aria-labelledby="tab-track" className="job-single">
+              {["replied", "interview", "offer"].includes(view.job.status) && <PrepareCard view={view} />}
               <PeopleCard jobId={view.job.id} contactHint={view.job.contact_person} />
               <Notes job={view.job} onSaved={(job) => setView({ ...view, job })} />
               <History jobId={view.job.id} refreshKey={historyKey} />
             </div>
-            {view.tailored && (
-              <TailoredPanel
-                tailored={view.tailored}
-                ownHeadline={view.own_headline}
-                leftOut={view.left_out}
-                cvProjects={view.cv_projects}
-                onChange={(tailored) => setView({ ...view, tailored })}
-              />
-            )}
-          </div>
-          {view.tailored && (
-            <SendBar
-              job={view.job}
-              exported={view.export}
-              tailored={view.tailored}
-              checklist={view.checklist}
-              onTailored={(tailored) => setView({ ...view, tailored })}
-              onChanged={async () => { await load(); onChanged(); }}
-            />
           )}
-        </>
-      ) : (
-        <>
-          <AnalysePanel
-            jobId={view.job.id}
-            analysis={analysis}
-            onStarted={async () => { await load(); onChanged(); }}
-          />
-          <div className="job-notes-alone">
-            <Notes job={view.job} onSaved={(job) => setView({ ...view, job })} />
-          </div>
         </>
       )}
     </div>

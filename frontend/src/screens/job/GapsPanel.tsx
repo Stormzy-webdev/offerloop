@@ -95,6 +95,18 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
         </>
       )}
 
+    </section>
+  );
+}
+
+/**
+ * The Write tab: what to say. The two projects to talk about (with a 30-second pitch each), the message
+ * to the recruiter, and the cover note. All of it was drafted in the same Claude call as the analysis.
+ */
+export function WritePanel({ view }: { view: JobView }) {
+  return (
+    <section className="panel write" aria-labelledby="write-title">
+      <h2 id="write-title" className="visually-hidden">Write</h2>
       {view.best_projects.length > 0 && (
         <>
           <h3>Projects to talk about</h3>
@@ -121,6 +133,9 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
 
       {view.outreach && <RecruiterNote outreach={view.outreach} jobId={view.job.id} />}
       {view.cover_note && <CoverNote note={view.cover_note} />}
+      {view.best_projects.length === 0 && !view.outreach && !view.cover_note && (
+        <p className="muted">Nothing drafted for this job.</p>
+      )}
     </section>
   );
 }
@@ -147,7 +162,7 @@ function RecruiterNote({ outreach, jobId }: { outreach: Outreach; jobId: number 
   }
 
   return (
-    <details className="draft">
+    <details className="draft" open>
       <summary>
         <h3>Message to the recruiter</h3>
         {!outreach.check.ok && <span className="draft-warn">check wording</span>}
@@ -189,7 +204,7 @@ function CoverNote({ note }: { note: Outreach }) {
   }
 
   return (
-    <details className="draft">
+    <details className="draft" open>
       <summary>
         <h3>Cover note</h3>
         {!note.check.ok && <span className="draft-warn">check wording</span>}

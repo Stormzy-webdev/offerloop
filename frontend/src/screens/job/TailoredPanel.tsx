@@ -295,7 +295,7 @@ function Line({ line, focused, onSelect, onAct }: {
   const ref = useRef<HTMLDivElement>(null);
   // Keep the focused line in view while moving with the keyboard.
   useEffect(() => {
-    if (focused) ref.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (focused) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [focused]);
   const blocked = isBlocked(line);
 

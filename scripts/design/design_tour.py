@@ -74,6 +74,14 @@ with sync_playwright() as p:
     page.click("button.checklist-button")
     shot(page, "06-job-checklist-open", wait=300)
 
+    # The Write and Track tabs (keys 2 and 3). The tab is remembered per job, so go back to Tailor (key 1).
+    shot(page, "06b-job-write", "/jobs/1")
+    page.keyboard.press("2")
+    shot(page, "06b-job-write", wait=300)
+    page.keyboard.press("3")
+    shot(page, "06c-job-track", wait=300)
+    page.keyboard.press("1")
+
     shot(page, "07-job-applied", "/jobs/2")
     shot(page, "08-job-unanalysed", "/jobs/6")
     shot(page, "09-pipeline", "/pipeline")
@@ -82,7 +90,7 @@ with sync_playwright() as p:
     shot(page, "12-settings", "/settings")
     page.goto(BASE + "/")
     page.wait_for_load_state("networkidle")
-    page.click("text=Answers")
+    page.click("button[aria-label=Answers]")
     shot(page, "13-answers-drawer", wait=500)
     page.keyboard.press("Escape")
     page.keyboard.press("?")
