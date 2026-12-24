@@ -48,7 +48,7 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
         Your CV hides it <span className="count num">{hidden.length}</span>
       </h3>
       {hidden.length === 0 ? (
-        <p className="muted">Nothing. What you have is already visible.</p>
+        <p className="muted">None.</p>
       ) : (
         <ul className="gap-list">
           {hidden.map((req) => (
@@ -64,7 +64,7 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
         Real gaps <span className="count num">{gaps.length}</span>
       </h3>
       {gaps.length === 0 ? (
-        <p className="muted">None found.</p>
+        <p className="muted">None.</p>
       ) : (
         <ul className="gap-list compact">
           {gaps.map((req) => (
@@ -74,9 +74,10 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
                 {req.gap_type === "real_gap" ? CATEGORY_TEXT[req.category] : "Partly"}
               </span>
               {req.honest_answer && (
-                <span className="gap-answer">
-                  <span className="gap-answer-label">Say honestly</span> {req.honest_answer}
-                </span>
+                <details className="gap-answer">
+                  <summary className="gap-answer-label">Say honestly</summary>
+                  {req.honest_answer}
+                </details>
               )}
             </li>
           ))}
@@ -85,8 +86,7 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
 
       {view.questions.length > 0 && (
         <>
-          <h3>Do you have these?</h3>
-          <p className="muted small">A yes adds it to your Master CV as a new fact, used from the next analysis.</p>
+          <h3 title="A yes adds it to your Master CV as a new fact, used from the next analysis.">Do you have these?</h3>
           <ul className="questions">
             {view.questions.map((question) => (
               <QuestionItem key={question.id} question={question} onAnswered={onChanged} />
@@ -100,9 +100,8 @@ export function GapsPanel({ view, onChanged }: { view: JobView; onChanged: () =>
           <h3>Projects to talk about</h3>
           {view.best_projects.map((project) => (
             <details key={project.fact_id} className="project">
-              <summary>
+              <summary title={project.why}>
                 <span className="project-name">{project.name}</span>
-                <span className="muted">{project.why}</span>
               </summary>
               <p className="pitch">{project.pitch}</p>
               {!project.check.ok && (
@@ -148,8 +147,11 @@ function RecruiterNote({ outreach, jobId }: { outreach: Outreach; jobId: number 
   }
 
   return (
-    <>
-      <h3>Message to the recruiter</h3>
+    <details className="draft">
+      <summary>
+        <h3>Message to the recruiter</h3>
+        {!outreach.check.ok && <span className="draft-warn">check wording</span>}
+      </summary>
       <p className="muted small">
         To: {outreach.contact_type}
         {outreach.linkedin_search && <> · search LinkedIn for “{outreach.linkedin_search}”</>}
@@ -169,7 +171,7 @@ function RecruiterNote({ outreach, jobId }: { outreach: Outreach; jobId: number 
         <button onClick={() => void copy()}>{copied ? "Copied" : "Copy message"}</button>
         <button className="quiet" disabled={logged} onClick={() => void markSent()}>{logged ? "Logged" : "Message sent"}</button>
       </div>
-    </>
+    </details>
   );
 }
 
@@ -187,8 +189,11 @@ function CoverNote({ note }: { note: Outreach }) {
   }
 
   return (
-    <>
-      <h3>Cover note</h3>
+    <details className="draft">
+      <summary>
+        <h3>Cover note</h3>
+        {!note.check.ok && <span className="draft-warn">check wording</span>}
+      </summary>
       <blockquote className="note-draft">{note.note}</blockquote>
       {!note.check.ok && (
         <div className="notice caution">
@@ -198,11 +203,12 @@ function CoverNote({ note }: { note: Outreach }) {
               <li key={problem}>{problem}</li>
             ))}
           </ul>
-          <span className="muted small">A tool named here as something you haven't used yet is fine. Anything else should come out.</span>
         </div>
       )}
-      <button onClick={() => void copy()}>{copied ? "Copied" : "Copy cover note"}</button>
-    </>
+      <button onClick={() => void copy()} title="A tool named here as something you haven't used yet is fine. Anything else should come out.">
+        {copied ? "Copied" : "Copy cover note"}
+      </button>
+    </details>
   );
 }
 

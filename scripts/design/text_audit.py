@@ -18,8 +18,7 @@ SCREENS = [("home", "/"), ("job-analysed", "/jobs/1"), ("job-applied", "/jobs/2"
            ("pipeline", "/pipeline"), ("stats", "/stats"), ("master-cv", "/cv"), ("settings", "/settings")]
 
 MEASURE = """() => {
-  const shown = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const shown = el => el.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}) && el.getBoundingClientRect().width > 0;
   const main = document.querySelector('main') || document.body;
   return {
     words: (main.innerText || '').split(/\\s+/).filter(Boolean).length,

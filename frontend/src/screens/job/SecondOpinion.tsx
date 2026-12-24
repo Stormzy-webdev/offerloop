@@ -38,8 +38,7 @@ export function SecondOpinion({ jobId, tailored, onTailored }: { jobId: number; 
   return (
     <section className="panel second-opinion" aria-labelledby="opinion-title">
       <h2 id="opinion-title">Second opinion</h2>
-      <p className="muted small">Claude reads the finished CV against the advert and your facts. Uses 1 of your daily calls. Nothing changes unless you click Use this.</p>
-      <button disabled={busy} onClick={() => void ask()}>
+      <button disabled={busy} onClick={() => void ask()} title="Claude reads the finished CV against the advert and your facts. Nothing changes unless you click Use this.">
         {busy ? "Reading your CV…" : review ? "Ask again (1 call)" : "Ask for one (1 call)"}
       </button>
       {error && <p className="error-text small" role="alert">{error}</p>}

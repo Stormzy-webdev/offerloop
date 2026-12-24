@@ -45,6 +45,8 @@ export function ScorePanel({ score: view, requirements }: { score: ScoreView; re
       <p className="score-sentence">{view.sentence}</p>
 
       <WeightBar view={view} />
+      <details className="score-details">
+      <summary>How the score is made</summary>
       <table className="parts">
         <caption className="visually-hidden">How the score is made</caption>
         <thead>
@@ -70,6 +72,8 @@ export function ScorePanel({ score: view, requirements }: { score: ScoreView; re
           ))}
         </tbody>
       </table>
+      <p className="weights-version muted">Scoring rules v{score.weights_version}</p>
+      </details>
       {capped && (
         <p className="dealbreaker">
           Capped at {score.total} (was {score.uncapped}) because of a dealbreaker: {score.dealbreakers.join("; ")}.
@@ -101,7 +105,6 @@ export function ScorePanel({ score: view, requirements }: { score: ScoreView; re
           ))}
         </ul>
       </details>
-      <p className="weights-version muted">Scoring rules v{score.weights_version}</p>
     </section>
   );
 }

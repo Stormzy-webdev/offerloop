@@ -32,7 +32,7 @@ export function Notes({ job, onSaved }: { job: Job; onSaved: (job: Job) => void 
       <h2 id="notes-title">
         Notes
         <span className="count" role="status">
-          {state === "saving" ? "Saving…" : state === "saved" ? "Saved" : state === "error" ? "Couldn't save" : "Only you see these"}
+          {state === "saving" ? "Saving…" : state === "saved" ? "Saved" : state === "error" ? "Couldn't save" : ""}
         </span>
       </h2>
       <label className="visually-hidden" htmlFor="job-notes">Notes on this job</label>

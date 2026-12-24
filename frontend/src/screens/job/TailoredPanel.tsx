@@ -12,11 +12,26 @@ const SECTION_NAMES: Record<string, string> = {
 };
 
 const STATE_TEXT: Record<CVLine["state"], string> = {
-  proposed: "Suggested change",
+  proposed: "",
   accepted: "Accepted",
   rejected: "Kept original",
   edited: "Your edit",
 };
+
+/**
+ * "'TypeScript' isn't in the facts this line uses (job.x.b3)." and "The number 5 isn't in the facts..." become
+ * one line, "Not in your facts: TypeScript, 5". Anything in another shape is kept as it is.
+ */
+export function shortProblems(problems: string[]): string[] {
+  const missing: string[] = [];
+  const other: string[] = [];
+  for (const problem of problems) {
+    const found = problem.match(/^(?:'(.+?)'|The (?:number|date) (.+?)) isn't in the facts this line uses/);
+    if (found) missing.push(found[1] ?? found[2] ?? "");
+    else other.push(problem);
+  }
+  return missing.length > 0 ? [`Not in your facts: ${missing.join(", ")}`, ...other] : other;
+}
 
 /** Old text to new text as tracked changes: removed words struck through, added words highlighted. */
 function Tracked({ before, after }: { before: string; after: string }) {
@@ -46,14 +61,7 @@ function Rewrite({ before, after }: { before: string; after: string }) {
   if (changeRatio(before, after) <= BIG_REWRITE) return <Tracked before={before} after={after} />;
   return (
     <>
-      {showChanges ? (
-        <Tracked before={before} after={after} />
-      ) : (
-        <>
-          {after}
-          <span className="was">Was: {before}</span>
-        </>
-      )}
+      {showChanges ? <Tracked before={before} after={after} /> : after}
       <button type="button" className="toggle-changes" onClick={() => setShowChanges(!showChanges)}>
         {showChanges ? "Hide changes" : "Show changes"}
       </button>
@@ -82,7 +90,6 @@ export function TailoredPanel({ tailored, ownHeadline, leftOut, cvProjects, onCh
   const sheetRef = useRef<HTMLDivElement>(null);
   useNoteLayout(sheetRef, tailored);
   const toReview = tailored.lines.filter((line) => line.state === "proposed");
-  const changed = tailored.lines.filter((line) => line.change_type !== "unchanged").length;
 
   // Keyboard review: one line "has focus". J / K move between lines still to
   // review, A accepts it, O keeps the original. After A or O the line leaves the
@@ -160,15 +167,9 @@ export function TailoredPanel({ tailored, ownHeadline, leftOut, cvProjects, onCh
   return (
     <section className="tailored" aria-labelledby="tailored-title">
       <div className="tailored-head">
-        <h2 id="tailored-title">Tailored CV</h2>
-        <span className="muted small">
-          {changed} of {tailored.lines.length} lines changed
-        </span>
-        {toReview.length > 0 && (
-          <span className="keys-hint muted small">
-            <kbd>J</kbd> <kbd>K</kbd> move · <kbd>A</kbd> accept · <kbd>O</kbd> keep original
-          </span>
-        )}
+        <h2 id="tailored-title" title="J and K move between suggestions, A accepts, O keeps the original (press ? for all keys)">
+          Tailored CV
+        </h2>
       </div>
       {error && <p className="error-text" role="alert">{error}</p>}
 
@@ -182,7 +183,7 @@ export function TailoredPanel({ tailored, ownHeadline, leftOut, cvProjects, onCh
               line.change_type === "added" ? (
                 <AddedLine key={line.id} line={line} onRemove={() => void removeLine(line)} />
               ) : (
-                <Line key={line.id} line={line} focused={line.id === focusId} onAct={(action, text) => act(line, action, text)} />
+                <Line key={line.id} line={line} focused={line.id === focusId} onSelect={() => setFocusId(line.id)} onAct={(action, text) => act(line, action, text)} />
               ),
             )}
           </div>
@@ -268,10 +269,10 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
       </p>
       <aside className={`note ${tailored.headline_state === "proposed" ? "open" : ""} ${blocked ? "blocked" : ""}`}>
         <span className="note-state">Headline · {usesNew ? "using the suggestion" : tailored.headline_state === "rejected" ? "kept yours" : "suggested"}</span>
-        {blocked && <p className="note-problem">{tailored.headline_check.problems.join(" ")}</p>}
+        {blocked && <p className="note-problem">{shortProblems(tailored.headline_check.problems).join(" ")}</p>}
         <div className="note-actions">
-          {!usesNew && (
-            <button className="accept" onClick={() => void act("accept")} disabled={blocked} title={blocked ? "It names something your facts don't show" : undefined}>
+          {!usesNew && !blocked && (
+            <button className="accept" onClick={() => void act("accept")}>
               Accept
             </button>
           )}
@@ -283,9 +284,10 @@ function Headline({ tailored, ownHeadline, onChange, onError }: {
   );
 }
 
-function Line({ line, focused, onAct }: {
+function Line({ line, focused, onSelect, onAct }: {
   line: CVLine;
   focused: boolean;
+  onSelect: () => void;
   onAct: (action: LineAction, text?: string) => Promise<void>;
 }) {
   const [editing, setEditing] = useState(false);
@@ -340,6 +342,8 @@ function Line({ line, focused, onAct }: {
   }
 
   const open = line.state === "proposed" || blocked;
+  // Buttons show on the selected card (click it, or J and K) and on blocked ones; the rest show their reason only.
+  const showButtons = focused || blocked || line.state !== "proposed";
   return (
     <div className="sheet-row">
       <div
@@ -350,14 +354,20 @@ function Line({ line, focused, onAct }: {
         {page}
       </div>
       <PinButton line={line} onAct={onAct} />
-      <aside className={`note ${open ? "open" : ""} ${blocked ? "blocked" : ""} ${focused ? "focused" : ""}`}>
+      <aside
+        className={`note ${open ? "open" : ""} ${blocked ? "blocked" : ""} ${focused ? "focused" : ""} ${showButtons ? "" : "compact"}`}
+        onClick={open ? onSelect : undefined}
+        title={open && !showButtons ? "Click to review this change" : undefined}
+      >
         <span className={`note-state state-${line.state}`}>
           {blocked ? "Blocked by the fact check" : STATE_TEXT[line.state]}
           {line.override_at && " · check overridden"}
         </span>
         {open && line.reason && <p className="note-reason">{line.reason}</p>}
-        {blocked && line.check.problems.map((problem) => <p key={problem} className="note-problem">{problem}</p>)}
-        {blocked && line.check.found_in.length > 0 && (
+        {blocked && shortProblems(line.check.problems).map((problem) => (
+          <p key={problem} className="note-problem" title={line.check.problems.join(" ")}>{problem}</p>
+        ))}
+        {showButtons && blocked && line.check.found_in.length > 0 && (
           <div className="note-hints">
             <span className="note-hints-label">True elsewhere in your facts?</span>
             {line.check.found_in.map((hint) => (
@@ -370,14 +380,12 @@ function Line({ line, focused, onAct }: {
         )}
         {line.check.flags.length > 0 && <p className="note-flag">{line.check.flags.join("; ")}</p>}
 
-        {!editing && (
+        {!editing && showButtons && (
           <div className="note-actions">
-            {line.state !== "accepted" && line.state !== "edited" && (
+            {line.state !== "accepted" && line.state !== "edited" && !blocked && (
               <button
                 className="accept"
                 onClick={() => void onAct("accept")}
-                disabled={blocked}
-                title={blocked ? "Edit or override first" : undefined}
               >
                 {line.state === "rejected" ? "Use suggestion" : "Accept"}
               </button>

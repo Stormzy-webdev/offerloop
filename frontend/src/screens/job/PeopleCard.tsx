@@ -56,7 +56,7 @@ export function PeopleCard({ jobId, contactHint }: { jobId: number; contactHint?
     <section className="panel people" aria-labelledby="people-title">
       <h2 id="people-title">
         People
-        <span className="count">{data.messages.length > 0 ? `${data.messages.length} messaged` : "Added by hand"}</span>
+        {data.messages.length > 0 && <span className="count">{data.messages.length} messaged</span>}
       </h2>
       {error && <p className="error-text" role="alert">{error}</p>}
       <ul className="people-list">

@@ -91,10 +91,9 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
             </span>
           </>
         ) : toReview.length > 0 ? (
-          <>
-            <strong className="accent-text">{toReview.length} {toReview.length === 1 ? "change" : "changes"} to review</strong>
-            <span className="muted small">Unreviewed lines go into the PDF in your original wording.</span>
-          </>
+          <strong className="accent-text" title="Unreviewed lines go into the PDF in your original wording.">
+            {toReview.length} to review
+          </strong>
         ) : (
           <strong className="positive-text">All changes reviewed</strong>
         )}
@@ -117,7 +116,7 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
         )}
         {open && acceptable > 0 && (
           <button className="outline" disabled={busy !== ""} onClick={() => void acceptAll()}>
-            {busy === "accept" ? "Accepting…" : `Accept all ${acceptable}`}
+            {busy === "accept" ? "Accepting…" : acceptable === toReview.length ? `Accept all ${acceptable}` : `Accept ${acceptable} that pass`}
           </button>
         )}
         {exported && (
