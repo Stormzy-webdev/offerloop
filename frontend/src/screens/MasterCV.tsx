@@ -433,5 +433,5 @@ function describe(fact: Fact): string {
   // "Junior Developer · Lantern Logistics", "Diploma in IT · Coastal College", or just the name.
   const place = fact.employer || fact.institution;
   const main = fact.name || fact.title || fact.label || fact.key;
-  return place ? ` · ` : main;
+  return place ? `${main} · ${place}` : main;
 }
