@@ -28,6 +28,7 @@ from .cv.facts import FactSet, get_version
 from .events import record_event
 from .jobs import Job, get_job
 from .paths import DataPaths
+from .domain.title_clean import clean_title
 from .pdf.document import from_tailored
 from .pdf.readability import Readability, check, last_page_fill
 from .config import personal_rules, tailoring_rules
@@ -75,7 +76,7 @@ def _safe(text: str) -> str:
 
 def file_name(person: str, role: str | None) -> str:
     name = _safe(person) or "CV"
-    role_part = _safe(role or "")[:50].strip("_")
+    role_part = _safe(clean_title(role or ""))[:50].strip("_")
     return f"{name}_CV_{role_part}.pdf" if role_part else f"{name}_CV.pdf"
 
 

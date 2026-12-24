@@ -1,0 +1,8 @@
+# Clutter at the END of an advert's job title that shouldn't go in the headline or the PDF file name.
+# One regular expression per line, case-insensitive, matched against the end of the title and
+# removed repeatedly. "Jnr C# Developer (AI Experience) - Hybrid" becomes "Jnr C# Developer (AI Experience)".
+\s*[-–—|,]\s*(hybrid|remote|on-?site|office[- ]based|work from home|wfh)\s*$
+\s*\(\s*(hybrid|remote|on-?site|contract|permanent|full[- ]?time|part[- ]?time|temp(orary)?|fixed[- ]term)\s*\)\s*$
+\s*[-–—|,]\s*(contract|permanent|full[- ]?time|part[- ]?time|temp(orary)?)\s*$
+\s*[-–—|,(]\s*(ref|reference|job id|req)\b[^)]*\)?\s*$
+\s*[-–—|]\s*[A-Z]{2,5}[-\s]?\d{3,}[\w-]*\s*$

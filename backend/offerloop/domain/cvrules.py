@@ -26,6 +26,7 @@ from ..config import tailoring_rules
 from ..cv.facts import Fact, FactSet
 from .factcheck import fact_text, find_numbers
 from .heading import owner_of, strip_heading
+from .title_clean import clean_title
 
 PROFILE_MAX_WORDS = tailoring_rules().profile["hard_max_words"]   # about 4 lines at the CV's font size
 _FIRST_PERSON = re.compile(r"\b(I|I'm|I've|I'd|my|me)\b")
@@ -143,8 +144,9 @@ def check_cv_detailed(items: list[Item], headline: str, facts: FactSet, job_titl
             failures.append(Failure("empty_entry", f"{_label(owner)} has no bullets under its heading."))
 
     # 4. the headline contains the job title
-    if job_title.strip() and job_title.strip().lower() not in headline.lower():
-        failures.append(Failure("headline_title", f"The headline doesn't contain the job title \"{job_title.strip()}\"."))
+    wanted = clean_title(job_title)   # without "- Hybrid", "(Contract)" and the like
+    if wanted and wanted.lower() not in headline.lower():
+        failures.append(Failure("headline_title", f"The headline doesn't contain the job title \"{wanted}\"."))
 
     # 5. profile: at most 4 lines, one voice
     profile = " ".join(item.text for item in items if item.section == "profile")

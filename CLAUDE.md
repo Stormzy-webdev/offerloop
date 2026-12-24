@@ -56,6 +56,10 @@ Checks (`domain/cvrules.py`)
 - After Claude replies, code repairs what it can for free (a missing role or project, an empty heading, a role's coding
   bullet), then checks the rules above. If any still fail, Claude gets ONE retry with the failures listed. The retry
   counts as a call. Failures that remain are shown in the "Before you send" checklist on the Job screen (`domain/checklist.py`), never hidden.
+- Advice only (the checklist shows it, nothing is blocked): a skill in wording Claude changed that no job or project
+  shows you using, or only a basics-level fact does (`config/weak_evidence.txt`); a headline that repeats a skill already in the
+  job title. The title used for the headline check and the PDF file name drops clutter like "- Hybrid" or "(Contract)"
+  (`config/title_suffixes.txt`).
 - The same checks run on the final wording (the user's Accept and Keep decisions applied) every time a job is shown.
 - Regression test: `backend/tests/test_one_shot_cv.py` (invented advert and person).
 ## Stack

@@ -27,11 +27,12 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from ..config import tailoring_rules
+from ..config import tailoring_rules, weak_evidence_words
 from ..cv.facts import Fact, FactSet
 from ..tailoring import CVLine, TailoredCV, final_text
 from .cvrules import check_cv_detailed, items_from_tailored
-from .factcheck import build_vocabulary, find_numbers, find_terms
+from .factcheck import build_vocabulary, fact_text, find_numbers, find_terms
+from .title_clean import clean_title
 
 Severity = Literal["fix", "check", "tip"]
 
@@ -52,6 +53,8 @@ RULES: dict[str, tuple[Severity, str]] = {
     "numbers_kept": ("check", "Numbers are kept when reworded"),
     "readability": ("check", "The PDF reads cleanly"),
     "unreviewed": ("tip", "Every suggestion reviewed"),
+    "weak_evidence": ("check", "No skill sounds stronger than its facts"),
+    "headline_repeat": ("check", "Headline doesn't repeat the job title's skills"),
     "headline_skills": ("tip", "Headline names 2 or 3 of your skills"),
     "profile_short": ("tip", "Profile is at least 2 lines"),
     "skills_short": ("tip", "Skills list is short for a junior role"),
@@ -108,6 +111,16 @@ def _has_build_verb(text: str, starts: list[str]) -> bool:
     return any(re.search(rf"(?<![a-z]){re.escape(start)}", lowered) for start in starts)
 
 
+def _as_written(term: str, text: str) -> str:
+    """A known term's spelling as it appears in the text ("c#" -> "C#"), for messages."""
+    match = re.search(re.escape(term), text, flags=re.IGNORECASE)
+    return match.group(0) if match else term
+
+
+def _fact_name(fact: Fact) -> str:
+    return fact.name or fact.title or fact.label or (fact.text[:40] + "…" if len(fact.text) > 40 else fact.text) or fact.key
+
+
 def _hint_fix(line: CVLine) -> str:
     """The best one-click fix for a blocked line: add the fact that says it, or open the line."""
     if line.check.found_in:
@@ -119,6 +132,7 @@ def _evaluate(cv: TailoredCV, facts: FactSet, job_title: str, advert_text: str, 
               accept_pending: bool) -> dict[str, _Result]:
     """Every CV rule (not the PDF ones) on the CV as it stands, or as if suggestions were accepted."""
     rules = tailoring_rules()
+    job_title = clean_title(job_title)   # "- Hybrid" and "(Contract)" aren't part of the role
     by_key = facts.approved().by_key()
     vocab = build_vocabulary(facts.approved())
     items, headline = items_from_tailored(cv, own_headline, facts, accept_pending)
@@ -180,6 +194,20 @@ def _evaluate(cv: TailoredCV, facts: FactSet, job_title: str, advert_text: str, 
     if not lo <= skills <= hi:
         out["headline_skills"] = _Result(False, f"The headline names {skills} of your skills; the rule is {lo} to {hi}.", fix="edit_headline")
 
+    # The headline shouldn't spend its skill slots on what the title already says ("C# Developer – C#, ...").
+    at = headline.lower().find(job_title.lower()) if job_title else -1
+    if at >= 0:
+        after_title, _ = find_terms(headline[at + len(job_title):], vocab, in_line=False)
+        repeated = sorted(_as_written(t, headline) for t in after_title & title_terms)
+        if repeated:
+            out["headline_repeat"] = _Result(False, f"{', '.join(repeated)} is already in the job title. Pick another skill from the advert "
+                                             "for the headline.", fix="edit_headline")
+
+    # A skill line that sounds stronger than the facts behind it.
+    weak = _weak_evidence(cv, facts, vocab, by_key, accept_pending)
+    if weak:
+        out["weak_evidence"] = weak
+
     # Profile: a block explains a long fallback; otherwise too short is only a tip.
     profile_words = sum(len(i.text.split()) for i in items if i.section == "profile")
     if profile_blocked:
@@ -236,6 +264,50 @@ def _evaluate(cv: TailoredCV, facts: FactSet, job_title: str, advert_text: str, 
                                     "Unreviewed lines go into the PDF in your original wording.",
                                     fix="accept_all" if pending else "accept_headline")
     return out
+
+
+def _weak_evidence(cv: TailoredCV, facts: FactSet, vocab, by_key: dict[str, Fact], accept_pending: bool) -> _Result | None:
+    """A skill named in a profile or bullet that no job or project shows you using, or only in a basics-level fact.
+
+    Example: "writing C# in Unity" when C# is in the skills list and a "C# scripting basics" course, but no job
+    or project says you wrote it. Every word is in your facts, so the fact check passes it; this only advises.
+    """
+    weak_words = weak_evidence_words()
+    evidence: dict[str, list[Fact]] = {}   # term -> facts that show it in use (not the skills list, not the profile)
+    for fact in by_key.values():
+        if fact.kind in ("skill", "profile"):
+            continue
+        terms, _ = find_terms(fact_text(fact), vocab, in_line=False)
+        for term in terms:
+            evidence.setdefault(term, []).append(fact)
+
+    notes: list[str] = []
+    first_line: str | None = None
+    for line in cv.lines:
+        if line.section in ("skills", "additional", "education"):
+            continue
+        text = _line_text(line, accept_pending)
+        # Your own fact's wording is your own claim; only wording Claude changed can overstate it.
+        if text is None or text.strip() == line.original_text.strip():
+            continue
+        terms, _ = find_terms(text, vocab, in_line=True)
+        for term in sorted(terms):
+            shown = evidence.get(term, [])
+            if any(not weak_words.search(fact_text(f)) for f in shown):
+                continue
+            if shown:
+                names = ", ".join(_fact_name(f) for f in shown[:2])
+                term = _as_written(term, text)
+                notes.append(f"{term} is only backed by a basics-level fact ({names})")
+            else:
+                term = _as_written(term, text)
+                notes.append(f"{term} is in your skills list, but no job or project shows you using it")
+            first_line = first_line or line.id
+    if not notes:
+        return None
+    unique = list(dict.fromkeys(notes))
+    return _Result(False, "; ".join(unique[:3]) + ". Check the wording doesn't claim more than that.",
+                   first_line, f"open_line:{first_line}" if first_line else None)
 
 
 def build_checklist(cv: TailoredCV, facts: FactSet, job_title: str, advert_text: str, own_headline: str,

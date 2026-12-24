@@ -6,6 +6,7 @@ after editing them.
 
 from __future__ import annotations
 
+import re
 import tomllib
 from functools import cache
 from pathlib import Path
@@ -125,3 +126,16 @@ def personal_rules(root: Path) -> PersonalRules:
         return PersonalRules()
     with open(path, "rb") as f:
         return PersonalRules.model_validate(tomllib.load(f))
+
+
+@cache
+def title_suffixes() -> tuple[re.Pattern[str], ...]:
+    """Regular expressions for clutter at the end of a job title (config/title_suffixes.txt)."""
+    return tuple(re.compile(line, re.IGNORECASE) for line in _lines("title_suffixes.txt"))
+
+
+@cache
+def weak_evidence_words() -> re.Pattern[str]:
+    """One pattern for the words in config/weak_evidence.txt (whole words, any case)."""
+    words = sorted(_lines("weak_evidence.txt"), key=len, reverse=True)
+    return re.compile(r"\b(?:" + "|".join(re.escape(w) for w in words) + r")\b", re.IGNORECASE)

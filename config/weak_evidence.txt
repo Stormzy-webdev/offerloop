@@ -1,0 +1,15 @@
+# Words that make a fact "basics-level" evidence. A skill backed only by facts like these (or only by the
+# skills list) gets a "check" in Before you send, because the CV line may sound stronger than the fact.
+# It never blocks a line: you decide. One word or phrase per line, case-insensitive.
+basics
+basic
+fundamentals
+exposure
+familiar
+familiarity
+introduction
+introductory
+beginner
+learning
+coursework
+some experience
