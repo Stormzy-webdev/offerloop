@@ -1,0 +1,1300 @@
+{
+ "_comment": "Thirty invented applications for the hosted demo. Dates are offsets in days from the demo's fixed 'today'. Every company, person and advert is made up.",
+ "jobs": [
+  {
+   "key": "quillfeather",
+   "company": "Quillfeather Systems",
+   "title": "Junior Developer",
+   "location": "Johannesburg",
+   "work": "hybrid",
+   "source": "pnet",
+   "created": -68,
+   "at": "08:45",
+   "posted_ago": 3,
+   "status": "rejected",
+   "attention": 140,
+   "history": [
+    [
+     14,
+     "rejected"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Quillfeather Systems writes scheduling software for independent clinics.",
+   "duties": [],
+   "needs": [
+    "1 year of JavaScript or Python",
+    "Basic SQL",
+    "Good written English"
+   ],
+   "nice": [],
+   "contact": [
+    "Zodwa Khumalo",
+    "HR Officer"
+   ],
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "copperkettle",
+   "company": "Copperkettle Software",
+   "title": "Graduate Web Developer",
+   "location": "Cape Town",
+   "work": "onsite",
+   "source": "pnet",
+   "created": -66,
+   "at": "13:10",
+   "posted_ago": 5,
+   "status": "no_reply",
+   "attention": 175,
+   "history": [
+    [
+     16,
+     "no_reply"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "R16 000 to R20 000 per month",
+   "about": "A small agency building websites for restaurants and shops.",
+   "duties": [],
+   "needs": [
+    "HTML, CSS and JavaScript",
+    "A diploma or degree",
+    "Happy to work in the office"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "brindlewood",
+   "company": "Brindlewood Analytics",
+   "title": "Junior Python Developer",
+   "location": "Remote (South Africa)",
+   "work": "remote",
+   "source": "linkedin",
+   "created": -63,
+   "at": "09:30",
+   "posted_ago": 2,
+   "status": "rejected",
+   "attention": 118,
+   "history": [
+    [
+     9,
+     "rejected"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "We turn survey data into dashboards for retailers.",
+   "duties": [
+    "Write Python scripts that clean survey data",
+    "Fix bugs in our reporting tool"
+   ],
+   "needs": [
+    "Python",
+    "Basic SQL",
+    "Git"
+   ],
+   "nice": [
+    "pandas"
+   ],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": 44
+  },
+  {
+   "key": "saltpan",
+   "company": "Saltpan Logistics",
+   "title": "Software Developer Trainee",
+   "location": "Durban",
+   "work": "onsite",
+   "source": "referral",
+   "created": -60,
+   "at": "11:00",
+   "posted_ago": 6,
+   "status": "withdrawn",
+   "attention": 205,
+   "history": [
+    [
+     5,
+     "replied"
+    ],
+    [
+     12,
+     "withdrawn"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Saltpan moves containers through the port and writes its own tracking tools.",
+   "duties": [],
+   "needs": [
+    "Any programming language",
+    "Willing to learn on the job",
+    "Own transport"
+   ],
+   "nice": [],
+   "contact": [
+    "Sibusiso Mthembu",
+    "Team Lead"
+   ],
+   "extra": [],
+   "analysed": false,
+   "notes": "Pulled out after the second call: the role was mostly night-shift support.",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "fernhollow",
+   "company": "Fernhollow Health",
+   "title": "Junior Backend Developer",
+   "location": "Pretoria",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -58,
+   "at": "10:20",
+   "posted_ago": 4,
+   "status": "no_reply",
+   "attention": 160,
+   "history": [
+    [
+     15,
+     "no_reply"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Fernhollow builds patient-booking software for GP practices.",
+   "duties": [
+    "Build and maintain REST endpoints",
+    "Write tests for new code"
+   ],
+   "needs": [
+    "Node.js or Python",
+    "REST APIs",
+    "PostgreSQL or MySQL"
+   ],
+   "nice": [
+    "Docker"
+   ],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "kopje",
+   "company": "Kopje Labs",
+   "title": "Frontend Developer (React)",
+   "location": "Johannesburg",
+   "work": "hybrid",
+   "source": "recruiter",
+   "created": -55,
+   "at": "14:25",
+   "posted_ago": 2,
+   "status": "rejected",
+   "attention": 150,
+   "history": [
+    [
+     11,
+     "rejected"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "R30 000 to R38 000 per month",
+   "about": "Our client is a product studio looking for a React developer.",
+   "duties": [],
+   "needs": [
+    "2 years of React",
+    "TypeScript",
+    "Responsive layouts"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [
+    "Recruiter: Anele Botha"
+   ],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "sunbird",
+   "company": "Sunbird Ledger",
+   "title": "Junior Full Stack Developer",
+   "location": "Cape Town",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -52,
+   "at": "09:05",
+   "posted_ago": 3,
+   "status": "rejected",
+   "attention": 190,
+   "history": [
+    [
+     8,
+     "replied"
+    ],
+    [
+     20,
+     "rejected"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Sunbird Ledger makes bookkeeping software for small businesses.",
+   "duties": [
+    "Build features across React and Node.js",
+    "Join code reviews"
+   ],
+   "needs": [
+    "React",
+    "Node.js",
+    "SQL"
+   ],
+   "nice": [
+    "Testing"
+   ],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": 61
+  },
+  {
+   "key": "ostrichhill",
+   "company": "Ostrich Hill Data",
+   "title": "Junior Data Engineer",
+   "location": "Remote",
+   "work": "remote",
+   "source": "other",
+   "created": -49,
+   "at": "16:00",
+   "posted_ago": 7,
+   "status": "no_reply",
+   "attention": 135,
+   "history": [
+    [
+     15,
+     "no_reply"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "A data consultancy that moves client data into warehouses.",
+   "duties": [],
+   "needs": [
+    "Python",
+    "SQL",
+    "Interest in data pipelines"
+   ],
+   "nice": [
+    "Airflow"
+   ],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "thistledown",
+   "company": "Thistledown Learning",
+   "title": "Junior Frontend Developer (React)",
+   "location": "Johannesburg",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -45,
+   "at": "09:20",
+   "posted_ago": 3,
+   "status": "rejected",
+   "attention": 168,
+   "history": [
+    [
+     13,
+     "rejected"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "R24 000 to R30 000 per month",
+   "about": "Thistledown Learning builds a study platform used in 200 schools. The product team is eight people.",
+   "duties": [
+    "Build learner-dashboard components in React",
+    "Work with the designers on accessible layouts",
+    "Write short documentation for each component"
+   ],
+   "needs": [
+    "1 year of React experience",
+    "TypeScript or modern JavaScript",
+    "HTML and CSS, including accessible markup",
+    "Consuming REST APIs",
+    "Unit testing (Jest or Vitest)",
+    "Git"
+   ],
+   "nice": [
+    "Docker",
+    "Figma"
+   ],
+   "contact": [
+    "Naledi Sithole",
+    "Talent Partner"
+   ],
+   "extra": [],
+   "analysed": true,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": 38
+  },
+  {
+   "key": "duneline",
+   "company": "Duneline Systems",
+   "title": "IT Support and Web Developer",
+   "location": "Gqeberha",
+   "work": "onsite",
+   "source": "pnet",
+   "created": -43,
+   "at": "08:30",
+   "posted_ago": 9,
+   "status": "no_reply",
+   "attention": 120,
+   "history": [
+    [
+     14,
+     "no_reply"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Duneline looks after IT for about 30 local businesses.",
+   "duties": [
+    "Help staff with computer problems",
+    "Update client websites"
+   ],
+   "needs": [
+    "HTML and CSS",
+    "WordPress",
+    "A driver's licence"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "saltmere",
+   "company": "Saltmere Analytics",
+   "title": "Junior Python Developer",
+   "location": "Cape Town",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -38,
+   "at": "14:05",
+   "posted_ago": 4,
+   "status": "offer",
+   "attention": 156,
+   "history": [
+    [
+     7,
+     "replied"
+    ],
+    [
+     14,
+     "interview"
+    ],
+    [
+     25,
+     "offer"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "R26 000 to R32 000 per month",
+   "about": "Saltmere Analytics builds forecasting tools for water utilities. We are 22 people and release every two weeks.",
+   "duties": [
+    "Build and maintain Python services behind our forecasting tools",
+    "Write clear documentation for the services you build",
+    "Take part in code reviews"
+   ],
+   "needs": [
+    "Python (FastAPI or Flask)",
+    "PostgreSQL and SQL",
+    "REST API design",
+    "Git",
+    "A degree in a science, engineering or computing field",
+    "Based in Cape Town, in the office two days a week"
+   ],
+   "nice": [
+    "AWS",
+    "Docker",
+    "Experience with data pipelines"
+   ],
+   "contact": [
+    "Kagiso Moloi",
+    "Engineering Manager"
+   ],
+   "extra": [],
+   "analysed": true,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": 52
+  },
+  {
+   "key": "marrowfinch",
+   "company": "Marrow & Finch Digital",
+   "title": "Digital Developer",
+   "location": "Durban",
+   "work": "hybrid",
+   "source": "referral",
+   "created": -36,
+   "at": "10:40",
+   "posted_ago": 5,
+   "status": "interview",
+   "attention": 142,
+   "history": [
+    [
+     5,
+     "replied"
+    ],
+    [
+     9,
+     "interview"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Marrow & Finch builds websites and campaigns for tourism brands.",
+   "duties": [],
+   "needs": [
+    "JavaScript",
+    "A portfolio of work",
+    "Good communication"
+   ],
+   "nice": [],
+   "contact": [
+    "Palesa Ndlovu",
+    "Studio Manager"
+   ],
+   "extra": [],
+   "analysed": false,
+   "notes": "Friend of a friend passed my name on. Interview was mostly a portfolio walk-through.",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "thornwick",
+   "company": "Thornwick Telecom",
+   "title": "Junior Software Engineer",
+   "location": "Midrand",
+   "work": "hybrid",
+   "source": "recruiter",
+   "created": -34,
+   "at": "13:45",
+   "posted_ago": 1,
+   "status": "no_reply",
+   "attention": 198,
+   "history": [
+    [
+     15,
+     "no_reply"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Our client is a telecom company hiring graduates for its billing team.",
+   "duties": [],
+   "needs": [
+    "Java or C#",
+    "A degree in IT or a related field",
+    "Strong maths"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [
+    "Recruiter: Mpho Radebe"
+   ],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "nightjar",
+   "company": "Nightjar Games",
+   "title": "Junior Gameplay Programmer (Unity)",
+   "location": "Cape Town",
+   "work": "onsite",
+   "source": "other",
+   "created": -32,
+   "at": "17:10",
+   "posted_ago": 6,
+   "status": "no_reply",
+   "attention": 230,
+   "history": [
+    [
+     15,
+     "no_reply"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "A five-person studio making a puzzle game for phones.",
+   "duties": [
+    "Build gameplay features in Unity",
+    "Fix bugs reported by testers"
+   ],
+   "needs": [
+    "C#",
+    "Unity",
+    "A small game or prototype you can show"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "emberwell",
+   "company": "Emberwell Insurance",
+   "title": "Junior Web Developer",
+   "location": "Sandton",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -30,
+   "at": "09:50",
+   "posted_ago": 2,
+   "status": "rejected",
+   "attention": 160,
+   "history": [
+    [
+     12,
+     "rejected"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Emberwell's digital team looks after its quote and claims websites.",
+   "duties": [],
+   "needs": [
+    "JavaScript",
+    "HTML and CSS",
+    "Some experience with a framework such as React or Angular"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": 87
+  },
+  {
+   "key": "hollowbrook",
+   "company": "Hollowbrook Education",
+   "title": "Junior Developer, Learning Tools",
+   "location": "Remote",
+   "work": "remote",
+   "source": "pnet",
+   "created": -28,
+   "at": "11:35",
+   "posted_ago": 8,
+   "status": "no_reply",
+   "attention": 125,
+   "history": [
+    [
+     16,
+     "no_reply"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Hollowbrook writes maths practice tools for primary schools.",
+   "duties": [],
+   "needs": [
+    "JavaScript",
+    "Care about clear interfaces",
+    "Patience with young users' feedback"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "windmere",
+   "company": "Windmere Retail Tech",
+   "title": "Frontend Engineer (Junior)",
+   "location": "Cape Town",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -26,
+   "at": "08:55",
+   "posted_ago": 4,
+   "status": "rejected",
+   "attention": 175,
+   "history": [
+    [
+     4,
+     "rejected"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Windmere makes the checkout screens used in 300 shops.",
+   "duties": [],
+   "needs": [
+    "React",
+    "TypeScript",
+    "Experience with testing"
+   ],
+   "nice": [
+    "Accessibility"
+   ],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": 120
+  },
+  {
+   "key": "tamarind",
+   "company": "Tamarind Payments",
+   "title": "Junior Backend Developer",
+   "location": "Johannesburg",
+   "work": "hybrid",
+   "source": "recruiter",
+   "created": -24,
+   "at": "15:20",
+   "posted_ago": 3,
+   "status": "skipped",
+   "attention": null,
+   "history": [],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Our client is a payments company hiring a junior backend developer.",
+   "duties": [],
+   "needs": [
+    "Java or Kotlin",
+    "2 years of experience",
+    "Knowledge of payment systems"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [
+    "Recruiter: Lerato Pillay"
+   ],
+   "analysed": false,
+   "notes": "Skipped: asks for Java and 2 years, and I have neither.",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "greywater",
+   "company": "Greywater Energy",
+   "title": "Graduate Software Developer",
+   "location": "Durban",
+   "work": "onsite",
+   "source": "pnet",
+   "created": -22,
+   "at": "10:05",
+   "posted_ago": 6,
+   "status": "no_reply",
+   "attention": 150,
+   "history": [
+    [
+     15,
+     "no_reply"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "R20 000 to R24 000 per month",
+   "about": "Greywater runs solar farms and writes its own monitoring software.",
+   "duties": [],
+   "needs": [
+    "Any programming language",
+    "A degree",
+    "Interest in energy"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "harbourline",
+   "company": "Harbourline Software",
+   "title": "Junior Full Stack Developer",
+   "location": "Durban",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -20,
+   "at": "08:40",
+   "posted_ago": 2,
+   "status": "interview",
+   "attention": 172,
+   "history": [
+    [
+     5,
+     "replied"
+    ],
+    [
+     11,
+     "interview"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "R28 000 to R35 000 per month",
+   "about": "Harbourline Software builds booking and tracking tools for small shipping companies. We are a team of 14 and ship every week.",
+   "duties": [
+    "Build features across our React frontend and Python backend",
+    "Guide interns when they join the team",
+    "Demo what you build to the support team"
+   ],
+   "needs": [
+    "1 to 2 years of experience building web applications",
+    "Solid React and JavaScript",
+    "Python, ideally FastAPI or Flask",
+    "Relational databases (PostgreSQL)",
+    "Experience designing REST APIs",
+    "TypeScript",
+    "Based in Durban, in the office two days a week"
+   ],
+   "nice": [
+    "Docker",
+    "Automated testing (pytest, Jest)",
+    "AWS"
+   ],
+   "contact": [
+    "Lindiwe Dube",
+    "Talent Partner"
+   ],
+   "extra": [],
+   "analysed": true,
+   "notes": "Interview with Lindiwe and one of the senior developers. Bring the Report Helper demo and the Lantern dashboard numbers.",
+   "people": [
+    [
+     "Lindiwe Dube",
+     "Talent Partner",
+     "",
+     "Booked the first call."
+    ],
+    [
+     "Mandla Zulu",
+     "Senior Developer",
+     "",
+     "Will be in the interview."
+    ]
+   ],
+   "messages": [
+    [
+     -17,
+     0
+    ]
+   ],
+   "followed_up": false,
+   "applicants": 31
+  },
+  {
+   "key": "mapleshade",
+   "company": "Mapleshade Studio",
+   "title": "Junior React Developer",
+   "location": "Remote",
+   "work": "remote",
+   "source": "recruiter",
+   "created": -18,
+   "at": "12:15",
+   "posted_ago": 2,
+   "status": "applied",
+   "attention": 149,
+   "history": [],
+   "follow_up": null,
+   "closing": null,
+   "salary": "R22 000 to R26 000 per month",
+   "about": "Our client is a design studio that needs a junior React developer for a six-month contract.",
+   "duties": [],
+   "needs": [
+    "React",
+    "JavaScript",
+    "Own laptop"
+   ],
+   "nice": [],
+   "contact": [
+    "Rethabile Maseko",
+    "Recruitment Consultant"
+   ],
+   "extra": [
+    "If you have not heard from us within two weeks, please consider your application unsuccessful."
+   ],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": true,
+   "applicants": null
+  },
+  {
+   "key": "riverbend",
+   "company": "Riverbend Mobility",
+   "title": "Junior Software Developer",
+   "location": "Gqeberha",
+   "work": "hybrid",
+   "source": "referral",
+   "created": -16,
+   "at": "09:40",
+   "posted_ago": 12,
+   "status": "expired",
+   "attention": null,
+   "history": [],
+   "follow_up": null,
+   "closing": -10,
+   "salary": "",
+   "about": "Riverbend runs a ride-sharing app for small towns.",
+   "duties": [],
+   "needs": [
+    "Any programming language",
+    "Own transport"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "Closed before I got to it.",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "lakeside",
+   "company": "Lakeside Robotics",
+   "title": "Junior Python Developer",
+   "location": "Stellenbosch",
+   "work": "onsite",
+   "source": "other",
+   "created": -15,
+   "at": "14:50",
+   "posted_ago": 3,
+   "status": "applied",
+   "attention": 188,
+   "history": [],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Lakeside builds warehouse robots and the Python tools that control them.",
+   "duties": [],
+   "needs": [
+    "Python",
+    "Linux basics",
+    "Curiosity about robots"
+   ],
+   "nice": [
+    "ROS"
+   ],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": true,
+   "applicants": null
+  },
+  {
+   "key": "orchardrow",
+   "company": "Orchard Row Software",
+   "title": "Junior Developer",
+   "location": "Cape Town",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -14,
+   "at": "11:25",
+   "posted_ago": 2,
+   "status": "applied",
+   "attention": 133,
+   "history": [],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Orchard Row builds booking tools for wine farms.",
+   "duties": [],
+   "needs": [
+    "JavaScript or Python",
+    "SQL",
+    "A friendly attitude to code review"
+   ],
+   "nice": [],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": true,
+   "applicants": 29
+  },
+  {
+   "key": "harborlight",
+   "company": "Harborlight Systems",
+   "title": "Junior Software Engineer",
+   "location": "Cape Town",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -9,
+   "at": "10:15",
+   "posted_ago": 3,
+   "status": "applied",
+   "attention": 170,
+   "history": [],
+   "follow_up": "due",
+   "closing": null,
+   "salary": "",
+   "about": "Harborlight Systems builds customer-support software for small shipping companies. We are a team of twelve and we ship every week.",
+   "duties": [
+    "Build working demos and proof-of-concepts of new product ideas",
+    "Develop AI-powered support chatbots and integrations with large language models",
+    "Connect to third-party APIs and webhooks",
+    "Write clear documentation for the features you build",
+    "Use AI-assisted development tools as part of your daily workflow"
+   ],
+   "needs": [
+    "Solid JavaScript or TypeScript, and a backend language such as Node.js or Python",
+    "Experience building REST APIs",
+    "Familiarity with cloud deployment",
+    "A computer science degree is preferred, but equivalent experience counts",
+    "Curious about AI and eager to learn"
+   ],
+   "nice": [],
+   "contact": [
+    "Priya Naidoo",
+    "Talent Lead"
+   ],
+   "extra": [],
+   "analysed": true,
+   "notes": "",
+   "people": [
+    [
+     "Priya Naidoo",
+     "Talent Lead",
+     "",
+     "Named in the advert."
+    ]
+   ],
+   "messages": [
+    [
+     -9,
+     0
+    ]
+   ],
+   "followed_up": false,
+   "applicants": 18
+  },
+  {
+   "key": "birchwood",
+   "company": "Birchwood Clinics",
+   "title": "Junior Developer",
+   "location": "Pretoria",
+   "work": "hybrid",
+   "source": "recruiter",
+   "created": -1,
+   "at": "13:00",
+   "posted_ago": 1,
+   "status": "applied",
+   "attention": 131,
+   "history": [],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Our client runs a group of independent clinics and needs a junior developer for its patient portal.",
+   "duties": [],
+   "needs": [
+    "JavaScript",
+    "Basic SQL",
+    "Care with patient data"
+   ],
+   "nice": [],
+   "contact": [
+    "Nomvula Jacobs",
+    "Recruitment Consultant"
+   ],
+   "extra": [
+    "If you have not heard from us within two weeks, please consider your application unsuccessful."
+   ],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [
+    [
+     -1,
+     null
+    ]
+   ],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "cinderoak",
+   "company": "Cinder & Oak Interactive",
+   "title": "Web Developer",
+   "location": "Durban",
+   "work": "hybrid",
+   "source": "referral",
+   "created": -3,
+   "at": "09:15",
+   "posted_ago": 4,
+   "status": "replied",
+   "attention": 145,
+   "history": [
+    [
+     2,
+     "replied"
+    ]
+   ],
+   "follow_up": null,
+   "closing": null,
+   "salary": "",
+   "about": "Cinder & Oak makes interactive exhibits for museums and visitor centres.",
+   "duties": [
+    "Build web-based exhibits",
+    "Support installs on site"
+   ],
+   "needs": [
+    "JavaScript",
+    "An interest in museums or heritage",
+    "Some AR or 3D experience is a plus"
+   ],
+   "nice": [],
+   "contact": [
+    "Thabo Nkosi",
+    "Studio Lead"
+   ],
+   "extra": [],
+   "analysed": false,
+   "notes": "They liked the museum AR internship. Waiting for them to suggest times.",
+   "people": [
+    [
+     "Thabo Nkosi",
+     "Studio Lead",
+     "",
+     "Replied to my message."
+    ]
+   ],
+   "messages": [
+    [
+     -3,
+     0
+    ]
+   ],
+   "followed_up": false,
+   "applicants": null
+  },
+  {
+   "key": "larkspur",
+   "company": "Larkspur Fintech",
+   "title": "Junior Backend Developer",
+   "location": "Johannesburg",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -2,
+   "at": "10:50",
+   "posted_ago": 2,
+   "status": "applied",
+   "attention": 131,
+   "history": [],
+   "follow_up": 5,
+   "closing": null,
+   "salary": "",
+   "about": "Larkspur builds lending tools for small businesses.",
+   "duties": [
+    "Build and test API endpoints"
+   ],
+   "needs": [
+    "Python or Node.js",
+    "SQL",
+    "Git"
+   ],
+   "nice": [
+    "AWS"
+   ],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [
+    [
+     -2,
+     null
+    ]
+   ],
+   "followed_up": false,
+   "applicants": 73
+  },
+  {
+   "key": "nettlebed",
+   "company": "Nettlebed Software",
+   "title": "Junior Full Stack Developer",
+   "location": "Cape Town",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -4,
+   "at": "15:40",
+   "posted_ago": 1,
+   "status": "saved",
+   "attention": null,
+   "history": [],
+   "follow_up": null,
+   "closing": 2,
+   "salary": "",
+   "about": "Nettlebed builds stock-control tools for hardware shops.",
+   "duties": [],
+   "needs": [
+    "React",
+    "Node.js",
+    "SQL"
+   ],
+   "nice": [
+    "TypeScript"
+   ],
+   "contact": null,
+   "extra": [],
+   "analysed": false,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": 22
+  },
+  {
+   "key": "foxglove",
+   "company": "Foxglove Health",
+   "title": "Junior Backend Developer",
+   "location": "Pretoria",
+   "work": "hybrid",
+   "source": "linkedin",
+   "created": -3,
+   "at": "13:30",
+   "posted_ago": 2,
+   "status": "saved",
+   "attention": null,
+   "history": [],
+   "follow_up": null,
+   "closing": 6,
+   "salary": "R25 000 to R30 000 per month",
+   "about": "Foxglove Health builds booking and reminder software for GP practices. Eleven developers, two of them seniors who review every pull request.",
+   "duties": [
+    "Build and test REST endpoints for the booking service",
+    "Write unit and integration tests for what you build",
+    "Document each endpoint for the frontend team"
+   ],
+   "needs": [
+    "Python or Node.js",
+    "REST API design",
+    "PostgreSQL",
+    "Automated testing (pytest, Jest or Vitest)",
+    "Experience with AWS or Azure",
+    "Git and pull-request reviews"
+   ],
+   "nice": [
+    "Redis",
+    "Docker"
+   ],
+   "contact": [
+    "Refilwe Mahlangu",
+    "Hiring Manager"
+   ],
+   "extra": [],
+   "analysed": true,
+   "notes": "",
+   "people": [],
+   "messages": [],
+   "followed_up": false,
+   "applicants": 14
+  }
+ ]
+}

@@ -1,0 +1,437 @@
+{
+ "job": {
+  "company": "Foxglove Health",
+  "title": "Junior Backend Developer",
+  "location": "Pretoria",
+  "work_type": "hybrid",
+  "salary_text": "R25 000 to R30 000 per month",
+  "date_posted_text": "Posted 2 days ago",
+  "closing_date_text": "",
+  "contact_person": "Refilwe Mahlangu, Hiring Manager",
+  "source": "linkedin"
+ },
+ "injection_flags": [],
+ "requirements": [
+  {
+   "id": "r1",
+   "text": "Python or Node.js",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "skill.backend",
+    "job.lantern.b2"
+   ],
+   "evidence_note": "Both are listed, and the FastAPI service is in production.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r2",
+   "text": "REST API design",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.booking.b2",
+    "job.lantern.b4"
+   ],
+   "evidence_note": "Designed a REST API with JWT and roles.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r3",
+   "text": "PostgreSQL",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b2",
+    "proj.helpdesk.b2"
+   ],
+   "evidence_note": "PostgreSQL at work and in a personal project.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r4",
+   "text": "Automated testing",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.marks.b3",
+    "proj.helpdesk.b2"
+   ],
+   "evidence_note": "18 Jest tests and 43 Vitest tests.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r5",
+   "text": "AWS",
+   "category": "must",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "Not in your facts. Render is the only host shown.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": "I have deployed to Render with GitHub Actions CI, but I have not used AWS or Azure yet."
+  },
+  {
+   "id": "r6",
+   "text": "Pull-request reviews",
+   "category": "must",
+   "status": "partial",
+   "evidence_fact_ids": [
+    "skill.tools"
+   ],
+   "evidence_note": "Git is listed; reviews are not mentioned.",
+   "dealbreaker": false,
+   "gap_type": "cv_hides_it",
+   "suggested_fix": "Say if the interns' work went through your review.",
+   "honest_answer": ""
+  },
+  {
+   "id": "r7",
+   "text": "Build and test REST endpoints for the booking service",
+   "category": "duty",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b2",
+    "proj.booking.b2"
+   ],
+   "evidence_note": "Same kind of work.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r8",
+   "text": "Write unit and integration tests for what you build",
+   "category": "duty",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.marks.b3",
+    "proj.helpdesk.b2"
+   ],
+   "evidence_note": "Tests in two projects.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r9",
+   "text": "Documentation",
+   "category": "duty",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "No documentation in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r10",
+   "text": "Redis",
+   "category": "nice",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "Not in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r11",
+   "text": "Docker",
+   "category": "nice",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.booking.b3"
+   ],
+   "evidence_note": "The Booking Platform runs in Docker Compose.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  }
+ ],
+ "top_strength": "tests on two projects and a FastAPI service",
+ "top_gap": "no AWS or Azure shown",
+ "ask_user": [
+  {
+   "question": "Have you used AWS or Azure for anything, even a small project?",
+   "why": "It is a must-have here, and the most common gap in your saved jobs."
+  },
+  {
+   "question": "Have you written documentation for a project, such as a README or a setup guide?",
+   "why": "The role asks you to document each endpoint."
+  }
+ ],
+ "tailored_cv": {
+  "headline": "Junior Backend Developer – Python, FastAPI and PostgreSQL",
+  "headline_fact_ids": [
+   "skill.backend",
+   "job.lantern.b2"
+  ],
+  "sections": [
+   {
+    "name": "profile",
+    "items": [
+     {
+      "fact_ids": [
+       "profile",
+       "job.lantern.b2",
+       "proj.marks.b3",
+       "proj.helpdesk.b2",
+       "edu.bootcamp"
+      ],
+      "text": "Developer with two years of professional experience writing a FastAPI service with PostgreSQL at a logistics company, and tests for personal projects with Jest and Vitest. Moved into software through a full stack bootcamp.",
+      "change_type": "reworded",
+      "reason": "Says what you bring to this role."
+     }
+    ]
+   },
+   {
+    "name": "skills",
+    "items": [
+     {
+      "fact_ids": [
+       "skill.backend"
+      ],
+      "text": "Backend and APIs: Python, FastAPI, PostgreSQL, REST APIs, Node.js, Express, Vitest",
+      "change_type": "reordered",
+      "reason": "Python first, as the advert asks."
+     },
+     {
+      "fact_ids": [
+       "skill.tools"
+      ],
+      "text": "Tools: Git, GitHub Actions, Render",
+      "change_type": "shortened",
+      "reason": "Keeps the tools the advert mentions."
+     },
+     {
+      "fact_ids": [
+       "skill.frontend"
+      ],
+      "text": "Frontend: JavaScript (ES6+), TypeScript, React, HTML5, CSS3",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "experience",
+    "items": [
+     {
+      "fact_ids": [
+       "job.lantern.b2"
+      ],
+      "text": "Wrote a FastAPI service with PostgreSQL that replaced a shared spreadsheet.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b4"
+      ],
+      "text": "Moved the dashboard's data loading into one API call, cutting its load time from 6 seconds to under 1 second.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b3"
+      ],
+      "text": "Led a team of 3 interns on a route-planning prototype.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b1"
+      ],
+      "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.harbour.b2"
+      ],
+      "text": "Built a Unity prototype for a museum tour, with a 3D coin reward for completing each task.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.harbour.b1"
+      ],
+      "text": "Delivered AR training to 25 students and kept the headsets running.",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "projects",
+    "items": [
+     {
+      "fact_ids": [
+       "proj.helpdesk.b2"
+      ],
+      "text": "Wrote a TypeScript MCP server with 4 read-only tools over PostgreSQL, covered by 43 Vitest tests.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.helpdesk.b3"
+      ],
+      "text": "Deployed a Node.js API on AWS with GitHub Actions CI and logged cost and latency for every run.",
+      "change_type": "reworded",
+      "reason": "Matches the cloud requirement."
+     },
+     {
+      "fact_ids": [
+       "proj.helpdesk.b1"
+      ],
+      "text": "Built an AI copilot for a fictional support team: it reads a ticket, looks up help articles through an MCP server, and drafts a cited reply that a person must approve.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.booking.b2"
+      ],
+      "text": "Designed a REST API with JWT authentication and role-based access for guests, hosts and admins.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.booking.b1"
+      ],
+      "text": "Built a full-stack booking platform where guests search listings and hosts manage them.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.booking.b3"
+      ],
+      "text": "Put the API and database in Docker Compose so the whole app starts with one command.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.marks.b3"
+      ],
+      "text": "Wrote 18 Jest tests for the marks calculations and the comment editor.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.marks.b1"
+      ],
+      "text": "Built a web app that turns a class's marks into draft report comments that the teacher reviews and approves.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.recipes.b1"
+      ],
+      "text": "Built a recipe app with search, tags and JWT login.",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "education",
+    "items": [
+     {
+      "fact_ids": [
+       "edu.bootcamp"
+      ],
+      "text": "Full Stack Web Development Bootcamp, Codeyard Academy, 2022 to 2023",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "edu.degree"
+      ],
+      "text": "Degree in Biology, Coastal University, 2018 to 2021",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "additional",
+    "items": [
+     {
+      "fact_ids": [
+       "extra.languages"
+      ],
+      "text": "Languages: English, isiZulu",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   }
+  ]
+ },
+ "relevance_order": [
+  "job.lantern.b2",
+  "proj.helpdesk.b2",
+  "proj.marks.b3",
+  "job.lantern.b4",
+  "proj.booking.b2",
+  "proj.helpdesk",
+  "proj.booking.b3",
+  "job.lantern.b3",
+  "proj.marks",
+  "proj.recipes"
+ ],
+ "cover_note": "Hello, I would like to apply for the Junior Backend Developer role at Foxglove Health. I wrote a FastAPI service with PostgreSQL at Lantern Logistics, and I have written 43 Vitest tests and 18 Jest tests across two projects. I have deployed to Render with GitHub Actions CI, but I have not used AWS or Azure yet, and I would like to learn them with a team that reviews every pull request.",
+ "best_projects": [
+  {
+   "fact_id": "proj.helpdesk",
+   "why": "A PostgreSQL-backed server with 43 tests and CI.",
+   "pitch": "Help Desk Copilot is an AI copilot I built for a fictional support team. It reads a ticket, looks up help articles through an MCP server I wrote in TypeScript with 4 read-only tools over PostgreSQL, and drafts a cited reply that a person must approve. I covered the server with 43 Vitest tests, logged cost and latency for every run, and deployed it on Render with GitHub Actions CI. It taught me how to keep an AI feature honest and testable."
+  },
+  {
+   "fact_id": "proj.booking",
+   "why": "A REST API with JWT, roles and Docker Compose.",
+   "pitch": "Booking Platform was my bootcamp capstone: a full-stack app where guests search listings and hosts manage them. I built it with React, Node.js and MongoDB and designed the REST API myself, with JWT authentication and role-based access for guests, hosts and admins. Getting the roles right taught me to think about who may do what before writing any endpoint, and I still start a new API that way."
+  }
+ ],
+ "project_order": [
+  "proj.helpdesk",
+  "proj.booking",
+  "proj.marks",
+  "proj.recipes"
+ ],
+ "outreach": {
+  "contact_type": "Hiring Manager",
+  "linkedin_search": "Refilwe Mahlangu Foxglove Health",
+  "note_draft": "Hi Refilwe, I am applying for the Junior Backend Developer role. I wrote a FastAPI service with PostgreSQL at Lantern Logistics and have tests in two projects. I have not used cloud platforms yet and would like to learn."
+ }
+}

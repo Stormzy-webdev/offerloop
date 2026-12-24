@@ -1,0 +1,448 @@
+{
+ "job": {
+  "company": "Harbourline Software",
+  "title": "Junior Full Stack Developer",
+  "location": "Durban",
+  "work_type": "hybrid",
+  "salary_text": "R28 000 to R35 000 per month",
+  "date_posted_text": "Posted 2 days ago",
+  "closing_date_text": "",
+  "contact_person": "Lindiwe Dube, Talent Partner",
+  "source": "linkedin"
+ },
+ "injection_flags": [],
+ "requirements": [
+  {
+   "id": "r1",
+   "text": "1 to 2 years of experience building web applications",
+   "category": "experience",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern"
+   ],
+   "evidence_note": "Junior Developer at Lantern Logistics since Mar 2024.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r2",
+   "text": "Solid React and JavaScript",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b1",
+    "skill.frontend"
+   ],
+   "evidence_note": "A React dashboard used daily by 40 dispatchers.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r3",
+   "text": "Python, ideally FastAPI or Flask",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b2"
+   ],
+   "evidence_note": "Wrote a FastAPI service.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r4",
+   "text": "Relational databases (PostgreSQL)",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b2"
+   ],
+   "evidence_note": "The FastAPI service uses PostgreSQL.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r5",
+   "text": "Experience designing REST APIs",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.booking.b2",
+    "job.lantern.b4"
+   ],
+   "evidence_note": "Designed a REST API with JWT and roles.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r6",
+   "text": "TypeScript",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "skill.frontend",
+    "proj.helpdesk.b2"
+   ],
+   "evidence_note": "Listed as a skill, and the MCP server is written in it.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r7",
+   "text": "Based in Durban, in the office two days a week",
+   "category": "location_eligibility",
+   "status": "met",
+   "evidence_fact_ids": [],
+   "evidence_note": "You are in Durban.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r8",
+   "text": "Build features across our React frontend and Python backend",
+   "category": "duty",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b1",
+    "job.lantern.b2"
+   ],
+   "evidence_note": "Both halves, in one job.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r9",
+   "text": "Guide interns when they join the team",
+   "category": "duty",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b3"
+   ],
+   "evidence_note": "Led a team of 3 interns.",
+   "dealbreaker": false,
+   "gap_type": "cv_hides_it",
+   "suggested_fix": "Move the intern bullet up and mention it in the profile.",
+   "honest_answer": ""
+  },
+  {
+   "id": "r10",
+   "text": "Demo what you build to the support team",
+   "category": "duty",
+   "status": "partial",
+   "evidence_fact_ids": [
+    "job.harbour.b1"
+   ],
+   "evidence_note": "Teaching AR to 25 students is close, but nothing says you demo your own work.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": "I have taught AR to 25 students and I am used to explaining what I built to people who do not code."
+  },
+  {
+   "id": "r11",
+   "text": "Docker",
+   "category": "nice",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "Not in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r12",
+   "text": "Automated testing",
+   "category": "nice",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.marks.b3",
+    "proj.helpdesk.b2"
+   ],
+   "evidence_note": "18 Jest tests and 43 Vitest tests.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r13",
+   "text": "AWS",
+   "category": "nice",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "Not in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": ""
+  }
+ ],
+ "top_strength": "React, FastAPI and PostgreSQL all shown",
+ "top_gap": "no Docker or AWS shown",
+ "ask_user": [
+  {
+   "question": "Have you used Docker or Docker Compose in a project?",
+   "why": "Nice to have here, and it came up in your last two applications."
+  },
+  {
+   "question": "Have you put anything on a cloud provider such as AWS, even a small project?",
+   "why": "Nice to have, and common in backend roles."
+  }
+ ],
+ "tailored_cv": {
+  "headline": "Junior Full Stack Developer – React, FastAPI and PostgreSQL",
+  "headline_fact_ids": [
+   "skill.frontend",
+   "skill.backend"
+  ],
+  "sections": [
+   {
+    "name": "profile",
+    "items": [
+     {
+      "fact_ids": [
+       "profile",
+       "job.lantern.b3",
+       "job.lantern.b1",
+       "job.lantern.b2",
+       "proj.marks.b3",
+       "proj.helpdesk.b2"
+      ],
+      "text": "Web developer with two years at Lantern Logistics building React dashboards and Python services, and leading a team of 3 interns. Moved into software through a full stack bootcamp. Writes tests for what gets built, with Jest and Vitest.",
+      "change_type": "reworded",
+      "reason": "Says what you bring to this role."
+     }
+    ]
+   },
+   {
+    "name": "skills",
+    "items": [
+     {
+      "fact_ids": [
+       "skill.frontend"
+      ],
+      "text": "Frontend: JavaScript (ES6+), TypeScript, React, HTML5, CSS3",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "skill.backend"
+      ],
+      "text": "Backend and APIs: Python, FastAPI, PostgreSQL, REST APIs, Node.js, Express, Vitest",
+      "change_type": "reordered",
+      "reason": "Python and FastAPI first, as the advert asks."
+     },
+     {
+      "fact_ids": [
+       "skill.tools"
+      ],
+      "text": "Tools: Git, GitHub Actions, Render",
+      "change_type": "shortened",
+      "reason": "Keeps the tools the advert mentions."
+     }
+    ]
+   },
+   {
+    "name": "experience",
+    "items": [
+     {
+      "fact_ids": [
+       "job.lantern.b1"
+      ],
+      "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b2"
+      ],
+      "text": "Wrote a FastAPI service with PostgreSQL that replaced a shared spreadsheet.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b4"
+      ],
+      "text": "Moved the dashboard's data loading into one API call, cutting its load time from 6 seconds to under 1 second.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b3"
+      ],
+      "text": "Led a team of 3 interns on a route-planning prototype.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.harbour.b2"
+      ],
+      "text": "Built a Unity prototype for a museum tour, with a 3D coin reward for completing each task.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.harbour.b1"
+      ],
+      "text": "Delivered AR training to 25 students and kept the headsets running.",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "projects",
+    "items": [
+     {
+      "fact_ids": [
+       "proj.booking.b1"
+      ],
+      "text": "Built a full-stack booking platform where guests search listings and hosts manage them.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.booking.b2"
+      ],
+      "text": "Designed a REST API with JWT authentication and role-based access for guests, hosts and admins.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.marks.b1"
+      ],
+      "text": "Built a web app that turns a class's marks into draft report comments that the teacher reviews and approves.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.marks.b3"
+      ],
+      "text": "Wrote 18 Jest tests for the marks calculations and the comment editor.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.helpdesk.b2"
+      ],
+      "text": "Wrote a TypeScript MCP server with 4 read-only tools over PostgreSQL, covered by 43 Vitest tests.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.helpdesk.b3"
+      ],
+      "text": "Logged cost and latency for every run and deployed the server on Render with GitHub Actions CI.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.recipes.b1"
+      ],
+      "text": "Built a recipe app with search, tags and JWT login.",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "education",
+    "items": [
+     {
+      "fact_ids": [
+       "edu.bootcamp"
+      ],
+      "text": "Full Stack Web Development Bootcamp, Codeyard Academy, 2022 to 2023",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "edu.degree"
+      ],
+      "text": "Degree in Biology, Coastal University, 2018 to 2021",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "additional",
+    "items": [
+     {
+      "fact_ids": [
+       "extra.languages"
+      ],
+      "text": "Languages: English, isiZulu",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   }
+  ]
+ },
+ "relevance_order": [
+  "job.lantern.b1",
+  "job.lantern.b2",
+  "job.lantern.b3",
+  "proj.booking",
+  "job.lantern.b4",
+  "proj.marks.b3",
+  "proj.helpdesk",
+  "proj.marks",
+  "proj.recipes"
+ ],
+ "cover_note": "Hello, I would like to apply for the Junior Full Stack Developer role at Harbourline Software. At Lantern Logistics I build React frontends and FastAPI services backed by PostgreSQL, and I led a team of 3 interns. I have not used containers or a cloud platform yet. I am in the same city and happy to be in the office two days a week.",
+ "best_projects": [
+  {
+   "fact_id": "proj.booking",
+   "why": "A full React frontend with a REST API behind it, the same shape as this job.",
+   "pitch": "Booking Platform was my bootcamp capstone: a full-stack app where guests search listings and hosts manage them. I built it with React, Node.js and MongoDB and designed the REST API myself, with JWT authentication and role-based access for guests, hosts and admins. Getting the roles right taught me to think about who may do what before writing any endpoint, and I still start a new API that way."
+  },
+  {
+   "fact_id": "proj.helpdesk",
+   "why": "Python, PostgreSQL and tests behind a TypeScript service.",
+   "pitch": "Help Desk Copilot is an AI copilot I built for a fictional support team. It reads a ticket, looks up help articles through an MCP server I wrote in TypeScript with 4 read-only tools over PostgreSQL, and drafts a cited reply that a person must approve. I covered the server with 43 Vitest tests, logged cost and latency for every run, and deployed it on Render with GitHub Actions CI. It taught me how to keep an AI feature honest and testable."
+  }
+ ],
+ "project_order": [
+  "proj.booking",
+  "proj.marks",
+  "proj.helpdesk",
+  "proj.recipes"
+ ],
+ "outreach": {
+  "contact_type": "Talent Partner",
+  "linkedin_search": "Lindiwe Dube Harbourline Software",
+  "note_draft": "Hi Lindiwe, I have applied for the Junior Full Stack Developer role. I build React and FastAPI features at Lantern Logistics and led a team of 3 interns. I can do the two office days."
+ }
+}

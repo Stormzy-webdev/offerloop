@@ -1,0 +1,31 @@
+{
+  "_comment": "Everything else the demo shows besides the jobs: the answers you give to Claude's questions (each one makes a new Master CV version), the answer bank, settings and today's Claude usage. All invented.",
+  "question_answers": [
+    {
+      "after_job": "thistledown",
+      "question_contains": "automated tests for the React",
+      "place": "proj.marks",
+      "text": "Wrote 18 Jest tests for the marks calculations and the comment editor."
+    },
+    {
+      "after_job": "harbourline",
+      "question_contains": "Docker or Docker Compose",
+      "place": "proj.booking",
+      "text": "Put the API and database in Docker Compose so the whole app starts with one command."
+    }
+  ],
+  "answer_bank": {
+    "Notice period": "I can start at the end of the month I am offered the job. My current contract runs month to month.",
+    "Salary expectation": "R28 000 to R32 000 a month, depending on the role and what is on offer around it.",
+    "Location and transport": "I live in Durban and have my own car. I am happy to be in an office two or three days a week.",
+    "Why this role?": "I like building tools that people use every day. At Lantern Logistics I built a dashboard for 40 dispatchers, and I want to keep doing that with a team that ships often.",
+    "Why are you moving into software?": "I studied Biology, then did AR work at a museum, and found I liked building the software behind it more than the exhibits. A full stack bootcamp and two years of work followed.",
+    "Your strongest project": "Help Desk Copilot: an AI support copilot with a TypeScript MCP server, 43 Vitest tests, cost and latency logging, and a person who approves every reply."
+  },
+  "extra_answers": [
+    {"question": "Describe a time you fixed something slow", "answer": "The dispatch dashboard took 6 seconds to load because it made several API calls. I moved the loading into one call and it came down to under 1 second."}
+  ],
+  "dismiss_cv_change": ["thistledown", "saltmere"],
+  "claude_calls_today": 2,
+  "settings": {"weekly_goal_applications": 8, "weekly_goal_messages": 3, "theme": "dark"}
+}

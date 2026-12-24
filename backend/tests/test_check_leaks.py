@@ -56,6 +56,13 @@ def test_pdf_allowed_under_docs(repo):
     assert check_leaks.layer1(repo) == []
 
 
+def test_pdf_allowed_in_the_demo_pdf_folder_only(repo):
+    commit(repo, {"frontend/public/demo/pdf/Thandi_CV.pdf": b"%PDF"})
+    assert check_leaks.layer1(repo) == []
+    commit(repo, {"frontend/public/other/CV.pdf": b"%PDF"})
+    assert any("must not be tracked" in p for p in check_leaks.layer1(repo))
+
+
 def test_real_looking_email_and_phone_fail(repo):
     # Built from pieces so this test file does not trip the check itself.
     email = "thandi" + "@" + "harbor.co.za"

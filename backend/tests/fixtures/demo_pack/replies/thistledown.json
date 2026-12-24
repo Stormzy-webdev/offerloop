@@ -1,0 +1,411 @@
+{
+ "job": {
+  "company": "Thistledown Learning",
+  "title": "Junior Frontend Developer (React)",
+  "location": "Johannesburg",
+  "work_type": "hybrid",
+  "salary_text": "R24 000 to R30 000 per month",
+  "date_posted_text": "Posted 3 days ago",
+  "closing_date_text": "",
+  "contact_person": "Naledi Sithole, Talent Partner",
+  "source": "linkedin"
+ },
+ "injection_flags": [],
+ "requirements": [
+  {
+   "id": "r1",
+   "text": "1 year of React experience",
+   "category": "experience",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b1"
+   ],
+   "evidence_note": "A React dashboard used daily by 40 dispatchers.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r2",
+   "text": "TypeScript or modern JavaScript",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "skill.frontend"
+   ],
+   "evidence_note": "JavaScript (ES6+) and TypeScript are both listed.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r3",
+   "text": "Accessible markup",
+   "category": "must",
+   "status": "partial",
+   "evidence_fact_ids": [
+    "skill.frontend"
+   ],
+   "evidence_note": "HTML5 and CSS3 are listed; nothing mentions accessibility.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": "HTML5 and CSS3 are part of everything I have built in React, but I have not run a formal accessibility audit yet."
+  },
+  {
+   "id": "r4",
+   "text": "Consuming REST APIs",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b4",
+    "proj.booking.b2"
+   ],
+   "evidence_note": "The dashboard loads from one API call, and Booking Platform has its own REST API.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r5",
+   "text": "Unit testing",
+   "category": "must",
+   "status": "partial",
+   "evidence_fact_ids": [
+    "proj.helpdesk.b2"
+   ],
+   "evidence_note": "43 Vitest tests, but on a server, not on React components.",
+   "dealbreaker": false,
+   "gap_type": "cv_hides_it",
+   "suggested_fix": "Say which of your React projects have tests, if any do.",
+   "honest_answer": ""
+  },
+  {
+   "id": "r6",
+   "text": "Git",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "skill.tools"
+   ],
+   "evidence_note": "Git is listed under Tools.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r7",
+   "text": "Build learner-dashboard components in React",
+   "category": "duty",
+   "status": "met",
+   "evidence_fact_ids": [
+    "job.lantern.b1"
+   ],
+   "evidence_note": "Same kind of work as the dispatcher dashboard.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r8",
+   "text": "Work with the designers on accessible layouts",
+   "category": "duty",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "No designer collaboration in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": "I have not worked with a designer yet, but I have built a dashboard that 40 people use every day."
+  },
+  {
+   "id": "r9",
+   "text": "Documentation",
+   "category": "duty",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "No documentation in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r10",
+   "text": "Docker",
+   "category": "nice",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "Not in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r11",
+   "text": "Figma",
+   "category": "nice",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "Not in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": ""
+  }
+ ],
+ "top_strength": "a React dashboard with 40 daily users",
+ "top_gap": "no testing on your React work shown",
+ "ask_user": [
+  {
+   "question": "Have you written automated tests for the React parts of a project, for example with Jest?",
+   "why": "Testing is asked for, and none of your React work mentions it."
+  },
+  {
+   "question": "Have you written documentation for a project, such as a README or a setup guide?",
+   "why": "The role asks for short documentation on each component."
+  }
+ ],
+ "tailored_cv": {
+  "headline": "Junior Frontend Developer (React) – TypeScript, HTML5 and REST APIs",
+  "headline_fact_ids": [
+   "skill.frontend",
+   "skill.backend"
+  ],
+  "sections": [
+   {
+    "name": "profile",
+    "items": [
+     {
+      "fact_ids": [
+       "profile",
+       "job.lantern.b1",
+       "skill.frontend",
+       "edu.bootcamp"
+      ],
+      "text": "Developer who moved from museum AR work into software through a full stack bootcamp, with two years of professional experience building React interfaces for a logistics company, plus TypeScript and REST API work in personal projects.",
+      "change_type": "reworded",
+      "reason": "Says what you bring to this role."
+     }
+    ]
+   },
+   {
+    "name": "skills",
+    "items": [
+     {
+      "fact_ids": [
+       "skill.frontend"
+      ],
+      "text": "Frontend: JavaScript (ES6+), TypeScript, React, HTML5, CSS3",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "skill.backend"
+      ],
+      "text": "Backend and APIs: REST APIs, Node.js, Express, Python, FastAPI, PostgreSQL, Vitest",
+      "change_type": "reordered",
+      "reason": "REST APIs come first, as the advert asks."
+     },
+     {
+      "fact_ids": [
+       "skill.tools"
+      ],
+      "text": "Tools: Git, GitHub Actions, Render",
+      "change_type": "shortened",
+      "reason": "Keeps the tools the advert mentions."
+     }
+    ]
+   },
+   {
+    "name": "experience",
+    "items": [
+     {
+      "fact_ids": [
+       "job.lantern.b1"
+      ],
+      "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b4"
+      ],
+      "text": "Moved the dashboard's data loading into one API call, cutting its load time from 6 seconds to under 1 second.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b2"
+      ],
+      "text": "Wrote a FastAPI service with PostgreSQL that replaced a shared spreadsheet.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b3"
+      ],
+      "text": "Led a team of 3 interns on a route-planning prototype.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.harbour.b2"
+      ],
+      "text": "Built a Unity prototype for a museum tour, with a 3D coin reward for completing each task.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.harbour.b1"
+      ],
+      "text": "Delivered AR training to 25 students and kept the headsets running.",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "projects",
+    "items": [
+     {
+      "fact_ids": [
+       "proj.marks.b1"
+      ],
+      "text": "Built a web app that turns a class's marks into draft report comments that the teacher reviews and approves.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.marks.b2"
+      ],
+      "text": "Kept learner names out of the AI request, with automated checks on exactly what is sent.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.booking.b1"
+      ],
+      "text": "Built a full-stack booking platform where guests search listings and hosts manage them.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.booking.b2"
+      ],
+      "text": "Designed a REST API with JWT authentication and role-based access for guests, hosts and admins.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.recipes.b1"
+      ],
+      "text": "Built a recipe app with search, tags and JWT login.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.helpdesk.b1"
+      ],
+      "text": "Built an AI copilot for a fictional support team: it reads a ticket, looks up help articles through an MCP server, and drafts a cited reply that a person must approve.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.helpdesk.b2"
+      ],
+      "text": "Wrote a TypeScript MCP server with 4 read-only tools over PostgreSQL, covered by 43 Vitest tests.",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "education",
+    "items": [
+     {
+      "fact_ids": [
+       "edu.bootcamp"
+      ],
+      "text": "Full Stack Web Development Bootcamp, Codeyard Academy, 2022 to 2023",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "edu.degree"
+      ],
+      "text": "Degree in Biology, Coastal University, 2018 to 2021",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "additional",
+    "items": [
+     {
+      "fact_ids": [
+       "extra.languages"
+      ],
+      "text": "Languages: English, isiZulu",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   }
+  ]
+ },
+ "relevance_order": [
+  "job.lantern.b1",
+  "job.lantern.b4",
+  "proj.marks",
+  "proj.booking",
+  "job.lantern.b2",
+  "proj.recipes",
+  "proj.helpdesk",
+  "job.harbour.b2"
+ ],
+ "cover_note": "Hello, I would like to apply for the Junior Frontend Developer (React) role at Thistledown Learning. At Lantern Logistics I built a React dashboard that 40 dispatchers use daily, and I moved its data loading into one API call that cut the load time from 6 seconds to under 1 second. I have not run a formal accessibility audit yet, but HTML5 and CSS3 sit under everything I build, and I would like to learn it properly on your team.",
+ "best_projects": [
+  {
+   "fact_id": "proj.marks",
+   "why": "A React app with a review step, close to a learner dashboard.",
+   "pitch": "Report Helper turns a class's marks into draft report comments that the teacher reviews and approves, so the teacher stays in charge. I built it with React, Node.js and PostgreSQL. The part I'm proudest of is keeping learner names out of the AI request, with automated checks on exactly what is sent. It showed me that the useful part of an AI feature is often the checking around it, not the model call."
+  },
+  {
+   "fact_id": "proj.booking",
+   "why": "Shows a full React frontend talking to a REST API.",
+   "pitch": "Booking Platform was my bootcamp capstone: a full-stack app where guests search listings and hosts manage them. I built it with React, Node.js and MongoDB and designed the REST API myself, with JWT authentication and role-based access for guests, hosts and admins. Getting the roles right taught me to think about who may do what before writing any endpoint, and I still start a new API that way."
+  }
+ ],
+ "project_order": [
+  "proj.marks",
+  "proj.booking",
+  "proj.recipes",
+  "proj.helpdesk"
+ ],
+ "outreach": {
+  "contact_type": "Talent Partner",
+  "linkedin_search": "Naledi Sithole Thistledown Learning",
+  "note_draft": "Hi Naledi, I have applied for the Junior Frontend Developer (React) role. I built a React dashboard that 40 dispatchers use daily at Lantern Logistics. I would be glad to answer any questions about it."
+ }
+}

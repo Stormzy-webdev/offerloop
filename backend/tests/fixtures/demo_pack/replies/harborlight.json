@@ -1,0 +1,411 @@
+{
+ "job": {
+  "company": "Harborlight Systems",
+  "title": "Junior Software Engineer",
+  "location": "Cape Town",
+  "work_type": "hybrid",
+  "salary_text": "",
+  "date_posted_text": "Posted 3 days ago",
+  "closing_date_text": "",
+  "contact_person": "Priya Naidoo, Talent Lead",
+  "source": "linkedin"
+ },
+ "injection_flags": [],
+ "requirements": [
+  {
+   "id": "r1",
+   "text": "Build working demos and proof-of-concepts of new product ideas",
+   "category": "duty",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.helpdesk.b1",
+    "job.harbour.b2"
+   ],
+   "evidence_note": "An AI copilot demo and a Unity prototype.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r2",
+   "text": "Develop AI-powered support chatbots and integrations with large language models",
+   "category": "duty",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.helpdesk.b1",
+    "skill.ai"
+   ],
+   "evidence_note": "Help Desk Copilot reads a ticket and drafts a cited reply.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r3",
+   "text": "Connect to third-party APIs and webhooks",
+   "category": "duty",
+   "status": "partial",
+   "evidence_fact_ids": [
+    "proj.helpdesk.b2"
+   ],
+   "evidence_note": "MCP tools and the Claude API are shown; webhooks are not.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": "I have connected a TypeScript MCP server and the Claude API to a PostgreSQL database, and webhooks are the next thing I want to build."
+  },
+  {
+   "id": "r4",
+   "text": "Documentation",
+   "category": "duty",
+   "status": "missing",
+   "evidence_fact_ids": [],
+   "evidence_note": "No documentation in your facts.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r5",
+   "text": "Use AI-assisted development tools as part of your daily workflow",
+   "category": "duty",
+   "status": "met",
+   "evidence_fact_ids": [
+    "skill.tools",
+    "skill.ai"
+   ],
+   "evidence_note": "Claude Code is listed under Tools.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r6",
+   "text": "Solid JavaScript or TypeScript, and a backend language such as Node.js or Python",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "skill.frontend",
+    "skill.backend"
+   ],
+   "evidence_note": "TypeScript, Node.js and Python are all listed.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r7",
+   "text": "Experience building REST APIs",
+   "category": "must",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.booking.b2",
+    "job.lantern.b4"
+   ],
+   "evidence_note": "Designed a REST API with JWT and roles.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  },
+  {
+   "id": "r8",
+   "text": "Familiarity with cloud deployment",
+   "category": "must",
+   "status": "partial",
+   "evidence_fact_ids": [
+    "proj.helpdesk.b3"
+   ],
+   "evidence_note": "Deployed on Render with GitHub Actions CI.",
+   "dealbreaker": false,
+   "gap_type": "cv_hides_it",
+   "suggested_fix": "Say that Render is a cloud host.",
+   "honest_answer": ""
+  },
+  {
+   "id": "r9",
+   "text": "Computer science degree (or equivalent)",
+   "category": "must",
+   "status": "partial",
+   "evidence_fact_ids": [
+    "edu.bootcamp",
+    "job.lantern"
+   ],
+   "evidence_note": "A Biology degree and a bootcamp, with two years of work.",
+   "dealbreaker": false,
+   "gap_type": "real_gap",
+   "suggested_fix": "",
+   "honest_answer": "I have a Biology degree and a full stack bootcamp, and two years of professional experience."
+  },
+  {
+   "id": "r10",
+   "text": "Curious about AI and eager to learn",
+   "category": "nice",
+   "status": "met",
+   "evidence_fact_ids": [
+    "proj.helpdesk",
+    "proj.marks"
+   ],
+   "evidence_note": "Two AI projects.",
+   "dealbreaker": false,
+   "gap_type": "none",
+   "suggested_fix": "",
+   "honest_answer": ""
+  }
+ ],
+ "top_strength": "a working AI support copilot",
+ "top_gap": "no documentation shown",
+ "ask_user": [
+  {
+   "question": "Have you deployed a project to a cloud provider other than Render?",
+   "why": "The advert asks about cloud deployment."
+  }
+ ],
+ "tailored_cv": {
+  "headline": "Junior Software Engineer – TypeScript, Node.js and Python",
+  "headline_fact_ids": [
+   "skill.frontend",
+   "skill.backend"
+  ],
+  "sections": [
+   {
+    "name": "profile",
+    "items": [
+     {
+      "fact_ids": [
+       "profile",
+       "skill.frontend",
+       "skill.backend",
+       "skill.tools",
+       "edu.bootcamp",
+       "edu.degree",
+       "proj.helpdesk.b1"
+      ],
+      "text": "Developer who moved from museum AR work into software through a full stack bootcamp, with two years of professional experience, building AI support tools with TypeScript, Node.js and Python. Degree in Biology, with software skills built through the bootcamp and tested, deployed projects. Builds with Claude Code.",
+      "change_type": "reworded",
+      "reason": "Says what you bring to this role."
+     }
+    ]
+   },
+   {
+    "name": "skills",
+    "items": [
+     {
+      "fact_ids": [
+       "skill.frontend",
+       "skill.backend"
+      ],
+      "text": "Languages and frameworks: TypeScript, JavaScript (ES6+), Node.js, Express, Python, FastAPI, React",
+      "change_type": "reworded",
+      "reason": "Joins the languages the advert asks for."
+     },
+     {
+      "fact_ids": [
+       "skill.ai",
+       "skill.tools"
+      ],
+      "text": "AI: Claude API, Model Context Protocol (MCP), prompt design, Claude Code",
+      "change_type": "reworded",
+      "reason": "The advert asks about AI tools."
+     },
+     {
+      "fact_ids": [
+       "skill.tools"
+      ],
+      "text": "Tools: Git, GitHub Actions, Render",
+      "change_type": "shortened",
+      "reason": "Keeps the tools the advert mentions."
+     }
+    ]
+   },
+   {
+    "name": "experience",
+    "items": [
+     {
+      "fact_ids": [
+       "job.lantern.b1"
+      ],
+      "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b2"
+      ],
+      "text": "Wrote a FastAPI service with PostgreSQL that replaced a shared spreadsheet.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.lantern.b3"
+      ],
+      "text": "Led a team of 3 interns on a route-planning prototype.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.harbour.b1"
+      ],
+      "text": "Delivered AR training to 25 students and kept the headsets running.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "job.harbour.b2"
+      ],
+      "text": "Built a Unity prototype for a museum tour, with a 3D coin reward for completing each task.",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "projects",
+    "items": [
+     {
+      "fact_ids": [
+       "proj.helpdesk.b1"
+      ],
+      "text": "Built an AI copilot for a fictional support team: it reads a ticket, looks up help articles through an MCP server, and drafts a cited reply that a person must approve.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.helpdesk.b2"
+      ],
+      "text": "Wrote a TypeScript MCP server with 4 read-only tools over PostgreSQL, covered by 43 Vitest tests.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.helpdesk.b3"
+      ],
+      "text": "Logged cost and latency for every run and deployed the server on Render with GitHub Actions CI.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.marks.b1"
+      ],
+      "text": "Built a web app that turns a class's marks into draft report comments that the teacher reviews and approves.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.marks.b2"
+      ],
+      "text": "Kept learner names out of the AI request, with automated checks on exactly what is sent.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.booking.b1"
+      ],
+      "text": "Built a full-stack booking platform where guests search listings and hosts manage them.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.booking.b2"
+      ],
+      "text": "Designed a REST API with JWT authentication and role-based access for guests, hosts and admins.",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "proj.recipes.b1"
+      ],
+      "text": "Built a recipe app with search, tags and JWT login.",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "education",
+    "items": [
+     {
+      "fact_ids": [
+       "edu.bootcamp"
+      ],
+      "text": "Full Stack Web Development Bootcamp, Codeyard Academy, 2022 to 2023",
+      "change_type": "unchanged",
+      "reason": ""
+     },
+     {
+      "fact_ids": [
+       "edu.degree"
+      ],
+      "text": "Degree in Biology, Coastal University, 2018 to 2021",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   },
+   {
+    "name": "additional",
+    "items": [
+     {
+      "fact_ids": [
+       "extra.languages"
+      ],
+      "text": "Languages: English, isiZulu",
+      "change_type": "unchanged",
+      "reason": ""
+     }
+    ]
+   }
+  ]
+ },
+ "relevance_order": [
+  "proj.helpdesk.b1",
+  "proj.helpdesk.b2",
+  "proj.helpdesk.b3",
+  "proj.marks.b1",
+  "job.lantern.b2",
+  "proj.booking.b2",
+  "job.lantern.b1",
+  "proj.marks.b2",
+  "job.harbour.b2"
+ ],
+ "cover_note": "Hello, I would like to apply for the Junior Software Engineer role at Harborlight Systems. I built Help Desk Copilot, an AI support copilot that reads a ticket and drafts a cited reply for a person to approve, with a TypeScript MCP server and 43 Vitest tests. I have a Biology degree and a full stack bootcamp rather than a computer science degree, and two years of professional experience. I have not built webhooks yet.",
+ "best_projects": [
+  {
+   "fact_id": "proj.helpdesk",
+   "why": "An AI support copilot that a person has to approve, close to what this company builds.",
+   "pitch": "Help Desk Copilot is an AI copilot I built for a fictional support team. It reads a ticket, looks up help articles through an MCP server I wrote in TypeScript with 4 read-only tools over PostgreSQL, and drafts a cited reply that a person must approve. I covered the server with 43 Vitest tests, logged cost and latency for every run, and deployed it on Render with GitHub Actions CI. It taught me how to keep an AI feature honest and testable."
+  },
+  {
+   "fact_id": "proj.marks",
+   "why": "An AI feature with a person approving every output.",
+   "pitch": "Report Helper turns a class's marks into draft report comments that the teacher reviews and approves, so the teacher stays in charge. I built it with React, Node.js and PostgreSQL. The part I'm proudest of is keeping learner names out of the AI request, with automated checks on exactly what is sent. It showed me that the useful part of an AI feature is often the checking around it, not the model call."
+  }
+ ],
+ "project_order": [
+  "proj.helpdesk",
+  "proj.marks",
+  "proj.booking",
+  "proj.recipes"
+ ],
+ "outreach": {
+  "contact_type": "Talent Lead",
+  "linkedin_search": "Priya Naidoo Harborlight Systems",
+  "note_draft": "Hi Priya, I have applied for the Junior Software Engineer role. I built an AI support copilot with a TypeScript MCP server and 43 Vitest tests. I would be glad to show it."
+ }
+}

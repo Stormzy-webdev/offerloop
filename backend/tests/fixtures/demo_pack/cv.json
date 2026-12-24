@@ -1,0 +1,52 @@
+{
+  "_comment": "The hosted demo's Master CV, version 1. An invented person (Thandi Mokoena); every employer, school and project is made up. Later versions are added by build_demo_data.py through the real question flow.",
+  "contact": {
+    "name": "Thandi Mokoena",
+    "headline": "Junior Software Developer",
+    "email": "thandi@example.com",
+    "phone": "+27 00 000 0000",
+    "location": "Durban, South Africa",
+    "linkedin": "linkedin.com/in/example-thandi",
+    "github": "github.com/example-thandi",
+    "portfolio": "thandi.example.com"
+  },
+  "facts": [
+    {"key": "profile", "kind": "profile", "text": "Developer who moved from museum AR work into software through a full stack bootcamp, with two years of professional experience."},
+    {"key": "skill.frontend", "kind": "skill", "label": "Frontend", "items": ["JavaScript (ES6+)", "TypeScript", "React", "HTML5", "CSS3"]},
+    {"key": "skill.backend", "kind": "skill", "label": "Backend and APIs", "items": ["Node.js", "Express", "REST APIs", "Python", "FastAPI", "PostgreSQL", "Vitest"]},
+    {"key": "skill.ai", "kind": "skill", "label": "AI", "items": ["Claude API", "Model Context Protocol (MCP)", "prompt design", "LLM evals"]},
+    {"key": "skill.tools", "kind": "skill", "label": "Tools", "items": ["Git", "GitHub Actions", "Render", "Claude Code"]},
+
+    {"key": "job.lantern", "kind": "job", "title": "Junior Developer", "employer": "Lantern Logistics", "start": "Mar 2024", "end": "Present"},
+    {"key": "job.lantern.b1", "kind": "bullet", "parent": "job.lantern", "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries."},
+    {"key": "job.lantern.b2", "kind": "bullet", "parent": "job.lantern", "text": "Wrote a FastAPI service with PostgreSQL that replaced a shared spreadsheet."},
+    {"key": "job.lantern.b3", "kind": "bullet", "parent": "job.lantern", "text": "Led a team of 3 interns on a route-planning prototype."},
+    {"key": "job.lantern.b4", "kind": "bullet", "parent": "job.lantern", "text": "Moved the dashboard's data loading into one API call, cutting its load time from 6 seconds to under 1 second."},
+
+    {"key": "job.harbour", "kind": "job", "title": "AR Intern", "employer": "Harbour Museum", "start": "Apr 2023", "end": "Mar 2024"},
+    {"key": "job.harbour.b1", "kind": "bullet", "parent": "job.harbour", "text": "Delivered AR training to 25 students and kept the headsets running."},
+    {"key": "job.harbour.b2", "kind": "bullet", "parent": "job.harbour", "text": "Built a Unity prototype for a museum tour, with a 3D coin reward for completing each task."},
+
+    {"key": "proj.helpdesk", "kind": "project", "name": "Help Desk Copilot", "note": "Personal project", "stack": ["TypeScript", "Model Context Protocol (MCP)", "Python", "Claude", "PostgreSQL", "Vitest"], "link": "github.com/example-thandi/help-desk-copilot"},
+    {"key": "proj.helpdesk.b1", "kind": "bullet", "parent": "proj.helpdesk", "text": "Built an AI copilot for a fictional support team: it reads a ticket, looks up help articles through an MCP server, and drafts a cited reply that a person must approve."},
+    {"key": "proj.helpdesk.b2", "kind": "bullet", "parent": "proj.helpdesk", "text": "Wrote a TypeScript MCP server with 4 read-only tools over PostgreSQL, covered by 43 Vitest tests."},
+    {"key": "proj.helpdesk.b3", "kind": "bullet", "parent": "proj.helpdesk", "text": "Logged cost and latency for every run and deployed the server on Render with GitHub Actions CI."},
+
+    {"key": "proj.helpdesk.b4", "kind": "bullet", "parent": "proj.helpdesk", "text": "Built the whole project with Claude Code, from the MCP server to the CI setup."},
+
+    {"key": "proj.marks", "kind": "project", "name": "Report Helper", "note": "Personal project", "stack": ["React", "Node.js", "PostgreSQL"], "link": "github.com/example-thandi/report-helper"},
+    {"key": "proj.marks.b1", "kind": "bullet", "parent": "proj.marks", "text": "Built a web app that turns a class's marks into draft report comments that the teacher reviews and approves."},
+    {"key": "proj.marks.b2", "kind": "bullet", "parent": "proj.marks", "text": "Kept learner names out of the AI request, with automated checks on exactly what is sent."},
+
+    {"key": "proj.booking", "kind": "project", "name": "Booking Platform", "note": "Capstone", "stack": ["React", "Node.js", "MongoDB"], "link": "github.com/example-thandi/booking-platform"},
+    {"key": "proj.booking.b1", "kind": "bullet", "parent": "proj.booking", "text": "Built a full-stack booking platform where guests search listings and hosts manage them."},
+    {"key": "proj.booking.b2", "kind": "bullet", "parent": "proj.booking", "text": "Designed a REST API with JWT authentication and role-based access for guests, hosts and admins."},
+
+    {"key": "proj.recipes", "kind": "project", "name": "Recipe Box", "note": "Personal project", "stack": ["React", "Node.js", "MongoDB"], "link": "github.com/example-thandi/recipe-box"},
+    {"key": "proj.recipes.b1", "kind": "bullet", "parent": "proj.recipes", "text": "Built a recipe app with search, tags and JWT login."},
+
+    {"key": "edu.degree", "kind": "education", "title": "Degree in Biology", "institution": "Coastal University", "start": "2018", "end": "2021"},
+    {"key": "edu.bootcamp", "kind": "education", "title": "Full Stack Web Development Bootcamp", "institution": "Codeyard Academy", "start": "2022", "end": "2023", "text": "Project-based training in JavaScript, React, Node.js and REST APIs."},
+    {"key": "extra.languages", "kind": "extra", "label": "Languages", "text": "English, isiZulu"}
+  ]
+}

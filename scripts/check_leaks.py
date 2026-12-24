@@ -26,7 +26,8 @@ from pathlib import Path
 
 ZERO_SHA = "0" * 40
 BAD_SUFFIXES = (".db", ".sqlite", ".env", ".pdf")
-PDF_OK_PREFIX = "docs/"
+# Sample CV PDFs of the invented demo person are fine under these folders.
+PDF_OK_PREFIXES = ("docs/", "frontend/public/demo/pdf/")
 # Generated files full of package author emails, not mine.
 SKIP_CONTENT_SCAN = ("package-lock.json",)
 # Third-party files: licences name their authors.
@@ -63,7 +64,7 @@ def layer1(repo: Path) -> list[str]:
         low = f.lower()
         if low.startswith("private/"):
             problems.append(f"{f}: a file from private/ is tracked")
-        if low.endswith(BAD_SUFFIXES) and not (low.endswith(".pdf") and low.startswith(PDF_OK_PREFIX)):
+        if low.endswith(BAD_SUFFIXES) and not (low.endswith(".pdf") and low.startswith(PDF_OK_PREFIXES)):
             problems.append(f"{f}: this kind of file must not be tracked")
         if low.endswith(SKIP_CONTENT_SCAN) or low.startswith(SKIP_CONTENT_PREFIXES):
             continue
