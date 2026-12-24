@@ -66,7 +66,7 @@ class QueueItem(BaseModel):
 
 
 class LineAction(BaseModel):
-    action: Literal["accept", "reject", "edit", "override", "add_source"]
+    action: Literal["accept", "reject", "edit", "override", "add_source", "pin", "unpin"]
     text: str | None = None
 
 

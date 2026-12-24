@@ -28,7 +28,7 @@ from .domain.heading import owner_of
 from .domain.scoring import Chance, Score, contact_chance, verdict_sentence
 from .jobs import Duplicate, Job, find_duplicates, get_job, list_jobs
 from .questions import Question, open_questions
-from .tailoring import LeftOut, TailoredCV, latest_tailored_cv, left_out, refresh_checks, refresh_originals
+from .tailoring import LeftOut, TailoredCV, final_text, latest_tailored_cv, left_out, refresh_checks, refresh_originals
 from .tracking import closes_in_days, follow_up_due
 from .usage import local_now
 
@@ -172,6 +172,12 @@ def job_view(conn: sqlite3.Connection, job_id: int) -> JobView | None:
     if diff is not None and view.tailored is not None:
         used = {key for line in view.tailored.lines for key in line.fact_ids}
         view.cv_changes_touch_cv = diff.touches(used)
+    if view.tailored is not None and view.export is not None:
+        # Which CV line each bullet cut to fit two pages came from, so the screen can offer "Keep this".
+        shown = [(line.id, final_text(line)) for line in view.tailored.lines]
+        view.export.cut_line_ids = [
+            next((line_id for line_id, text in shown if text and (cut == text or cut in text)), None)
+            for cut in view.export.cut]
     if view.tailored is not None:
         view.checklist = build_checklist(view.tailored, facts, job.title or reply.job.title, job.raw_text,
                                          view.own_headline, view.export)

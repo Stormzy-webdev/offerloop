@@ -26,6 +26,8 @@ from ..tailoring import CVLine, TailoredCV, final_text
 class Bullet:
     text: str
     fact_key: str                                     # the fact this bullet stands for (used to cut to 2 pages)
+    pinned: bool = False                              # "Keep this": never cut to fit the page limit
+    line_id: str = ""                                 # the tailored line it came from
     children: list[Bullet] = field(default_factory=list)  # "◦" sub-bullets
 
 
@@ -128,10 +130,10 @@ def _education_entry(fact: Fact) -> Entry:
 
 
 def _add_bullet(entry: Entry, text: str, bullet: Fact | None, owner: Fact, facts: dict[str, Fact],
-                cited: tuple[str, ...] = ()) -> None:
+                cited: tuple[str, ...] = (), pinned: bool = False, line_id: str = "") -> None:
     """Add a line's text to its entry as a plain bullet. One idea per bullet: tailored CVs never
     nest sub-bullets (a sub-point is written as a standalone bullet that says what it's about)."""
-    entry.bullets.append(Bullet(text=text, fact_key=bullet.key if bullet else owner.key))
+    entry.bullets.append(Bullet(text=text, fact_key=bullet.key if bullet else owner.key, pinned=pinned, line_id=line_id))
 
 def _is_only_heading(text: str, owner: Fact) -> bool:
     """True when a line says nothing beyond its job's or project's own name, title or employer."""
@@ -173,7 +175,7 @@ def from_tailored(cv: TailoredCV, facts: FactSet, contact: Contact) -> CVDocumen
             if bullet is None and _is_only_heading(body, owner):
                 continue  # a line that is nothing but the heading
             entry = jobs.setdefault(owner.key, _job_entry(owner))
-            _add_bullet(entry, body, bullet, owner, by_key, tuple(line.fact_ids))
+            _add_bullet(entry, body, bullet, owner, by_key, tuple(line.fact_ids), line.pinned, line.id)
         elif line.section == "projects":
             owner = _owner(line, by_key, ("project",))
             if owner is None:
@@ -185,7 +187,7 @@ def from_tailored(cv: TailoredCV, facts: FactSet, contact: Contact) -> CVDocumen
             # A line that cites the project itself (not one of its bullets) is still real content:
             # it becomes a bullet of the project, instead of leaving a heading with nothing under it.
             entry = projects.setdefault(owner.key, _project_entry(owner))
-            _add_bullet(entry, body, bullet, owner, by_key, tuple(line.fact_ids))
+            _add_bullet(entry, body, bullet, owner, by_key, tuple(line.fact_ids), line.pinned, line.id)
         elif line.section == "education":
             owner = _owner(line, by_key, ("education",))
             if owner is not None:

@@ -15,6 +15,7 @@ import base64
 import html
 import io
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
@@ -119,6 +120,9 @@ class TrimRules:
     never_trim: tuple[str, ...] = ()     # entry keys whose bullets are never cut
     trim_first: tuple[str, ...] = ()     # entry keys whose bullets go first
     build_starts: tuple[str, ...] = ()   # words that mark a coding bullet: a role's are never cut
+    # Says whether a bullet's text shares a skill or topic with the advert (domain/advert_match.py).
+    # Bullets that do are cut after the ones that don't.
+    matches: Callable[[str], bool] | None = None
 
 
 def _shows_build(text: str, starts: tuple[str, ...]) -> bool:
@@ -132,8 +136,10 @@ def _least_relevant(doc: CVDocument, relevance: list[str], rules: TrimRules = Tr
 
     Never cut: the last bullet of any job or project (no empty headings), bullets of projects
     in never_trim, or a job's coding bullets (every role must show something you built).
-    Cut first: bullets of projects in trim_first. Then the least relevant by Claude's order;
-    unranked bullets go first, from the bottom.
+    Never cut a bullet you pinned (not even as a last resort).
+    Cut first: bullets that share nothing with the advert (see TrimRules.matches), and within those
+    the projects in trim_first. Then the least relevant by Claude's order; unranked bullets go first,
+    from the bottom.
 
     relax_never_trim: last resort, used only when nothing else can be cut and the CV is still
     over the page limit. A 3-page CV is worse than a never-trim project losing a bullet, so
@@ -144,6 +150,8 @@ def _least_relevant(doc: CVDocument, relevance: list[str], rules: TrimRules = Tr
     for entry, holder, bullet in _cuttable(doc):
         if holder is entry.bullets and len(entry.bullets) == 1:
             continue
+        if bullet.pinned:
+            continue
         if entry.key in rules.never_trim and not relax_never_trim:
             continue
         if entry in doc.experience and _shows_build(bullet.text, rules.build_starts):
@@ -152,7 +160,8 @@ def _least_relevant(doc: CVDocument, relevance: list[str], rules: TrimRules = Tr
     if not candidates:
         return None
     position = {id(c[2]): i for i, c in enumerate(candidates)}
-    return max(candidates, key=lambda c: (c[0].key in rules.trim_first,
+    matches = rules.matches or (lambda _text: False)
+    return max(candidates, key=lambda c: (not matches(c[2].text), c[0].key in rules.trim_first,
                                           rank.get(c[2].fact_key, len(rank) + 1), position[id(c[2])]))
 
 

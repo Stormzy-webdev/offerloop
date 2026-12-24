@@ -24,3 +24,18 @@ verb_starts = ["built", "build", "develop", "coded", "code ", "coding", "impleme
 advert_words = ["ai-assisted", "ai assisted", "copilot", "cursor", "claude", "ai coding", "ai tools",
                 "llm", "generative ai", "agentic"]
 cv_phrase = "claude code"
+
+# Used only to decide which bullets to cut last when the CV is over two pages: a bullet that shares a topic
+# or a known skill with what the advert asks for is kept longer. It never changes what a line may say.
+# topic = phrases (lowercase). A topic counts for the advert if any phrase is in a requirement or duty,
+# and for a bullet if any phrase is in its text.
+[trim.topics]
+testing = ["unit test", "automated test", "integration test", "test suite", "tests", "testing", "pytest", "vitest", "jest", "tdd"]
+documentation = ["documentation", "readme", "documented", "technical writing"]
+agile = ["agile", "scrum", "kanban", "sprint"]
+teamwork = ["team of", "led a team", "mentor", "cross-functional", "stakeholder", "collaborat"]
+support = ["troubleshoot", "debug", "support", "maintenance", "maintain"]
+demos = ["demo", "presented", "present to", "client-facing", "walkthrough"]
+security = ["authentication", "authorisation", "authorization", "jwt", "role-based", "encryption", "security"]
+deployment = ["deploy", "ci/cd", "github actions", "pipeline", "docker", "release"]
+data = ["sql", "database", "postgres", "schema", "query", "queries", "data model"]

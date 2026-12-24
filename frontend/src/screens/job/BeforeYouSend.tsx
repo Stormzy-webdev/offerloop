@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { api, type CheckItem, type Job, type TailoredCV } from "../../api/client";
+import { api, type CheckItem, type Export, type Job, type TailoredCV } from "../../api/client";
 
 const SEVERITY_NAMES: Record<CheckItem["severity"], string> = {
   fix: "Fix",
@@ -46,10 +46,11 @@ function showOnPage(elementId: string) {
  * away. Each failing item has a button that does the fix (or shows you the line). Nothing here blocks
  * Make PDF or Mark applied; it only tells you what is left.
  */
-export function BeforeYouSend({ checklist, job, tailored, onChanged, onClose }: {
+export function BeforeYouSend({ checklist, job, tailored, exported, onChanged, onClose }: {
   checklist: CheckItem[];
   job: Job;
   tailored: TailoredCV;
+  exported: Export | null;
   onChanged: () => Promise<void>;
   onClose: () => void;
 }) {
@@ -77,6 +78,14 @@ export function BeforeYouSend({ checklist, job, tailored, onChanged, onClose }: 
     else if (kind === "add_back" && first) await api.addLine(tailored.id, first);
     else if (kind === "add_source" && first && second) await api.lineAction(tailored.id, first, "add_source", second);
     else if (kind === "fit_one_page") await api.makePdf(job.id, 1);
+    await onChanged();
+  }
+
+  // Bullets the last PDF left out to fit two pages. "Keep this" pins one and makes the PDF again.
+  const cuts = (exported?.cut ?? []).map((text, index) => ({ text, lineId: exported?.cut_line_ids?.[index] ?? null }));
+  async function keep(lineId: string) {
+    await api.lineAction(tailored.id, lineId, "pin");
+    await api.makePdf(job.id);
     await onChanged();
   }
 
@@ -113,6 +122,21 @@ export function BeforeYouSend({ checklist, job, tailored, onChanged, onClose }: 
         );
       })}
       {checklist.every((item) => item.passed) && <p className="positive-text">Everything checks out.</p>}
+      {cuts.length > 0 && (
+        <div className="checklist-group">
+          <h4 className="checklist-severity tip">
+            Cut to fit two pages <span className="muted small">Bullets that share nothing with the advert go first</span>
+          </h4>
+          <ul className="cut-list">
+            {cuts.map((cut) => (
+              <li key={cut.text} className="checklist-item tip">
+                <span className="small">{cut.text}</span>
+                {cut.lineId && <button onClick={() => void keep(cut.lineId!)}>Keep this</button>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {passed.length > 0 && (
         <details className="checklist-passed">
           <summary>{passed.length} passed</summary>

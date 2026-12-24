@@ -29,6 +29,8 @@ from .events import record_event
 from .jobs import Job, get_job
 from .paths import DataPaths
 from .domain.title_clean import clean_title
+from .domain.advert_match import advert_matcher
+from .domain.factcheck import build_vocabulary
 from .pdf.document import from_tailored
 from .pdf.readability import Readability, check, last_page_fill
 from .config import personal_rules, tailoring_rules
@@ -51,6 +53,7 @@ class Export(BaseModel):
     file: str                 # file name inside the exports folder
     pages: int
     cut: list[str]            # lines left out to fit two pages
+    cut_line_ids: list[str | None] = []   # the CV line each cut text came from (filled in when a job is shown), for "Keep this"
     readability: Readability
     created_at: str
     last_page_fill: float = 1.0   # how far down the last page the text reaches (0 empty, 1 full)
@@ -101,10 +104,19 @@ def export_pdf(conn: sqlite3.Connection, job_id: int, paths: DataPaths, max_page
     contact = contact.model_copy(update={"headline": final_headline(cv, contact.headline)})
     doc = from_tailored(cv, FactSet(facts=version.facts if version else []), contact)
     mine = personal_rules(paths.root)
+    facts = FactSet(facts=version.facts if version else [])
+    # Bullets that share a skill or topic with the advert's requirements and duties are cut last.
+    asks = [r.text for r in analysis.reply.requirements if r.category != "location_eligibility"]
     trim = TrimRules(never_trim=tuple(mine.never_trim), trim_first=tuple(mine.trim_first),
-                     build_starts=tuple(tailoring_rules().built["verb_starts"]))
+                     build_starts=tuple(tailoring_rules().built["verb_starts"]),
+                     matches=advert_matcher(asks, build_vocabulary(facts.approved())))
     rendered = render(doc, analysis.reply.relevance_order, max_pages=max_pages, rules=trim)
     readability = check(rendered.pdf, doc, max_pages=max_pages)
+    # Pinned bullets are never cut, so too many of them can leave the CV over the limit: say so.
+    if rendered.pages > max_pages and any(b.pinned for e in doc.experience + doc.projects for b in e.bullets):
+        readability = Readability(ok=False, problems=[
+            *readability.problems,
+            f"The bullets you kept make this CV {rendered.pages} pages. Unpin one to get it to {max_pages}."])
 
     paths.exports.mkdir(parents=True, exist_ok=True)
     name = file_name(contact.name, job.title)

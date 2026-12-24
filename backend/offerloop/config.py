@@ -86,6 +86,7 @@ class TailoringRules(BaseModel):
     junior: dict
     built: dict
     ai_dev: dict
+    trim: dict = {}      # {"topics": {name: [phrases]}}: see "Used only to decide which bullets to cut last"
 
 
 @cache

@@ -87,7 +87,7 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
             </a>
             <span className="muted small">
               {exported.pages} {exported.pages === 1 ? "page" : "pages"} · made {shortDate(exported.created_at)}
-              {exported.cut.length > 0 && <> · <span title={exported.cut.join("\n")}>{exported.cut.length} cut to fit</span></>}
+              {exported.cut.length > 0 && <> · <button className="linklike" title="See what was left out" onClick={() => setListOpen(true)}>{exported.cut.length} cut to fit</button></>}
             </span>
           </>
         ) : toReview.length > 0 ? (
@@ -151,7 +151,7 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
         )}
       </div>
       {listOpen && (
-        <BeforeYouSend checklist={checklist} job={job} tailored={tailored} onChanged={onChanged} onClose={() => setListOpen(false)} />
+        <BeforeYouSend checklist={checklist} job={job} tailored={tailored} exported={exported} onChanged={onChanged} onClose={() => setListOpen(false)} />
       )}
       {preview && exported && <PdfPreview file={exported.file} onClose={() => setPreview(false)} />}
     </div>

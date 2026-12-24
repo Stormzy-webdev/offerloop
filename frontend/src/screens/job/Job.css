@@ -585,6 +585,31 @@ kbd {
 .sheet-row {
   position: relative;
 }
+/* "Keep this" pin: in the left margin of a bullet, shown on hover or focus (always when pinned). */
+.pin-toggle {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  min-height: 22px;
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs, 0.75rem);
+  opacity: 0;
+  z-index: 1;
+}
+.sheet-row:hover .pin-toggle,
+.pin-toggle:focus-visible,
+.pin-toggle.pinned {
+  opacity: 1;
+}
+.pin-toggle.pinned {
+  color: var(--accent);
+}
+.cut-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
 
 /* The paper CV page keeps its own sizes and tiny mark radii: they match the PDF, not the app scale. */
 .paper {
@@ -1191,4 +1216,15 @@ kbd {
   display: flex;
   gap: var(--space-2);
   justify-content: flex-end;
+}
+/* A button that reads as a small underlined link, for "N cut to fit". */
+.linklike {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }

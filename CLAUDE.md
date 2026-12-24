@@ -50,7 +50,8 @@ Structure
 - Bullets never repeat the role, project name, dates or stack (the template prints them).
 - No nested sub-bullets. One idea per bullet.
 - Skills: the advert's keywords first, the rest cut, at most 4 lines.
-- At most 2 pages. To fit, code trims the user's trim-first projects first and never the never-trim ones.
+- At most 2 pages. To fit, code cuts bullets that share no skill or topic with the advert first (then the user's
+  trim-first projects), and never the never-trim ones or a bullet the user pinned with "Keep this".
 
 Checks (`domain/cvrules.py`)
 - After Claude replies, code repairs what it can for free (a missing role or project, an empty heading, a role's coding

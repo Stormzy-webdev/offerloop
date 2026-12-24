@@ -33,7 +33,7 @@ from .domain.heading import owner_of, strip_heading
 from .events import record_event
 
 LineState = Literal["proposed", "accepted", "rejected", "edited"]
-Action = Literal["accept", "reject", "edit", "override", "add_source"]
+Action = Literal["accept", "reject", "edit", "override", "add_source", "pin", "unpin"]
 
 
 class CVLine(BaseModel):
@@ -48,6 +48,8 @@ class CVLine(BaseModel):
     state: LineState
     check: LineCheck
     override_at: str | None = None
+    # "Keep this": the bullet is never cut to fit two pages (see pdf/render.py). Stored in lines_json, so no migration.
+    pinned: bool = False
 
     @property
     def blocked(self) -> bool:
@@ -238,6 +240,11 @@ def apply_action(conn: sqlite3.Connection, cv: TailoredCV, line_id: str, action:
     if line is None:
         raise LineError("Line not found.")
     checker = FactChecker(facts)
+
+    if action in ("pin", "unpin"):
+        line.pinned = action == "pin"
+        _save(conn, cv)
+        return cv
 
     if action == "accept":
         if line.state == "rejected":  # accepting again after a reject brings Claude's text back

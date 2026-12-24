@@ -302,6 +302,7 @@ function Line({ line, focused, onAct }: {
     return (
       <div className="sheet-row">
         <p className="paper" id={`line-${line.id}`}>{line.text}</p>
+        <PinButton line={line} onAct={onAct} />
       </div>
     );
   }
@@ -348,6 +349,7 @@ function Line({ line, focused, onAct }: {
       >
         {page}
       </div>
+      <PinButton line={line} onAct={onAct} />
       <aside className={`note ${open ? "open" : ""} ${blocked ? "blocked" : ""} ${focused ? "focused" : ""}`}>
         <span className={`note-state state-${line.state}`}>
           {blocked ? "Blocked by the fact check" : STATE_TEXT[line.state]}
@@ -390,6 +392,25 @@ function Line({ line, focused, onAct }: {
   );
 }
 
+
+/**
+ * "Keep this": a bullet with a pin is never cut when the CV is trimmed to two pages. Only job and project
+ * bullets can be cut, so only they get one. It sits in the margin and shows on hover or focus.
+ */
+function PinButton({ line, onAct }: { line: CVLine; onAct: (action: LineAction) => Promise<void> }) {
+  if (line.section !== "experience" && line.section !== "projects") return null;
+  const pinned = Boolean(line.pinned);
+  return (
+    <button
+      className={`pin-toggle quiet ${pinned ? "pinned" : ""}`}
+      aria-pressed={pinned}
+      title={pinned ? "This bullet is always kept when the CV is trimmed to two pages. Click to unpin." : "Keep this bullet when the CV is trimmed to two pages"}
+      onClick={() => void onAct(pinned ? "unpin" : "pin")}
+    >
+      {pinned ? "Kept" : "Keep"}
+    </button>
+  );
+}
 
 /** A bullet you added back yourself: your facts' own words, so there is nothing to review. */
 function AddedLine({ line, onRemove }: { line: CVLine; onRemove: () => void }) {

@@ -336,6 +336,7 @@ export interface CVLine {
   state: LineState;
   check: LineCheck;
   override_at: string | null;
+  pinned?: boolean; // "Keep this": never cut to fit two pages
 }
 
 export interface TailoredCV {
@@ -378,6 +379,7 @@ export interface Export {
   file: string;
   pages: number;
   cut: string[];
+  cut_line_ids?: (string | null)[]; // the CV line each cut text came from, in the same order as `cut`
   readability: Readability;
   created_at: string;
   last_page_fill: number; // how far down the last page the text reaches (0 empty, 1 full)
@@ -539,7 +541,7 @@ export interface JobView {
   export: Export | null;
 }
 
-export type LineAction = "accept" | "reject" | "edit" | "override" | "add_source";
+export type LineAction = "accept" | "reject" | "edit" | "override" | "add_source" | "pin" | "unpin";
 
 /** A line is blocked when its fact check failed and nobody overrode it. */
 export function isBlocked(line: CVLine): boolean {
