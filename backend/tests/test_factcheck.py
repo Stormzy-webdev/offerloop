@@ -113,6 +113,12 @@ def test_three_d_and_html5_are_not_numbers():
     assert find_numbers("over 300,000 visitors, 4.62 out of 5") == {"300000", "4.62", "5"}
 
 
+def test_number_words_inside_product_names_are_not_numbers():
+    assert find_numbers("3D: Three.js / React Three Fiber, Blender") == set()
+    # A real count still is, also at the start of a sentence.
+    assert find_numbers("Worked at Lantern Logistics. Three years of React, with two teams") == {"3", "2"}
+
+
 def test_banned_words_flag_but_do_not_block(checker):
     result = checker.check("Spearheaded a React dashboard used by 40 dispatchers", ["job.lantern.b1"])
     assert result.ok

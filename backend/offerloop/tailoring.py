@@ -86,6 +86,20 @@ def original_wording(fact_ids: list[str], facts: dict[str, Fact]) -> str:
     return " ".join(texts)
 
 
+def original_profile(fact_ids: list[str], facts: dict[str, Fact]) -> str:
+    """The fallback for the profile: your own profile fact, if the line cites it.
+
+    A profile often cites many facts (jobs, skills, education). Joining all their texts, as
+    original_wording does for a bullet, gives a wall of text that no CV should print. So a
+    rejected or blocked profile falls back to the profile you wrote in the Master CV.
+    """
+    for key in fact_ids:
+        fact = facts.get(key)
+        if fact is not None and fact.kind == "profile" and fact.text:
+            return fact.text
+    return original_wording(fact_ids, facts)
+
+
 def build_lines(reply: AnalysisReply, facts: FactSet) -> tuple[list[CVLine], LineCheck]:
     checker = FactChecker(facts)
     by_key = facts.approved().by_key()
@@ -95,7 +109,10 @@ def build_lines(reply: AnalysisReply, facts: FactSet) -> tuple[list[CVLine], Lin
             if section.name in ("experience", "projects"):
                 # The CV prints the job or project heading above its bullets; drop it if Claude repeated it.
                 item = item.model_copy(update={"text": strip_heading(item.text, owner_of(item.fact_ids, by_key))})
-            original = original_wording(item.fact_ids, by_key)
+            if section.name == "profile":
+                original = original_profile(item.fact_ids, by_key)
+            else:
+                original = original_wording(item.fact_ids, by_key)
             unchanged = item.change_type == "unchanged" or item.text.strip() == original.strip()
             lines.append(
                 CVLine(

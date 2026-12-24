@@ -211,9 +211,22 @@ def _pronoun_one(text: str, match: re.Match[str]) -> bool:
     return bool(_ONE_BEFORE.search(text[: match.start()]) or _ONE_AFTER.match(text[match.end():]))
 
 
+# A number word inside a product name isn't a count: "Three.js", "React Three Fiber".
+_NAME_BEFORE = re.compile(r"\b[A-Z][\w#+]*\s+$")
+
+
+def _in_a_name(text: str, match: re.Match[str]) -> bool:
+    if re.match(r"\.[A-Za-z]", text[match.end():]):
+        return True   # "Three.js"
+    # A capitalised number word right after another capitalised word, mid-sentence: "React Three Fiber".
+    # "...Hub. Three years" doesn't count, because the word before ends the sentence.
+    return match.group(1)[0].isupper() and bool(_NAME_BEFORE.search(text[: match.start()]))
+
+
 def find_numbers(text: str) -> set[str]:
     numbers = {m.group(1).replace(",", "") for m in _NUMBER.finditer(text)}
-    numbers |= {_NUMBER_WORDS[m.group(1).lower()] for m in _NUMBER_WORD.finditer(text) if not _pronoun_one(text, m)}
+    numbers |= {_NUMBER_WORDS[m.group(1).lower()] for m in _NUMBER_WORD.finditer(text)
+                if not _pronoun_one(text, m) and not _in_a_name(text, m)}
     return numbers
 
 

@@ -18,7 +18,7 @@ from offerloop.cv.facts import Fact, FactSet
 from offerloop.domain.cvrules import Item, check_cv, check_reply, repair_reply
 from offerloop.pdf.document import from_tailored
 from offerloop.pdf.render import TrimRules, _least_relevant
-from offerloop.tailoring import TailoredCV
+from offerloop.tailoring import TailoredCV, build_lines, final_text
 from test_analysis_flow import make_client, new_job, wait_for  # noqa: F401  (make_client is a fixture)
 from test_schema import valid_reply
 
@@ -271,6 +271,20 @@ def test_code_repairs_missing_projects_and_the_coding_bullet_without_asking_clau
     assert any("Booking Platform" in n for n in notes) and any("AR Intern" in n for n in notes)
     problems = " | ".join(check_reply(repaired, FACTS, TITLE))
     assert "Missing from the CV" not in problems and "no bullets" not in problems
+
+
+def test_a_blocked_profile_falls_back_to_the_profile_fact_not_every_fact_it_cites():
+    """The profile cites 7 facts. If it's blocked, the CV must print the Master CV profile, not all 7 joined."""
+    sections = [(name, [dict(i) for i in items]) for name, items in GOOD_SECTIONS]
+    sections[0][1][0]["text"] += " Knows Kubernetes."   # a claim no fact backs, so the line is blocked
+    lines, _ = build_lines(AnalysisReply.model_validate(make_reply(GOOD_HEADLINE, sections)), FACTS)
+    profile = next(ln for ln in lines if ln.section == "profile")
+    assert profile.blocked
+    assert profile.original_text == fact_text("profile")
+    assert final_text(profile) == fact_text("profile")
+    # Bullets keep the old fallback: the cited facts' own words.
+    bullet = next(ln for ln in lines if ln.fact_ids == ["job.lantern.b2", "skill.backend"])
+    assert bullet.original_text.startswith(fact_text("job.lantern.b2"))
 
 
 # ---- Trimming to two pages, and the prompt ---------------------------------------------------------
