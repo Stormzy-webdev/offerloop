@@ -98,9 +98,9 @@ def original_profile(fact_ids: list[str], facts: dict[str, Fact]) -> str:
     original_wording does for a bullet, gives a wall of text that no CV should print. So a
     rejected or blocked profile falls back to the profile you wrote in the Master CV.
     """
-    for key in fact_ids:
-        fact = facts.get(key)
-        if fact is not None and fact.kind == "profile" and fact.text:
+    # Cited or not: a profile that forgot to cite it still falls back to your own profile.
+    for fact in sorted(facts.values(), key=lambda f: f.key not in fact_ids):
+        if fact.kind == "profile" and fact.text:
             return fact.text
     return original_wording(fact_ids, facts)
 
