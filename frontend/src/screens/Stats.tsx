@@ -50,8 +50,7 @@ export function Stats() {
           <>
             <p className="stuck-title">Too early to judge</p>
             <p>
-              An application counts once it has an answer, or {stats.thresholds.silence_days} days of silence. This check says
-              nothing until {stats.known_outcomes + stats.outcomes_needed} have.
+              Needs {stats.known_outcomes + stats.outcomes_needed} applications with an answer or {stats.thresholds.silence_days} days of silence.
             </p>
             <div className="progress-line">
               <span className="num">{stats.known_outcomes} of {stats.known_outcomes + stats.outcomes_needed}</span>
@@ -104,8 +103,7 @@ export function Stats() {
           </p>
         )}
         <p className="muted small">
-          Your own time, from pasting the advert to Mark applied. Claude's working time and gaps over {stats.thresholds["idle_gap_minutes"] ?? 10} minutes
-          (you were away) are left out.
+          Paste to Mark applied. Claude's time and breaks over {stats.thresholds["idle_gap_minutes"] ?? 10} minutes are left out.
         </p>
       </section>
 

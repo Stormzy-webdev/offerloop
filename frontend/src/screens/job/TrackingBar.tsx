@@ -66,11 +66,6 @@ export function TrackingBar({ job, onChanged }: { job: Job; onChanged: () => Pro
           ))}
         </select>
       </label>
-      {job.status === "applied" && (
-        <button className="quiet" disabled={busy} onClick={() => run(() => api.undoApplied(job.id))} title="Undo Mark applied">
-          Undo
-        </button>
-      )}
       {followUpDue && (
         <span className="tracking-due">
           <strong>Follow-up due.</strong>
@@ -82,10 +77,23 @@ export function TrackingBar({ job, onChanged }: { job: Job; onChanged: () => Pro
             {copied ? "Message copied" : "Copy message"}
           </button>
           <button className="primary" disabled={busy} onClick={() => run(() => api.followUp(job.id, "done"))}>Mark done</button>
-          <button className="quiet" disabled={busy} onClick={() => run(() => api.followUp(job.id, "snooze"))} title="Ask again in 3 days">
-            Remind me in 3 days
-          </button>
         </span>
+      )}
+      {/* The rarely used actions live under the three dots, so the bar has one main action. */}
+      {job.status === "applied" && (
+        <details className="tracking-more">
+          <summary aria-label="More" title="More">···</summary>
+          <div className="tracking-more-list">
+            <button className="quiet" disabled={busy} onClick={() => run(() => api.undoApplied(job.id))} title="Undo Mark applied">
+              Undo applied
+            </button>
+            {followUpDue && (
+              <button className="quiet" disabled={busy} onClick={() => run(() => api.followUp(job.id, "snooze"))}>
+                Remind me in 3 days
+              </button>
+            )}
+          </div>
+        </details>
       )}
       {error && <span className="error-text" role="alert">{error}</span>}
     </div>

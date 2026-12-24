@@ -190,9 +190,9 @@ function Card({ item, onDragStart, onDragEnd, onStatus }: { item: JobListItem; o
         )}
         <span className="rail-text">
           <span className="rail-title">{title}</span>
-          <span className="rail-meta">
-            {job.company || "Company not read yet"}
-            {days !== null && ` · ${days === 0 ? "today" : `${days}d ago`}`}
+          <span className="rail-meta card-meta">
+            <span className="card-company">{job.company || "Company not read yet"}</span>
+            {days !== null && <span className="card-age">{days === 0 ? "today" : `${days}d`}</span>}
           </span>
         </span>
       </NavLink>

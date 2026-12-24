@@ -42,6 +42,7 @@ export function Jobs() {
   const [jobs, setJobs] = useState<JobListItem[]>([]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [jobsLoaded, setJobsLoaded] = useState(false); // Home waits for this, so its cards don't jump in one by one
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
   const [railOpen, setRailOpen] = useState(false); // only matters below 900px, where the rail is a drawer
@@ -49,7 +50,7 @@ export function Jobs() {
 
   // Reload the rail. Called on start, after a paste, and whenever the open job changes.
   const refresh = useCallback(() => {
-    api.listJobs().then(setJobs).catch(() => setNotice("Couldn't load your jobs. Is the backend running?"));
+    api.listJobs().then((list) => { setJobs(list); setJobsLoaded(true); }).catch(() => setNotice("Couldn't load your jobs. Is the backend running?"));
     api.getQueue().then(setQueue).catch(() => undefined);
     api.getSummary().then(setSummary).catch(() => undefined);
     announceChange(); // the top bar's weekly count and usage
@@ -185,7 +186,7 @@ export function Jobs() {
           Jobs <span className="num muted">{jobs.length}</span>
         </button>
         {jobId === null ? (
-          <Home summary={summary} jobs={jobs} onSave={saveAdvert} onChanged={refresh} />
+          <Home summary={summary} jobs={jobs} loaded={jobsLoaded && summary !== null} onSave={saveAdvert} onChanged={refresh} />
         ) : (
           <JobScreen key={jobId} jobId={jobId} queue={queue} onChanged={refresh} />
         )}

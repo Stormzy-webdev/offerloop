@@ -167,3 +167,21 @@
   background: var(--surface-raised);
   box-shadow: var(--shadow);
 }
+/* Company and age stay on one line: the company shortens with "…", the age never wraps. */
+.card-meta {
+  display: flex;
+  gap: var(--space-1);
+}
+.card-meta .card-company {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-meta .card-age {
+  flex: none;
+  white-space: nowrap;
+}
+.card-meta .card-age::before {
+  content: "· ";
+}

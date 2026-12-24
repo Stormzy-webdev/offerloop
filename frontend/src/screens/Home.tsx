@@ -19,9 +19,10 @@ function greeting(hour: number): string {
  * What you see when no job is open: a greeting, the paste box, a quiet strip of
  * numbers, then follow-ups that are due and the best jobs still to do.
  */
-export function Home({ summary, jobs, onSave, onChanged }: {
+export function Home({ summary, jobs, loaded, onSave, onChanged }: {
   summary: Summary | null;
   jobs: JobListItem[];
+  loaded: boolean;   // false until the numbers and the job list are both here
   onSave: (text: string) => Promise<void>;
   onChanged: () => void;
 }) {
@@ -49,9 +50,11 @@ export function Home({ summary, jobs, onSave, onChanged }: {
 
       <NewJob onSave={onSave} />
 
-      {summary && <Stats summary={summary} />}
+      {/* Hold the space until everything has loaded, so nothing jumps down the page as it arrives. */}
+      {!loaded && <div className="home-pending" aria-hidden="true" />}
+      {loaded && summary && <Stats summary={summary} />}
 
-      {closing.length > 0 && (
+      {loaded && closing.length > 0 && (
         <section className="card" aria-labelledby="closing-heading">
           <h2 id="closing-heading">Closing soon</h2>
           <ul className="home-rows">
@@ -71,7 +74,7 @@ export function Home({ summary, jobs, onSave, onChanged }: {
         </section>
       )}
 
-      <div className="home-lists">
+      {loaded && <div className="home-lists">
         {summary && <FollowUps summary={summary} onChanged={onChanged} />}
         <section className="card" aria-labelledby="best-heading">
           <h2 id="best-heading">Best matches to do</h2>
@@ -92,9 +95,9 @@ export function Home({ summary, jobs, onSave, onChanged }: {
             </ul>
           )}
         </section>
-      </div>
+      </div>}
 
-      <SkillGaps />
+      {loaded && <SkillGaps />}
     </div>
   );
 }
@@ -111,8 +114,7 @@ function SkillGaps() {
   if (gaps.length === 0) return null;
   return (
     <section className="card" aria-labelledby="gaps-heading">
-      <h2 id="gaps-heading">Asked for, not on your CV</h2>
-      <p className="muted small">Across your analysed jobs. If you do have one, answer its question on a job to add it.</p>
+      <h2 id="gaps-heading" title="Across your analysed jobs. If you do have one, answer its question on a job to add it.">Asked for, not on your CV</h2>
       <ul className="gap-list">
         {gaps.map((gap) => (
           <li key={gap.name}>
@@ -145,7 +147,7 @@ function NewJob({ onSave }: { onSave: (text: string) => Promise<void> }) {
       <div className="paste-intro">
         <h2 id="paste-heading">Paste a job advert</h2>
         <p className="muted small">
-          Press Ctrl+V anywhere. It's saved straight away, and Claude only runs when you click Analyse.
+          Ctrl+V anywhere. Claude only runs when you click Analyse.
         </p>
       </div>
       <label className="paste-box">
@@ -215,12 +217,11 @@ function FollowUps({ summary, onChanged }: { summary: Summary; onChanged: () => 
 
   return (
     <section className="card" aria-labelledby="followups-heading">
-      <h2 id="followups-heading">Follow up today</h2>
+      <h2 id="followups-heading" title="A short check-in a week after applying. Send it yourself, then tick it off.">Follow up today</h2>
       {summary.follow_ups.length === 0 ? (
         <p className="muted small home-empty">Nothing to follow up today.</p>
       ) : (
         <>
-          <p className="muted small">A short check-in a week after applying. Send it yourself, then tick it off.</p>
           <ul className="home-rows">
             {summary.follow_ups.map((f) => (
               <li key={f.job_id} className="follow-row">

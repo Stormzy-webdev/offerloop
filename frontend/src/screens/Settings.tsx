@@ -141,7 +141,6 @@ export function Settings() {
         <div className="setting-row">
           <div className="setting-label">
             <span id="theme-label">Theme</span>
-            <span className="muted small">{theme === "dark" ? "The default, easy on the eyes." : "Paper-white, for bright rooms."} Applies at once.</span>
           </div>
           <div className="segmented" role="radiogroup" aria-labelledby="theme-label">
             {(["dark", "light"] as const).map((value) => (
@@ -161,7 +160,6 @@ export function Settings() {
         <label className="setting-row">
           <span className="setting-label">
             Weekly goal, applications
-            <span className="muted small">Shown in the top bar and on the home screen.</span>
           </span>
           <span className="with-unit">
             <input
@@ -177,7 +175,7 @@ export function Settings() {
         <label className="setting-row">
           <span className="setting-label">
             Weekly goal, messages
-            <span className="muted small">Messages you send yourself. 0 hides it.</span>
+            <span className="muted small">0 hides it.</span>
           </span>
           <span className="with-unit">
             <input
@@ -245,7 +243,6 @@ export function Settings() {
         <label className="setting-row check-row">
           <span className="setting-label">
             Start with Windows
-            <span className="muted small">Opens Offerloop when you sign in.</span>
           </span>
           <input type="checkbox" checked={settings.start_with_windows} onChange={(e) => void setStartWithWindows(e.target.checked)} />
         </label>
@@ -256,7 +253,7 @@ export function Settings() {
               {backups?.latest_at
                 ? `Last backup ${new Date(backups.latest_at).toLocaleString("en-ZA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. `
                 : "No backup yet. "}
-              One is made each day you use Offerloop; the last 14 are kept in private\backups.
+              Daily, the last 14 are kept.
             </span>
           </span>
           <span className="button-row">
@@ -298,7 +295,7 @@ export function Settings() {
         <div className="setting-row">
           <span className="setting-label">
             Export
-            <span className="muted small">Every job with its status, score, dates and notes, as a CSV file for Excel or Google Sheets.</span>
+            <span className="muted small">Every job as a CSV for Excel or Google Sheets.</span>
           </span>
           <a className="button-link" href={api.applicationsCsvUrl} download>
             Export to spreadsheet
@@ -309,8 +306,8 @@ export function Settings() {
             Quit
             <span className="muted small">
               {canQuit
-                ? "Stops it now. It also stops by itself a few minutes after you close the window, but never while Claude is working."
-                : "Developer mode: stop it with Ctrl+C in the terminal."}
+                ? "It also stops by itself a few minutes after you close the window."
+                : "Developer mode: Ctrl+C in the terminal."}
             </span>
           </span>
           <button onClick={() => void quit()} disabled={!canQuit}>

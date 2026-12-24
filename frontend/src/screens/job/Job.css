@@ -1261,3 +1261,44 @@ kbd {
 .note.compact.open:not(.blocked):hover {
   opacity: 1;
 }
+/* "···" on the tracking bar: the rarely used actions. */
+.tracking-more {
+  position: relative;
+  margin-left: auto;
+}
+.tracking-due + .tracking-more {
+  margin-left: 0;
+}
+.tracking-more > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  border-radius: var(--radius);
+}
+.tracking-more > summary::-webkit-details-marker {
+  display: none;
+}
+.tracking-more > summary:hover,
+.tracking-more[open] > summary {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+.tracking-more-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  min-width: 11rem;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+}
+.tracking-more-list button {
+  justify-content: flex-start;
+  text-align: left;
+}
