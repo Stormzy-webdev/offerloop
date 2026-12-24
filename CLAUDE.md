@@ -16,6 +16,9 @@ and follow-ups, notes, daily backups and a desktop launcher.
 - **Work is split into task files.** Start at `private/tasks/README.md` (index, standing rules, demo and screenshot
   commands). One task per chat, so the context stays small.
 - **The history of what was built, in order:** `docs/BUILD_LOG.md`.
+- **Principles:** [docs/DESIGN.md](docs/DESIGN.md) (the paper and ink look, calm copy, less text, how to measure it)
+  before any change to what's on screen. [docs/SECURITY.md](docs/SECURITY.md) (what we protect and the rules for it)
+  before touching `private/`, the database, the Claude engine or anything that gets pushed.
 - **Screenshots and demo data use fictional people only:** `backend\.venv\Scripts\python scripts\load_demo.py <empty folder>`,
   then serve with `OFFERLOOP_DATA_DIR` set to that folder.
 - The exported PDF must match the original CV layout in `private/cv-source/`.
