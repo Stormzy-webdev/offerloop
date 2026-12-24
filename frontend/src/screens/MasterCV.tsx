@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { VersionHistory } from "./VersionHistory";
 import { api, type Contact, type Fact, type FactKind, type FactVersion } from "../api/client";
 import "./MasterCV.css";
 
 /**
- * Master CV: view and edit the facts every tailored CV is built from.
+ * Master CV: the facts every tailored CV is built from, shown as the CV page.
  *
- * Edits stay in this screen until "Save new version" is pressed. Saving
- * stores a complete new version on the backend; old versions never change,
- * so a tailored CV can always be traced to the exact facts it used.
+ * Click a block to edit it in place; Esc or Done folds it back. Edits stay in this screen until
+ * "Save new version" is pressed. Saving stores a complete new version on the backend; old versions
+ * never change, so a tailored CV can always be traced to the exact facts it used.
  */
 
 interface SectionDef {
@@ -69,6 +69,16 @@ function withDescendants(key: string, facts: Fact[]): Set<string> {
   return keys;
 }
 
+/** How many facts were added, removed or changed since the saved version. */
+function countChanges(facts: Fact[], saved: Fact[]): number {
+  const before = new Map(saved.map((f) => [f.key, JSON.stringify(f)]));
+  const now = new Set(facts.map((f) => f.key));
+  let changes = 0;
+  for (const fact of facts) if (before.get(fact.key) !== JSON.stringify(fact)) changes += 1;
+  for (const key of before.keys()) if (!now.has(key)) changes += 1;
+  return changes;
+}
+
 type Message = { tone: "ok" | "error"; text: string } | null;
 
 export function MasterCV() {
@@ -79,6 +89,7 @@ export function MasterCV() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<Message>(null);
   const [saving, setSaving] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   useEffect(() => {
     Promise.all([api.getFacts(), api.getContact()])
@@ -91,11 +102,10 @@ export function MasterCV() {
       .catch((error: unknown) => setLoadError(error instanceof Error ? error.message : String(error)));
   }, []);
 
-  const factsDirty = useMemo(
-    () => JSON.stringify(facts) !== JSON.stringify(version?.facts ?? []),
-    [facts, version],
-  );
+  const factChanges = useMemo(() => countChanges(facts, version?.facts ?? []), [facts, version]);
+  const factsDirty = factChanges > 0;
   const contactDirty = contact !== null && JSON.stringify(contact) !== savedContact;
+  const changeCount = factChanges + (contactDirty ? 1 : 0);
   const proposedCount = facts.filter((f) => f.proposed).length;
 
   // Warn before closing the window with unsaved edits.
@@ -116,15 +126,23 @@ export function MasterCV() {
 
   const add = (fact: Fact) => setFacts((all) => [...all, fact]);
 
-  async function saveFacts() {
+  async function saveAll() {
     setSaving(true);
     setMessage(null);
     try {
-      const saved = await api.saveFacts(facts, "Edited on the Master CV screen");
-      const isNew = saved.id !== version?.id;
-      setVersion(saved);
-      setFacts(saved.facts);
-      setMessage({ tone: "ok", text: isNew ? `Saved as version ${saved.id}.` : "No changes to save." });
+      if (contact && contactDirty) {
+        const saved = await api.saveContact(contact);
+        setContact(saved);
+        setSavedContact(JSON.stringify(saved));
+      }
+      if (factsDirty) {
+        const saved = await api.saveFacts(facts, "Edited on the Master CV screen");
+        setVersion(saved);
+        setFacts(saved.facts);
+        setMessage({ tone: "ok", text: saved.id !== version?.id ? `Saved as version ${saved.id}.` : "No changes to save." });
+      } else {
+        setMessage({ tone: "ok", text: "Contact details saved." });
+      }
     } catch (error) {
       setMessage({ tone: "error", text: error instanceof Error ? error.message : String(error) });
     } finally {
@@ -132,16 +150,11 @@ export function MasterCV() {
     }
   }
 
-  async function saveContact() {
-    if (!contact) return;
-    try {
-      const saved = await api.saveContact(contact);
-      setContact(saved);
-      setSavedContact(JSON.stringify(saved));
-      setMessage({ tone: "ok", text: "Contact details saved." });
-    } catch (error) {
-      setMessage({ tone: "error", text: error instanceof Error ? error.message : String(error) });
-    }
+  function discard() {
+    if (!window.confirm(`Throw away ${changeCount} unsaved ${changeCount === 1 ? "change" : "changes"}?`)) return;
+    setFacts(version?.facts ?? []);
+    if (savedContact) setContact(JSON.parse(savedContact) as Contact);
+    setMessage(null);
   }
 
   if (loadError) return <p role="alert">Couldn't load your master CV: {loadError}</p>;
@@ -165,69 +178,103 @@ export function MasterCV() {
               {message.text}
             </span>
           )}
-          <button className="primary" onClick={saveFacts} disabled={!factsDirty || saving}>
-            {saving ? "Saving…" : "Save new version"}
-          </button>
+          <button onClick={() => setHistoryOpen(true)}>History</button>
         </div>
       </div>
 
-      <section aria-labelledby="contact-heading" className="mcv-section mcv-card">
-        <h2 id="contact-heading">Contact details</h2>
-        <div className="contact-grid">
-          {CONTACT_FIELDS.map(({ field, label }) => (
-            <label key={field}>
-              {label}
-              <input value={contact[field]} onChange={(e) => setContact({ ...contact, [field]: e.target.value })} />
-            </label>
-          ))}
+      <ContactCard contact={contact} onChange={setContact} />
+
+      <div className="mcv-paper">
+        {SECTIONS.map((section) => {
+          const topLevel = facts.filter((f) => f.kind === section.kind && f.parent === null);
+          return (
+            <section key={section.kind} aria-labelledby={`h-${section.kind}`}>
+              <h2 id={`h-${section.kind}`} className="mcv-heading">{section.title}</h2>
+              {topLevel.length === 0 && <p className="mcv-empty">Nothing here yet.</p>}
+              {topLevel.map((fact) => (
+                <FactBlock
+                  key={fact.key}
+                  fact={fact}
+                  childrenOf={children}
+                  onChange={update}
+                  onRemove={remove}
+                  onAddBullet={(parentKey) => add(emptyFact(newKey(`${parentKey}.b`, facts), "bullet", parentKey))}
+                />
+              ))}
+              {section.addLabel && (
+                <button
+                  className="quiet mcv-add"
+                  onClick={() => add(emptyFact(newKey(`${section.keyPrefix}.new`, facts), section.kind))}
+                >
+                  + {section.addLabel}
+                </button>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      {changeCount > 0 && (
+        <div className="mcv-bar" role="region" aria-label="Unsaved changes">
+          <span>{changeCount} unsaved {changeCount === 1 ? "change" : "changes"}</span>
+          <span className="mcv-bar-actions">
+            <button className="quiet" onClick={discard} disabled={saving}>Discard</button>
+            <button className="primary" onClick={saveAll} disabled={saving}>
+              {saving ? "Saving…" : "Save new version"}
+            </button>
+          </span>
         </div>
-        <button onClick={saveContact} disabled={!contactDirty}>
-          Save contact details
-        </button>
-      </section>
+      )}
 
-      <VersionHistory
-        currentId={version?.id}
-        canRestore={!factsDirty}
-        onRestored={(restored) => {
-          setVersion(restored);
-          setFacts(restored.facts);
-          setMessage({ tone: "ok", text: `Restored. Saved as version ${restored.id}.` });
-        }}
-      />
-
-      {SECTIONS.map((section) => {
-        const topLevel = facts.filter((f) => f.kind === section.kind && f.parent === null);
-        return (
-          <section key={section.kind} aria-labelledby={`h-${section.kind}`} className="mcv-section">
-            <h2 id={`h-${section.kind}`}>{section.title}</h2>
-            {topLevel.length === 0 && <p className="muted">Nothing here yet.</p>}
-            {topLevel.map((fact) => (
-              <FactCard
-                key={fact.key}
-                fact={fact}
-                childrenOf={children}
-                onChange={update}
-                onRemove={remove}
-                onAddBullet={(parentKey) => add(emptyFact(newKey(`${parentKey}.b`, facts), "bullet", parentKey))}
-              />
-            ))}
-            {section.addLabel && (
-              <button
-                className="quiet"
-                onClick={() => add(emptyFact(newKey(`${section.keyPrefix}.new`, facts), section.kind))}
-              >
-                + {section.addLabel}
-              </button>
-            )}
-          </section>
-        );
-      })}
+      {historyOpen && (
+        <VersionHistory
+          currentId={version?.id}
+          canRestore={changeCount === 0}
+          onClose={() => setHistoryOpen(false)}
+          onRestored={(restored) => {
+            setVersion(restored);
+            setFacts(restored.facts);
+            setHistoryOpen(false);
+            setMessage({ tone: "ok", text: `Restored. Saved as version ${restored.id}.` });
+          }}
+        />
+      )}
     </div>
   );
 }
 
-interface FactCardProps {
+/** Contact details sit above the page: they're printed by the template, not edited as paper. */
+function ContactCard({ contact, onChange }: { contact: Contact; onChange: (next: Contact) => void }) {
+  const [editing, setEditing] = useState(false);
+  const line = [contact.email, contact.phone, contact.location].filter(Boolean).join(" · ");
+  return (
+    <section aria-labelledby="contact-heading" className="mcv-card">
+      <div className="mcv-card-head">
+        <div>
+          <h2 id="contact-heading">{contact.name || "Contact details"}</h2>
+          {!editing && (
+            <p className="muted small">{[contact.headline, line].filter(Boolean).join(" · ") || "Nothing added yet."}</p>
+          )}
+        </div>
+        <button className="quiet" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+          {editing ? "Done" : "Edit"}
+        </button>
+      </div>
+      {editing && (
+        <div className="contact-grid">
+          {CONTACT_FIELDS.map(({ field, label }) => (
+            <label key={field}>
+              {label}
+              <input value={contact[field]} onChange={(e) => onChange({ ...contact, [field]: e.target.value })} />
+            </label>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface FactBlockProps {
   fact: Fact;
   childrenOf: (key: string) => Fact[];
   onChange: (key: string, patch: Partial<Fact>) => void;
@@ -235,41 +282,50 @@ interface FactCardProps {
   onAddBullet: (parentKey: string) => void;
 }
 
-/** Bullets under a fact, sub-bullets included. */
-function countBullets(key: string, childrenOf: (key: string) => Fact[]): number {
-  return childrenOf(key).reduce((sum, child) => sum + 1 + countBullets(child.key, childrenOf), 0);
+/** A fact with nothing filled in yet (just added): it opens straight into editing. */
+function isBlank(fact: Fact): boolean {
+  return !(fact.text || fact.label || fact.title || fact.employer || fact.institution || fact.name || fact.items.length || fact.stack.length);
 }
 
-/** One top-level fact with its bullets. */
-function FactCard({ fact, childrenOf, onChange, onRemove, onAddBullet }: FactCardProps) {
+/** One top-level fact on the page. Click to edit it where it is. */
+function FactBlock({ fact, childrenOf, onChange, onRemove, onAddBullet }: FactBlockProps) {
   const set = (patch: Partial<Fact>) => onChange(fact.key, patch);
+  // A proposed fact starts open: it needs a decision.
+  const [editing, setEditing] = useState(fact.proposed || isBlank(fact));
   const hasBullets = fact.kind === "job" || fact.kind === "project" || fact.kind === "education";
-  // Jobs, projects and education fold to one line, so the page isn't one long
-  // form. A proposed fact starts open: it needs a decision.
-  const [open, setOpen] = useState(!hasBullets || fact.proposed);
-  const bulletCount = hasBullets ? countBullets(fact.key, childrenOf) : 0;
 
-  if (!open) {
+  if (!editing) {
+    const open = () => setEditing(true);
     return (
-      <article className="fact-card folded" aria-label={describe(fact)}>
-        <button className="fold-toggle" onClick={() => setOpen(true)} aria-expanded={false}>
-          <span className="fold-title">{describe(fact)}</span>
-          <span className="muted small">
-            {bulletCount} {bulletCount === 1 ? "bullet" : "bullets"}
-          </span>
-          <span className="fold-action small">Edit</span>
-        </button>
-      </article>
+      <div
+        className="mcv-block"
+        role="button"
+        tabIndex={0}
+        aria-label={`Edit ${describe(fact)}`}
+        onClick={open}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            open();
+          }
+        }}
+      >
+        <FactView fact={fact} childrenOf={childrenOf} />
+        <code className="fact-key" title="Stable ID that tailored CV lines point to">{fact.key}</code>
+      </div>
     );
   }
 
+  // Esc folds the block back to the page (not while typing in the middle of an IME composition).
+  const onKeyDown = (event: ReactKeyboardEvent) => {
+    if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+      event.stopPropagation();
+      setEditing(false);
+    }
+  };
+
   return (
-    <article className={`fact-card${fact.proposed ? " proposed" : ""}`} aria-label={describe(fact)}>
-      {hasBullets && (
-        <button className="quiet fold-close small" onClick={() => setOpen(false)} aria-expanded={true}>
-          Fold
-        </button>
-      )}
+    <article className={`mcv-block editing${fact.proposed ? " proposed" : ""}`} aria-label={describe(fact)} onKeyDown={onKeyDown}>
       {fact.proposed && (
         <div className="proposed-bar">
           <span>Proposed: not used for tailoring until you approve it.</span>
@@ -292,18 +348,91 @@ function FactCard({ fact, childrenOf, onChange, onRemove, onAddBullet }: FactCar
         <code className="fact-key" title="Stable ID that tailored CV lines point to">
           {fact.key}
         </code>
-        {fact.kind !== "profile" && (
-          <button
-            className="quiet"
-            onClick={() => {
-              if (window.confirm(`Remove "${describe(fact)}" and everything under it?`)) onRemove(fact.key);
-            }}
-          >
-            Remove
-          </button>
-        )}
+        <span>
+          {fact.kind !== "profile" && (
+            <button
+              className="quiet"
+              onClick={() => {
+                if (window.confirm(`Remove "${describe(fact)}" and everything under it?`)) onRemove(fact.key);
+              }}
+            >
+              Remove
+            </button>
+          )}{" "}
+          <button className="quiet" onClick={() => setEditing(false)}>Done</button>
+        </span>
       </div>
     </article>
+  );
+}
+
+/** A fact as it prints on the CV. */
+function FactView({ fact, childrenOf }: { fact: Fact; childrenOf: (key: string) => Fact[] }) {
+  const dates = [fact.start, fact.end].filter(Boolean).join(" – ");
+  const bullets = <ViewBullets parentKey={fact.key} childrenOf={childrenOf} />;
+  switch (fact.kind) {
+    case "profile":
+      return <p className="p-text">{fact.text || <span className="mcv-empty">Empty</span>}</p>;
+    case "skill":
+      return (
+        <p className="p-text">
+          <strong>{fact.label || "Skills"}:</strong> {fact.items.join(", ")}
+        </p>
+      );
+    case "job":
+      return (
+        <>
+          <div className="p-row">
+            <span><strong>{fact.title || "Job title"}</strong>{fact.employer && ` · ${fact.employer}`}</span>
+            <span className="p-dates">{dates}</span>
+          </div>
+          {bullets}
+        </>
+      );
+    case "project":
+      return (
+        <>
+          <div className="p-row">
+            <span><strong>{fact.name || "Project name"}</strong>{fact.note && ` (${fact.note})`}</span>
+            <span className="p-dates">{fact.link || "no link"}</span>
+          </div>
+          {fact.stack.length > 0 && <p className="p-stack">{fact.stack.join(", ")}</p>}
+          {bullets}
+        </>
+      );
+    case "education":
+      return (
+        <>
+          <div className="p-row">
+            <span><strong>{fact.title || "Qualification"}</strong>{fact.institution && ` · ${fact.institution}`}</span>
+            <span className="p-dates">{dates}</span>
+          </div>
+          {bullets}
+        </>
+      );
+    case "extra":
+      return (
+        <p className="p-text">
+          <strong>{fact.label || "Item"}:</strong> {fact.text}
+        </p>
+      );
+    case "bullet":
+      return null;
+  }
+}
+
+function ViewBullets({ parentKey, childrenOf }: { parentKey: string; childrenOf: (key: string) => Fact[] }) {
+  const bullets = childrenOf(parentKey);
+  if (bullets.length === 0) return null;
+  return (
+    <ul className="p-bullets">
+      {bullets.map((bullet) => (
+        <li key={bullet.key}>
+          {bullet.text || <span className="mcv-empty">Empty bullet</span>}
+          <ViewBullets parentKey={bullet.key} childrenOf={childrenOf} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -313,7 +442,7 @@ function BulletList({
   onChange,
   onRemove,
   onAddBullet,
-}: Omit<FactCardProps, "fact"> & { parentKey: string }) {
+}: Omit<FactBlockProps, "fact"> & { parentKey: string }) {
   const bullets = childrenOf(parentKey);
   return (
     <div className="bullets">

@@ -1,3 +1,5 @@
+/* Master CV: the facts shown as the CV page. Click a block to edit it where it is. */
+
 .mcv-header {
   display: flex;
   justify-content: space-between;
@@ -21,15 +23,33 @@
   color: var(--negative);
 }
 
-.mcv-section > button {
-  margin-top: var(--space-2);
+/* Contact card above the page. */
+.mcv-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.mcv-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.mcv-card h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.mcv-card p {
+  margin: 0;
 }
 .contact-grid,
 .field-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  margin: var(--space-3) 0;
 }
 .span-2 {
   grid-column: span 2;
@@ -38,18 +58,149 @@
   grid-column: span 2;
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--caution);
+}
+.field-grid.skill-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
 }
 
-.fact-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-4);
-  margin-bottom: var(--space-3);
+/* The page. Same soft off-white and navy as the tailored CV and the PDF, whatever the theme. */
+.mcv-paper {
+  background: var(--paper-bg);
+  color: var(--paper-ink);
+  font-family: var(--font-paper);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 32px rgb(0 0 0 / 0.18);
+  padding: 28px 0 36px;
+  margin-bottom: var(--space-6);
 }
-.fact-card.proposed {
-  border-color: var(--caution);
+.mcv-heading {
+  margin: 0;
+  padding: var(--space-4) 44px var(--space-1);
+  font-family: var(--font-paper);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-navy);
+}
+.mcv-heading::after {
+  content: "";
+  display: block;
+  margin-top: 3px;
+  border-bottom: 1.5px solid var(--paper-navy);
+}
+.mcv-empty {
+  color: var(--paper-muted);
+  font-style: italic;
+}
+p.mcv-empty {
+  margin: var(--space-2) 44px;
+}
+.mcv-add {
+  margin: var(--space-1) 38px 0;
+  color: var(--paper-muted);
+}
+.mcv-add:hover {
+  color: var(--paper-navy);
+  background: transparent;
+}
+
+/* One fact on the page. */
+.mcv-block {
+  position: relative;
+  padding: 6px 44px;
+  cursor: text;
+}
+.mcv-block:hover {
+  background: color-mix(in srgb, var(--paper-insert) 45%, var(--paper-bg));
+}
+.mcv-block:focus-visible {
+  outline: 2px solid var(--paper-insert-ink);
+  outline-offset: -2px;
+}
+.mcv-block .p-text,
+.mcv-block .p-stack {
+  margin: 0;
+}
+.p-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.p-dates {
+  flex: none;
+  color: var(--paper-muted);
+  font-size: 0.8125rem;
+}
+.p-stack {
+  color: var(--paper-muted);
+  font-size: 0.8125rem;
+}
+.p-bullets {
+  margin: 2px 0 0;
+  padding-left: 1.2em;
+}
+.p-bullets .p-bullets {
+  margin-top: 0;
+}
+
+/* Fact ID: only on hover or focus. */
+.mcv-block .fact-key {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  font-size: 0.6875rem;
+  color: var(--paper-muted);
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+.mcv-block:hover > .fact-key,
+.mcv-block:focus-visible > .fact-key,
+.mcv-block:focus-within > .fact-key {
+  opacity: 1;
+}
+.mcv-block.editing .fact-key {
+  position: static;
+}
+
+/* Editing in place: the same page, with fields drawn as ink on paper. */
+.mcv-block.editing {
+  cursor: auto;
+  background: var(--paper-bg);
+  box-shadow: inset 3px 0 0 var(--paper-insert-ink);
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+.mcv-block.editing:hover {
+  background: var(--paper-bg);
+}
+.mcv-block.editing.proposed {
+  box-shadow: inset 3px 0 0 var(--caution);
+}
+.mcv-block.editing label {
+  color: var(--paper-muted);
+}
+.mcv-block.editing input,
+.mcv-block.editing textarea {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-color: color-mix(in srgb, var(--paper-muted) 45%, transparent);
+  font-family: var(--font-paper);
+}
+.mcv-block.editing button.quiet {
+  color: var(--paper-muted);
+}
+.mcv-block.editing button.quiet:hover {
+  color: var(--paper-ink);
+  background: color-mix(in srgb, var(--paper-muted) 14%, transparent);
+}
+.mcv-block.editing button:not(.quiet):not(.primary) {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-color: color-mix(in srgb, var(--paper-muted) 45%, transparent);
 }
 .proposed-bar {
   display: flex;
@@ -58,9 +209,8 @@
   gap: var(--space-3);
   margin-bottom: var(--space-3);
   font-size: var(--text-sm);
-  color: var(--caution);
+  color: var(--paper-ink);
 }
-
 .bullets ul {
   list-style: none;
   margin: 0;
@@ -76,106 +226,51 @@
   gap: var(--space-2);
   align-items: flex-start;
 }
-
 .fact-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: var(--space-2);
 }
-.fact-key {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-
-@media (max-width: 640px) {
-  .contact-grid,
-  .field-grid {
-    grid-template-columns: 1fr;
-  }
-  .span-2,
-  .hint {
-    grid-column: auto;
-  }
-}
-
-/* The fact ID is for tracing tailored lines back; show it only on hover. */
-.fact-card .fact-key {
-  opacity: 0;
-  transition: opacity var(--transition);
-}
-.fact-card:hover .fact-key,
-.fact-card:focus-within .fact-key {
+.mcv-block.editing .fact-key {
   opacity: 1;
 }
 
-/* Folded job / project / education: one clickable line. */
-.fact-card {
-  position: relative;
-}
-.fact-card.folded {
-  padding: 0;
-}
-.fold-toggle {
+/* Unsaved changes: a bar that stays at the bottom of the window. */
+.mcv-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  width: 100%;
-  text-align: left;
-  border: 0;
-  background: transparent;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
-}
-.fold-toggle:hover {
+  margin-top: calc(-1 * var(--space-2));
   background: var(--surface-raised);
-}
-.fold-title {
-  flex: 1;
-  font-weight: 700;
-}
-.fold-action {
-  color: var(--text-muted);
-}
-.fold-toggle:hover .fold-action {
-  color: var(--accent);
-}
-.fold-close {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-}
-
-.mcv-card {
-  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: var(--space-4) var(--space-6);
+  box-shadow: var(--shadow);
 }
-.mcv-card h2 {
-  margin-top: 0;
-}
-.field-grid.skill-grid {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-}
-@media (max-width: 640px) {
-  .field-grid.skill-grid {
-    grid-template-columns: 1fr;
-  }
+.mcv-bar-actions {
+  display: flex;
+  gap: var(--space-2);
 }
 
-/* Version history */
+/* History drawer rows (the drawer itself is shared with the answer bank). */
 .version-list {
   list-style: none;
-  margin: var(--space-3) 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 .version-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  flex-wrap: wrap;
 }
 .version-actions {
   display: flex;
@@ -188,6 +283,19 @@
   color: var(--text-muted);
 }
 
-.mcv-card + .mcv-card {
-  margin-top: var(--space-4);
+@media (max-width: 640px) {
+  .contact-grid,
+  .field-grid,
+  .field-grid.skill-grid {
+    grid-template-columns: 1fr;
+  }
+  .span-2,
+  .hint {
+    grid-column: auto;
+  }
+  .mcv-block,
+  .mcv-heading {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
 }
