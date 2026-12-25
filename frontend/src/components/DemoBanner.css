@@ -1,0 +1,20 @@
+.demo-banner {
+  flex: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+/* The app is built for a desktop window: say so on small screens. */
+.demo-banner-narrow {
+  display: none;
+}
+@media (max-width: 700px) {
+  .demo-banner-narrow {
+    display: inline;
+  }
+}

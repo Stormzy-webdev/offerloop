@@ -43,6 +43,12 @@ PHONE_RE = re.compile(
 OK_EMAIL_DOMAINS = ("example.com", "example.org", "example.net", "users.noreply.github.com")
 
 
+def has_real_phone(line: str) -> bool:
+    """A phone-like number that isn't a placeholder. A number with no digit other than 0
+    (+27 00 000 0000, after the country code) is obviously invented. Also used by check_demo_build.py."""
+    return any(re.search(r"[1-9]", re.sub(r"^\+\d+", "", m.group())) for m in PHONE_RE.finditer(line))
+
+
 def git(repo: Path, *args: str) -> str:
     out = subprocess.run(
         ["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8", errors="replace"
@@ -79,8 +85,7 @@ def layer1(repo: Path) -> list[str]:
             for m in EMAIL_RE.finditer(line):
                 if not m.group(1).lower().endswith(OK_EMAIL_DOMAINS):
                     problems.append(f"{f}:{n}: an email address that is not an example one")
-            # A number with no digit other than 0 (+27 00 000 0000, after the country code) is an obvious placeholder.
-            if any(re.search(r"[1-9]", re.sub(r"^\+\d+", "", m.group())) for m in PHONE_RE.finditer(line)):
+            if has_real_phone(line):
                 problems.append(f"{f}:{n}: something that looks like a phone number")
     return problems
 

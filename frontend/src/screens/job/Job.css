@@ -866,7 +866,8 @@ kbd {
 }
 .actionbar-buttons {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap; /* a narrow window gets a second row, so no button is pushed off the edge */
+  justify-content: flex-end;
   white-space: nowrap;
   margin-left: auto;
   gap: var(--space-2);

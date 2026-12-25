@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { api, type Analysis, type QueueItem } from "../../api/client";
+import { Link } from "react-router-dom";
+import { api, type Analysis, type JobListItem, type QueueItem } from "../../api/client";
+import { DEMO, DEMO_MESSAGE } from "../../api/demoMode";
 
 const MODEL_NAMES: Record<string, string> = { sonnet: "Sonnet", haiku: "Haiku", opus: "Opus" };
 
@@ -78,6 +80,8 @@ export function AnalysePanel({ jobId, analysis, onStarted }: {
   const [copied, setCopied] = useState(false);
   const [reply, setReply] = useState("");
 
+  if (DEMO) return <DemoNoAnalysis />;
+
   const failed = analysis && (analysis.status === "failed" || analysis.status === "cancelled");
 
   async function run(action: () => Promise<unknown>) {
@@ -142,6 +146,31 @@ export function AnalysePanel({ jobId, analysis, onStarted }: {
           </li>
         </ol>
       </details>
+    </div>
+  );
+}
+
+/** The demo can't analyse: say so, and point at the jobs that already have a saved result. */
+function DemoNoAnalysis() {
+  const [samples, setSamples] = useState<JobListItem[]>([]);
+  useEffect(() => {
+    api.listJobs().then((jobs) => setSamples(jobs.filter((item) => item.score !== null).slice(0, 3))).catch(() => undefined);
+  }, []);
+  return (
+    <div className="analyse">
+      <p>{DEMO_MESSAGE}</p>
+      {samples.length > 0 && (
+        <>
+          <p className="muted">Open a job that has one:</p>
+          <ul>
+            {samples.map(({ job }) => (
+              <li key={job.id}>
+                <Link to={`/jobs/${job.id}`}>{job.title} at {job.company}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

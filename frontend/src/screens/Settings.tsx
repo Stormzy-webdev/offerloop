@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type BackupInfo, type BackupRow, type ClaudeStatus, type ModelChoice, type Settings as SettingsData, type Usage } from "../api/client";
+import { DEMO } from "../api/demoMode";
 import { chooseTheme, currentTheme, THEME_EVENT, type Theme } from "../theme/theme";
 import "./Settings.css";
 
@@ -238,6 +239,8 @@ export function Settings() {
         </label>
       </section>
 
+      {/* Start with Windows, backups, export and Quit need the real app. */}
+      {!DEMO && (
       <section className="settings-card" aria-labelledby="computer-heading">
         <h2 id="computer-heading">This computer</h2>
         <label className="setting-row check-row">
@@ -316,6 +319,7 @@ export function Settings() {
         </div>
         {computerMessage && <p role="status">{computerMessage}</p>}
       </section>
+      )}
 
       {(dirty || message) && (
         <div className="save-bar" role="region" aria-label="Save settings">

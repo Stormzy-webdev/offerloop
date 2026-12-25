@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { DeleteJob } from "./DeleteJob";
 import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem } from "../../api/client";
 import { SecondOpinion } from "./SecondOpinion";
+import { DEMO } from "../../api/demoMode";
 import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
 import { GapsPanel, WritePanel } from "./GapsPanel";
 import { JobTabs, useJobTab } from "./JobTabs";
@@ -169,7 +170,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
             Re-analysing uses one Claude call and starts the score and lines again.
           </span>
           <button className="quiet" onClick={async () => { await api.dismissCvChange(view.job.id); await load(); }}>Not now</button>
-          <button onClick={async () => { await api.analyse(view.job.id); await load(); onChanged(); }}>Re-analyse</button>
+          {!DEMO && <button onClick={async () => { await api.analyse(view.job.id); await load(); onChanged(); }}>Re-analyse</button>}
         </div>
       )}
 

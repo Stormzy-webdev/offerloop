@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { api, type FactVersion, type FactVersionSummary } from "../api/client";
+import { DEMO } from "../api/demoMode";
 import "../components/AnswerDrawer.css"; // the drawer look is shared with the answer bank
 
 /**
@@ -70,7 +71,7 @@ export function VersionHistory({ currentId, canRestore, onRestored, onClose }: {
                 </span>
                 <span className="version-actions">
                   <button className="quiet" aria-expanded={open === version.id} onClick={() => void toggle(version.id)}>What changed</button>
-                  {version.id !== currentId && (
+                  {!DEMO && version.id !== currentId && (
                     <button
                       disabled={!canRestore}
                       onClick={() => void restore(version.id)}

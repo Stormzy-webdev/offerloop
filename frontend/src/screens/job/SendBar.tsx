@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AFTER_APPLYING, api, isBlocked, type CheckItem, type Export, type Job, type TailoredCV } from "../../api/client";
+import { DEMO } from "../../api/demoMode";
 import { BeforeYouSend, checklistSummary } from "./BeforeYouSend";
 
 function shortDate(iso: string): string {
@@ -87,6 +89,7 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
             </a>
             <span className="muted small">
               {exported.pages} {exported.pages === 1 ? "page" : "pages"} · made {shortDate(exported.created_at)}
+              {DEMO && <span title="The demo can't print: your edits aren't in this PDF."> · sample PDF</span>}
               {exported.cut.length > 0 && <> · <button className="linklike" title="See what was left out" onClick={() => setListOpen(true)}>{exported.cut.length} cut to fit</button></>}
             </span>
           </>
@@ -122,7 +125,7 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
         {exported && (
           <>
             <button onClick={() => setPreview(true)}>Preview</button>
-            <button className="quiet" onClick={() => void api.openExportsFolder()}>Show in folder</button>
+            {!DEMO && <button className="quiet" onClick={() => void api.openExportsFolder()}>Show in folder</button>}
           </>
         )}
         {open && (
@@ -168,7 +171,8 @@ function PdfPreview({ file, onClose }: { file: string; onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  // Drawn on <body>: inside the action bar, its blur would trap this full-window overlay in the bar.
+  return createPortal(
     <div className="pdf-overlay" role="dialog" aria-modal="true" aria-label={`Preview of ${file}`} onClick={onClose}>
       <div className="pdf-frame" onClick={(event) => event.stopPropagation()}>
         <div className="pdf-bar">
@@ -179,6 +183,7 @@ function PdfPreview({ file, onClose }: { file: string; onClose: () => void }) {
         {/* A changing query string makes the browser load the newest PDF, not a cached one. */}
         <iframe title={file} src={`${api.exportUrl(file)}?v=${Date.now()}#view=FitH`} />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

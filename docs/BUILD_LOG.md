@@ -14,3 +14,12 @@ The notes below were kept in `CLAUDE.md` while the work was going on. They are u
 Screenshots use fictional data only: `backend\.venv\Scripts\python scripts\load_demo.py <empty folder>`, then serve with `OFFERLOOP_DATA_DIR` set to that folder. Stop for a user check after 1c and after 1e.
 Steps: 1a foundations · 1b master CV facts · 1c AI engine · 1d core flow · 1e PDF + applied · 1f desktop launcher.
 Update this line when a step is done.
+
+## The hosted demo's code (25 December)
+
+`npm --prefix frontend run build:demo` builds the app as plain files with invented data: `api/demoClient.ts` stands
+in for the backend, changes live in memory, and `scripts/check_demo_build.py` fails the build if anything private
+could be in it. `scripts/design/demo_tour.py` clicks through the result. Not deployed yet.
+
+Fixed on the way, in the normal app too: the PDF preview was squeezed into the bottom action bar, and the bar's
+buttons ran off the edge in a narrow window.

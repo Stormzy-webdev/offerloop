@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import { AFTER_APPLYING, api, STATUS_LABEL, type JobListItem, type QueueItem, type Summary, type Verdict } from "../api/client";
+import { DEMO } from "../api/demoMode";
 import { usePasteAnywhere } from "../hooks/usePasteAnywhere";
 import { announceChange } from "../theme/theme";
 import { Home } from "./Home";
@@ -165,7 +166,7 @@ export function Jobs() {
           </div>
         )}
         {!query && tab === "todo" && <ClosedAdverts jobs={jobs} onChanged={refresh} />}
-        {!query && tab === "todo" && <AnalyseWaiting jobs={jobs} queue={queue} onQueued={refresh} />}
+        {!DEMO && !query && tab === "todo" && <AnalyseWaiting jobs={jobs} queue={queue} onQueued={refresh} />}
         <ol className="rail-list">
           {shown.map((item) => (
             <li key={item.job.id}>

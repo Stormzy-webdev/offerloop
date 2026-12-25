@@ -10,6 +10,7 @@ __pycache__/
 # Node / build output
 node_modules/
 frontend/dist/
+frontend/dist-demo/
 
 # Impeccable runtime cache (installed later in Phase 1)
 **/.impeccable/hook.cache.json

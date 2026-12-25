@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, HashRouter, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, type Summary, type Usage } from "./api/client";
+import { DEMO } from "./api/demoMode";
 import { AnswerDrawer } from "./components/AnswerDrawer";
+import { DemoBanner } from "./components/DemoBanner";
 import { ShortcutsHelp } from "./components/ShortcutsHelp";
 import { Jobs } from "./screens/Jobs";
 import { MasterCV } from "./screens/MasterCV";
@@ -12,6 +14,10 @@ import { applyTheme, CHANGED_EVENT, chooseTheme, currentTheme, THEME_EVENT, type
 import "./App.css";
 
 const HEARTBEAT_MS = 30_000;
+
+// The demo is plain files on a host that knows nothing about our pages, so its addresses go
+// after a # (…/offerloop/#/jobs/3). Then a reload or a shared link still finds index.html.
+const Router = DEMO ? HashRouter : BrowserRouter;
 
 /**
  * Tell the backend this window is still open. When the window closes the
@@ -49,10 +55,11 @@ export function App() {
   useHeartbeat();
   const [theme, setTheme] = useSavedTheme();
   return (
-    <BrowserRouter>
+    <Router>
+      {DEMO && <DemoBanner />}
       <TopBar theme={theme} onTheme={setTheme} />
       <Screen />
-    </BrowserRouter>
+    </Router>
   );
 }
 
@@ -61,6 +68,8 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
   const [usage, setUsage] = useState<Usage | null>(null);
   const [answersOpen, setAnswersOpen] = useState(false);
   const [keysOpen, setKeysOpen] = useState(false);
+  // A job's page belongs under "Jobs". From the router, so it works with # addresses too.
+  const onJob = useLocation().pathname.startsWith("/jobs/");
 
   // "?" opens the shortcuts list, unless you're typing in a box.
   useEffect(() => {
@@ -94,7 +103,7 @@ function TopBar({ theme, onTheme }: { theme: Theme; onTheme: (theme: Theme) => v
         Offerloop
       </span>
       <nav aria-label="Main">
-        <NavLink to="/" end className={({ isActive }) => (isActive || isJobPath() ? "active" : "")}>
+        <NavLink to="/" end className={({ isActive }) => (isActive || onJob ? "active" : "")}>
           Jobs
         </NavLink>
         <NavLink to="/pipeline">Pipeline</NavLink>
@@ -224,10 +233,6 @@ function MoonIcon() {
       <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
     </svg>
   );
-}
-
-function isJobPath(): boolean {
-  return window.location.pathname.startsWith("/jobs/");
 }
 
 /** The Jobs screen uses the full width and height; the others are a readable column. */
