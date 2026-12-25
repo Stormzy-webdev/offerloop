@@ -6,7 +6,8 @@
   align-items: flex-start;
   gap: var(--space-4);
   position: sticky;
-  top: 0;
+  /* The scrolling area has this much padding at the top. Without the offset the CV shows above the title. */
+  top: calc(-1 * var(--space-6));
   z-index: 1;
   background: var(--bg);
   padding: var(--space-2) 0;
