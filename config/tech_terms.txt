@@ -57,7 +57,7 @@ Angular
 AngularJS
 Svelte
 SvelteKit
-Solid
+SolidJS
 jQuery
 Redux
 Redux Toolkit

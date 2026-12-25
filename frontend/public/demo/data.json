@@ -1106,11 +1106,6 @@
  },
  "gaps": [
   {
-   "name": "Documentation",
-   "jobs": 4,
-   "must_jobs": 0
-  },
-  {
    "name": "AWS",
    "jobs": 3,
    "must_jobs": 1
@@ -1121,41 +1116,39 @@
    "must_jobs": 0
   },
   {
-   "name": "Accessible markup",
-   "jobs": 1,
-   "must_jobs": 1
-  },
-  {
-   "name": "Computer science degree (or equivalent)",
-   "jobs": 1,
-   "must_jobs": 1
-  },
-  {
-   "name": "Familiarity with cloud deployment",
-   "jobs": 1,
-   "must_jobs": 1
-  },
-  {
-   "name": "Pull-request reviews",
-   "jobs": 1,
-   "must_jobs": 1
-  },
-  {
-   "name": "Unit testing",
-   "jobs": 1,
-   "must_jobs": 1
-  },
-  {
-   "name": "Connect to third-party APIs and webhooks",
+   "name": "Figma",
    "jobs": 1,
    "must_jobs": 0
   },
   {
-   "name": "Demo what you build to the support team",
+   "name": "Redis",
    "jobs": 1,
    "must_jobs": 0
   }
  ],
+ "question_board": {
+  "open": [
+   {
+    "id": 7,
+    "question": "Have you used AWS or Azure for anything, even a small project?",
+    "answer": null,
+    "asked": 2
+   },
+   {
+    "id": 6,
+    "question": "Have you deployed a project to a cloud provider other than Render?",
+    "answer": null,
+    "asked": 1
+   },
+   {
+    "id": 2,
+    "question": "Have you written documentation for a project, such as a README or a setup guide?",
+    "answer": null,
+    "asked": 1
+   }
+  ],
+  "answered": {}
+ },
  "queue": [],
  "backups": {
   "latest": "offerloop-2026-12-24.db",

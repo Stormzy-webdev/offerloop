@@ -80,6 +80,14 @@ class LineCheck(BaseModel):
 
 # ---- Building the vocabulary -----------------------------------------------
 
+def config_names() -> dict[str, str]:
+    """Each known technology as it should be written on screen, by the lowercase name find_terms returns."""
+    names: dict[str, str] = {}
+    for _, canonical in _config_vocabulary():
+        names.setdefault(canonical.lower(), canonical)
+    return names
+
+
 def _split_name(item: str) -> list[str]:
     """Break a skill or name into checkable parts.
 
@@ -261,6 +269,8 @@ def fact_label(fact: Fact, facts: dict[str, Fact]) -> str:
         return f"{fact.title} at {fact.employer}"
     if fact.institution:
         return f"{fact.title}, {fact.institution}"
+    if fact.label == "Confirmed" and fact.text:   # an answered question: the label says nothing, the answer does
+        return f"Your answer: {short(fact.text)}"
     return fact.title or fact.label or short(fact.text) or fact.key
 
 

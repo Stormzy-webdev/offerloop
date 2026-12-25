@@ -318,6 +318,7 @@ def dump(client: TestClient, ids: dict[str, int], offsets: dict[str, dict], pdf_
         "summary": get(client, "/api/summary"),
         "stats": get(client, "/api/insights/stats"),
         "gaps": get(client, "/api/insights/gaps"),
+        "question_board": get(client, "/api/cv/questions"),
         "queue": [],
         "backups": backup_info,
         "backup_list": backup_rows,

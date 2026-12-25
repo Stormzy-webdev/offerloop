@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type GroupStats, type Stats as StatsData } from "../api/client";
+import { api, type GapCount, type GroupStats, type Stats as StatsData } from "../api/client";
 import { interviewNote, minutesAndSeconds, replyNote, type Note } from "./statsNotes";
 import "./Stats.css";
 
@@ -23,9 +23,11 @@ const THRESHOLD_TEXT: [string, string][] = [
  */
 export function Stats() {
   const [stats, setStats] = useState<StatsData | null>(null);
+  const [gaps, setGaps] = useState<GapCount[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
     api.getStats().then(setStats).catch(() => setError("Couldn't load your stats."));
+    api.getSkillGaps().then(setGaps).catch(() => undefined);
   }, []);
 
   if (error) return <p role="alert">{error}</p>;
@@ -89,6 +91,8 @@ export function Stats() {
         <Figure label="Offers" value={stats.offers} />
       </dl>
 
+      <SkillGaps gaps={gaps} />
+
       <section className="card" aria-labelledby="time-heading">
         <h2 id="time-heading">Time from paste to sent</h2>
         {stats.median_attention_seconds === null ? (
@@ -125,6 +129,34 @@ export function Stats() {
       <Groups title="By source" groups={stats.by_source} minimum={stats.thresholds.min_group_outcomes ?? 10} />
       <Groups title="By Master CV version" groups={stats.by_cv_version} minimum={stats.thresholds.min_group_outcomes ?? 10} />
     </div>
+  );
+}
+
+/** What your saved adverts ask for most that your Master CV doesn't show: what to learn or build next. */
+function SkillGaps({ gaps }: { gaps: GapCount[] }) {
+  if (gaps.length === 0) return null;
+  return (
+    <section className="card">
+      <h2>What to learn next</h2>
+      <table className="groups">
+        <thead>
+          <tr>
+            <th scope="col">Not shown on your Master CV</th>
+            <th scope="col" className="num">Adverts</th>
+            <th scope="col" className="num">Must have</th>
+          </tr>
+        </thead>
+        <tbody>
+          {gaps.map((gap) => (
+            <tr key={gap.name}>
+              <th scope="row">{gap.name}</th>
+              <td className="num">{gap.jobs}</td>
+              <td className="num">{gap.must_jobs}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

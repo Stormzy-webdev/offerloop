@@ -510,24 +510,6 @@ button.big {
   color: var(--caution);
   font-weight: 600;
 }
-.questions li {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius);
-  background: var(--accent-tint);
-}
-.question-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-.question-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--space-2);
-}
 .project {
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);

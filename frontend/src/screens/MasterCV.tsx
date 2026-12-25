@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { VersionHistory } from "./VersionHistory";
-import { api, type Contact, type Fact, type FactKind, type FactVersion } from "../api/client";
+import { api, type Contact, type Fact, type FactKind, type FactVersion, type QuestionBoard } from "../api/client";
+import { QuestionItem } from "../components/QuestionItem";
 import "./MasterCV.css";
 
 /**
@@ -86,6 +87,7 @@ export function MasterCV() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [contact, setContact] = useState<Contact | null>(null);
   const [savedContact, setSavedContact] = useState<string>("");
+  const [board, setBoard] = useState<QuestionBoard>({ open: [], answered: {} });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<Message>(null);
   const [saving, setSaving] = useState(false);
@@ -100,6 +102,8 @@ export function MasterCV() {
         setSavedContact(JSON.stringify(contactResponse));
       })
       .catch((error: unknown) => setLoadError(error instanceof Error ? error.message : String(error)));
+    // Extra help, so the page still works without it.
+    api.getQuestionBoard().then(setBoard).catch(() => undefined);
   }, []);
 
   const factChanges = useMemo(() => countChanges(facts, version?.facts ?? []), [facts, version]);
@@ -139,6 +143,7 @@ export function MasterCV() {
         const saved = await api.saveFacts(facts, "Edited on the Master CV screen");
         setVersion(saved);
         setFacts(saved.facts);
+        void refreshBoard(); // which answers still need detail
         setMessage({ tone: "ok", text: saved.id !== version?.id ? `Saved as version ${saved.id}.` : "No changes to save." });
       } else {
         setMessage({ tone: "ok", text: "Contact details saved." });
@@ -148,6 +153,22 @@ export function MasterCV() {
     } finally {
       setSaving(false);
     }
+  }
+
+  const refreshBoard = () => api.getQuestionBoard().then(setBoard).catch(() => undefined);
+
+  /**
+   * An answer is saved on the backend as its own new version: load that one. If something was edited
+   * while it was saving, keep the edits and only add the new fact.
+   */
+  async function afterAnswer() {
+    const before = version?.facts ?? [];
+    const latest = (await api.getFacts()).version;
+    const saved = latest?.facts ?? [];
+    const known = new Set(before.map((f) => f.key));
+    setVersion(latest);
+    setFacts((now) => (countChanges(now, before) === 0 ? saved : [...now, ...saved.filter((f) => !known.has(f.key))]));
+    await refreshBoard();
   }
 
   function discard() {
@@ -184,9 +205,12 @@ export function MasterCV() {
 
       <ContactCard contact={contact} onChange={setContact} />
 
+      <OpenQuestions questions={board.open} blocked={factsDirty} onAnswered={afterAnswer} />
+      <Answers facts={facts.filter((f) => f.key in board.answered)} answered={board.answered} onChange={update} onRemove={remove} />
+
       <div className="mcv-paper">
         {SECTIONS.map((section) => {
-          const topLevel = facts.filter((f) => f.kind === section.kind && f.parent === null);
+          const topLevel = facts.filter((f) => f.kind === section.kind && f.parent === null && !(f.key in board.answered));
           return (
             <section key={section.kind} aria-labelledby={`h-${section.kind}`}>
               <h2 id={`h-${section.kind}`} className="mcv-heading">{section.title}</h2>
@@ -234,12 +258,79 @@ export function MasterCV() {
           onRestored={(restored) => {
             setVersion(restored);
             setFacts(restored.facts);
+            void refreshBoard();
             setHistoryOpen(false);
             setMessage({ tone: "ok", text: `Restored. Saved as version ${restored.id}.` });
           }}
         />
       )}
     </div>
+  );
+}
+
+const FIRST_QUESTIONS = 5;
+
+/** Claude's questions from every job, most asked first. One answer covers the reworded versions too. */
+function OpenQuestions({ questions, blocked, onAnswered }: {
+  questions: QuestionBoard["open"];
+  blocked: boolean; // unsaved edits: an answer saves a new version, which would clash with them
+  onAnswered: () => Promise<void>;
+}) {
+  const [all, setAll] = useState(false);
+  if (questions.length === 0) return null;
+  const shown = all ? questions : questions.slice(0, FIRST_QUESTIONS);
+  return (
+    <details className="mcv-card mcv-fold">
+      <summary>
+        <h2>Do you have these?</h2>
+        <span className="count num">{questions.length}</span>
+      </summary>
+      {blocked && <p className="muted">Save or discard your changes first.</p>}
+      {/* Disabled, not removed: a half-typed answer stays where it is. */}
+      <fieldset className="mcv-questions" disabled={blocked}>
+        <ul className="questions">
+          {shown.map((question) => <QuestionItem key={question.id} question={question} onAnswered={onAnswered} />)}
+        </ul>
+        {questions.length > shown.length && <button className="quiet" onClick={() => setAll(true)}>Show all {questions.length}</button>}
+      </fieldset>
+    </details>
+  );
+}
+
+/**
+ * Facts saved as answers to Claude's questions. They're kept off the page because they aren't CV lines
+ * yet. Each shows its question, and the ones that only say "Yes" come first.
+ */
+function Answers({ facts, answered, onChange, onRemove }: {
+  facts: Fact[];
+  answered: QuestionBoard["answered"];
+  onChange: (key: string, patch: Partial<Fact>) => void;
+  onRemove: (key: string) => void;
+}) {
+  if (facts.length === 0) return null;
+  const isThin = (fact: Fact) => answered[fact.key]?.thin ?? false;
+  const thin = facts.filter(isThin);
+  return (
+    <details className="mcv-card mcv-fold">
+      <summary>
+        <h2>Your answers</h2>
+        <span className="count num">{facts.length}</span>
+        {thin.length > 0 && <span className="mcv-thin" title="A plain yes can't go on a CV. Say what you did.">Needs detail: {thin.length}</span>}
+      </summary>
+      <ul className="mcv-answers">
+        {[...thin, ...facts.filter((fact) => !isThin(fact))].map((fact) => (
+          <li key={fact.key}>
+            <label>
+              {answered[fact.key]?.question}
+              <textarea rows={2} value={fact.text} onChange={(event) => onChange(fact.key, { text: event.target.value })} />
+            </label>
+            <button className="quiet" aria-label={`Remove the answer to: ${answered[fact.key]?.question}`} onClick={() => onRemove(fact.key)}>
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

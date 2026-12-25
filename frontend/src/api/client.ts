@@ -371,6 +371,12 @@ export interface Question {
   answer: string | null;
 }
 
+/** Open questions from every job (reworded versions count as one) and the facts that came from an answer. */
+export interface QuestionBoard {
+  open: (Question & { asked: number })[];
+  answered: Record<string, { question: string; thin: boolean }>; // by fact key; thin = a bare "Yes"
+}
+
 /** How the PDF reads when copied, the way an applicant tracking system reads it. */
 export interface Readability {
   ok: boolean;
@@ -562,6 +568,7 @@ export const api = {
     request<FactVersion>("/cv/facts", { method: "PUT", ...json({ facts, note }) }),
   getFactVersions: () => request<FactVersionSummary[]>("/cv/versions"),
   getVersionChanges: (id: number) => request<string[]>(`/cv/versions/${id}/changes`),
+  getQuestionBoard: () => request<QuestionBoard>("/cv/questions"),
   restoreVersion: (id: number) => request<FactVersion>(`/cv/versions/${id}/restore`, { method: "POST" }),
   getContact: () => request<Contact>("/cv/contact"),
   saveContact: (contact: Contact) => request<Contact>("/cv/contact", { method: "PUT", ...json(contact) }),

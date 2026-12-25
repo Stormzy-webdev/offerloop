@@ -54,6 +54,59 @@ def open_questions(conn: sqlite3.Connection, asked: list[AskUser]) -> list[Quest
     return result
 
 
+class OpenQuestion(Question):
+    asked: int   # how many times it came up, counting reworded versions
+
+
+class AnsweredFact(BaseModel):
+    """A Master CV fact that was saved as the answer to one of Claude's questions."""
+
+    question: str
+    thin: bool   # it reads as a reply ("Yes"), not as a CV line, so tailoring can't use it
+
+
+class QuestionBoard(BaseModel):
+    open: list[OpenQuestion]
+    answered: dict[str, AnsweredFact]   # by fact key
+
+
+_YES = re.compile(r"^\s*(yes|yeah|yep)\b[\s,.!:;-]*(i (have|did|do|would|am|was|can)\b[\s,.!:;-]*)?", re.IGNORECASE)
+
+
+def is_thin(text: str) -> bool:
+    """Too little to use on a CV: "Yes", "Yes I have, that was normal practice", or under four words.
+
+    An answer that starts with "Yes" is judged on what follows, and needs a bit more to count as a real one.
+    """
+    rest = _YES.sub("", text)
+    return len(rest.split()) < (4 if rest == text else 6)
+
+
+def question_board(conn: sqlite3.Connection) -> QuestionBoard:
+    """Every open question across all jobs, most asked first, and the question behind each answered fact.
+
+    Reworded versions count as one question (newest wording shown), so one answer settles all of them.
+    """
+    rows = conn.execute("SELECT * FROM fact_questions ORDER BY id DESC").fetchall()
+    done = [row["question"] for row in rows if row["answer"] is not None]
+    board: list[OpenQuestion] = []
+    for row in rows:
+        if row["answer"] is not None or any(similar(row["question"], earlier) for earlier in done):
+            continue
+        same = next((q for q in board if similar(q.question, row["question"])), None)
+        if same:
+            same.asked += 1
+        else:
+            board.append(OpenQuestion(id=row["id"], question=row["question"], answer=None, asked=1))
+    board.sort(key=lambda q: -q.asked)   # a stable sort: newest first among equals
+
+    version = current_version(conn)
+    texts = {f.key: f.text for f in version.facts if f.kind == "extra"} if version else {}
+    answered = {row["created_fact_key"]: AnsweredFact(question=row["question"], thin=is_thin(texts[row["created_fact_key"]]))
+                for row in rows if row["created_fact_key"] in texts}
+    return QuestionBoard(open=board, answered=answered)
+
+
 class QuestionError(Exception):
     pass
 
@@ -72,12 +125,14 @@ def answer_question(conn: sqlite3.Connection, question_id: int, answer: str, fac
     if answer == "yes":
         text = (fact_text or "").strip()
         # It becomes a line Claude can use on your CV, so "yes" alone isn't enough: say what you did.
-        if len(text.split()) < 4 or text.lower().rstrip(".!") in {"yes", "yes i have", "yes i did", "yes i would"}:
+        if is_thin(text):
             raise QuestionError("Write what you did as a CV line, for example: \"Wrote the README for each of my "
                                 "GitHub projects.\" A plain yes can't go on a CV.")
         version = current_version(conn)
         facts = list(version.facts) if version else []
+        # Keys of removed answers stay taken: reusing one would tie the new fact to the old question.
         used = {f.key for f in facts}
+        used |= {r["created_fact_key"] for r in conn.execute("SELECT created_fact_key FROM fact_questions WHERE created_fact_key IS NOT NULL")}
         n = 1
         while f"extra.confirmed{n}" in used:
             n += 1

@@ -11,6 +11,7 @@ from ..cv.contact import Contact, get_contact, save_contact
 from ..cv.diff import describe, fact_diff
 from ..cv.facts import (Fact, FactSet, FactVersion, FactVersionSummary, current_version, get_version, list_versions,
                         save_version)
+from ..questions import QuestionBoard, question_board
 from .deps import get_db
 
 router = APIRouter(prefix="/api/cv", tags=["cv"])
@@ -38,6 +39,12 @@ def write_facts(body: SaveFactsRequest, conn: sqlite3.Connection = Depends(get_d
         # Show the first problem in plain words (e.g. "Duplicate fact key: ...").
         raise HTTPException(status_code=422, detail=error.errors()[0]["msg"].removeprefix("Value error, "))
     return save_version(conn, fact_set, body.note)
+
+
+@router.get("/questions")
+def read_questions(conn: sqlite3.Connection = Depends(get_db)) -> QuestionBoard:
+    """Claude's open questions from every job, and which facts came from an answer."""
+    return question_board(conn)
 
 
 @router.get("/versions")

@@ -11,6 +11,7 @@
 "React Native" = ["RN"]
 "Next.js" = ["NextJS"]
 "Vue" = ["Vue.js", "VueJS"]
+"SolidJS" = ["Solid.js"]
 "PostgreSQL" = ["Postgres", "PG", "psql"]
 "MongoDB" = ["Mongo"]
 "Firebase Firestore" = ["Firestore"]

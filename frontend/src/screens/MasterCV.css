@@ -45,6 +45,45 @@
 .mcv-card p {
   margin: 0;
 }
+/* Questions and answers: folded, so the CV page stays the first thing you see. */
+.mcv-fold summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.mcv-fold[open] summary {
+  margin-bottom: var(--space-3);
+}
+.mcv-questions {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.mcv-questions:disabled {
+  opacity: 0.6;
+}
+.mcv-thin {
+  margin-left: auto;
+  color: var(--caution);
+  font-size: var(--text-sm);
+}
+.mcv-answers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.mcv-answers li {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.mcv-answers label {
+  flex: 1;
+}
 .contact-grid,
 .field-grid {
   display: grid;

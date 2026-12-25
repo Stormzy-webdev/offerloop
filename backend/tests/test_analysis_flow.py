@@ -583,3 +583,80 @@ def test_you_can_write_the_headline_yourself(make_client):
     blocked = client.patch(f"/api/tailored/{tid}/headline", json={"action": "edit", "text": "Junior Developer – Kubernetes"}).json()
     assert not blocked["headline_check"]["ok"]          # still fact-checked
     assert client.patch(f"/api/tailored/{tid}/headline", json={"action": "edit", "text": " "}).status_code == 409
+
+
+def test_question_board_groups_rewordings_and_flags_thin_answers(make_client):
+    """One row per question across jobs; an answer closes every rewording; a bare yes is flagged."""
+    first, again = valid_reply(), valid_reply()
+    first["ask_user"] = [{"question": "Have you used MS SQL Server or written T-SQL in a course or project?", "why": ""},
+                         {"question": "Have you used Figma?", "why": ""}]
+    again["ask_user"] = [{"question": "Have you used MS SQL Server or T-SQL in a course, project or job?", "why": ""}]
+    client = make_client(FakeEngine([first, again]))
+    for text in ("Junior Developer at Acme. SQL Server.", "Analyst at Harborlight Systems. T-SQL reports, Durban."):
+        wait_for(client, client.post(f"/api/jobs/{new_job(client, text)}/analyse").json()["id"])
+
+    board = client.get("/api/cv/questions").json()
+    assert [q["asked"] for q in board["open"]] == [2, 1] and board["answered"] == {}
+
+    sql = board["open"][0]
+    for text in ("Yes, that was normal practice.", "yes"):
+        assert client.post(f"/api/fact-questions/{sql['id']}/answer", json={"answer": "yes", "fact_text": text}).status_code == 422
+    key = client.post(f"/api/fact-questions/{sql['id']}/answer",
+                      json={"answer": "yes", "fact_text": "Wrote T-SQL reports in a course project"}).json()["new_fact_key"]
+    board = client.get("/api/cv/questions").json()
+    assert [q["question"] for q in board["open"]] == ["Have you used Figma?"]
+    assert board["answered"][key] == {"question": sql["question"], "thin": False}
+
+    version = client.get("/api/cv/facts").json()["version"]["id"]
+    assert client.get(f"/api/cv/versions/{version}/changes").json() == ["New: Your answer: Wrote T-SQL reports in a course project"]
+
+    # Older versions of the app saved a bare "Yes": those are flagged.
+    facts = client.get("/api/cv/facts").json()["version"]["facts"]
+    for fact in facts:
+        if fact["key"] == key:
+            fact["text"] = "Yes"
+    client.put("/api/cv/facts", json={"facts": facts, "note": "test"})
+    assert client.get("/api/cv/questions").json()["answered"][key]["thin"]
+
+
+def test_skill_gaps_name_the_technology_you_do_not_show(make_client):
+    def need(n, text, status="missing", gap="real_gap", category="must"):
+        return {"id": f"r{n}", "text": text, "category": category, "status": status, "evidence_fact_ids": [],
+                "evidence_note": "", "dealbreaker": False, "gap_type": gap, "suggested_fix": ""}
+    one, two = valid_reply(), valid_reply()
+    one["requirements"] = [need(1, "Containerisation (Docker/Kubernetes)"), need(2, "Exposure to Azure"),
+                           need(3, "Solid understanding of teamwork"), need(4, "Degree in Computer Science"),
+                           need(5, "React and Azure", "partial")]
+    two["requirements"] = [need(1, "Azure is a plus", category="nice")]
+    client = make_client(FakeEngine([one, two]))
+    for text in ("Junior Developer at Acme. Cloud.", "Analyst at Harborlight Systems. Azure, Durban."):
+        wait_for(client, client.post(f"/api/jobs/{new_job(client, text)}/analyse").json()["id"])
+    # Azure once per advert; React is on the CV so it isn't blamed; no degree, and "Solid" isn't SolidJS.
+    assert client.get("/api/insights/gaps").json() == [
+        {"name": "Azure", "jobs": 2, "must_jobs": 1}, {"name": "Docker / Kubernetes", "jobs": 1, "must_jobs": 1}]
+
+
+def test_what_counts_as_a_thin_answer():
+    from offerloop.questions import is_thin
+    for text in ("Yes", "yes i have", "Did it", "Yes I have, that was normal practice.", "Yes, I received it after graduating."):
+        assert is_thin(text), text
+    for text in ("Wrote the README files", "Yes, I built the REST API for the booking app in Express"):
+        assert not is_thin(text), text
+
+
+def test_a_removed_answers_key_is_not_reused(make_client):
+    """Reusing extra.confirmed1 would show the new answer under the old question."""
+    reply = valid_reply()
+    reply["ask_user"] = [{"question": "Have you used Docker?", "why": ""}, {"question": "Have you used Figma?", "why": ""}]
+    client, _, _ = analysed_job(make_client, reply)
+
+    def answer(name, text):
+        question = next(q for q in client.get("/api/cv/questions").json()["open"] if name in q["question"])
+        return client.post(f"/api/fact-questions/{question['id']}/answer", json={"answer": "yes", "fact_text": text}).json()["new_fact_key"]
+
+    first = answer("Docker", "Used Docker for local development")
+    facts = [f for f in client.get("/api/cv/facts").json()["version"]["facts"] if f["key"] != first]
+    client.put("/api/cv/facts", json={"facts": facts, "note": "removed"})
+    second = answer("Figma", "Planned the Recipe Box screens in Figma")
+    assert second != first
+    assert client.get("/api/cv/questions").json()["answered"] == {second: {"question": "Have you used Figma?", "thin": False}}
