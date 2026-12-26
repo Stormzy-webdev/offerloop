@@ -1,0 +1,331 @@
+{
+  "job": {
+    "salary_text": "",
+    "closing_date_text": "28 February 2027",
+    "contact_person": "",
+    "source": "unknown",
+    "company": "Cobalt Ledger",
+    "title": "Backend Engineer (Python)",
+    "location": "Johannesburg",
+    "work_type": "hybrid",
+    "date_posted_text": "2 days ago"
+  },
+  "injection_flags": [],
+  "requirements": [
+    {
+      "id": "r1",
+      "text": "3+ years of backend development in Python",
+      "category": "experience",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.tidewater"
+      ],
+      "evidence_note": "Python developer since Jan 2023.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r2",
+      "text": "Strong SQL and database design",
+      "category": "must",
+      "status": "met",
+      "evidence_fact_ids": [
+        "proj.splitledger.b2",
+        "proj.stock.b1"
+      ],
+      "evidence_note": "Designed a schema.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r3",
+      "text": "Experience deploying with Docker",
+      "category": "must",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.tidewater.b3"
+      ],
+      "evidence_note": "Deployed two services.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r4",
+      "text": "A computer science or engineering degree",
+      "category": "must",
+      "status": "missing",
+      "evidence_fact_ids": [],
+      "evidence_note": "The diploma is in bookkeeping.",
+      "dealbreaker": true,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": "I don't have a computer science degree; I have a Python certificate and have run invoicing services since 2023."
+    },
+    {
+      "id": "r5",
+      "text": "Design and build Python services with FastAPI and PostgreSQL",
+      "category": "duty",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.tidewater.b1"
+      ],
+      "evidence_note": "Invoice services.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r6",
+      "text": "Keep payment flows correct",
+      "category": "duty",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.tidewater.b2"
+      ],
+      "evidence_note": "Idempotency and transactions.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r7",
+      "text": "Add monitoring and write runbooks",
+      "category": "duty",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.tidewater.b3"
+      ],
+      "evidence_note": "Both done.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r8",
+      "text": "Mentor junior developers",
+      "category": "duty",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.tidewater.b4"
+      ],
+      "evidence_note": "Weekly reviews.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    }
+  ],
+  "top_strength": "invoice services with safe payments",
+  "top_gap": "no computer science degree",
+  "ask_user": [],
+  "tailored_cv": {
+    "headline": "Backend Engineer (Python) – FastAPI, PostgreSQL and Docker",
+    "headline_fact_ids": [
+      "skill.backend",
+      "skill.tools"
+    ],
+    "sections": [
+      {
+        "name": "profile",
+        "items": [
+          {
+            "fact_ids": [
+              "profile",
+              "job.tidewater",
+              "job.tidewater.b1",
+              "job.tidewater.b2",
+              "edu.course",
+              "job.fernleaf"
+            ],
+            "text": "Python developer running FastAPI and PostgreSQL invoicing services, with care for payments that must not be lost or repeated. Brings an accounts background and a Python Developer Certificate to finance software.",
+            "change_type": "reworded",
+            "reason": "The advert is about invoices and correct payments."
+          }
+        ]
+      },
+      {
+        "name": "skills",
+        "items": [
+          {
+            "fact_ids": [
+              "skill.backend"
+            ],
+            "text": "Backend: Python, FastAPI, PostgreSQL, SQL, SQLAlchemy, REST APIs, pytest",
+            "change_type": "reworded",
+            "reason": "Advert keywords first."
+          },
+          {
+            "fact_ids": [
+              "skill.tools"
+            ],
+            "text": "Tools: Docker, Docker Compose, GitHub Actions, Linux, Git",
+            "change_type": "reworded",
+            "reason": "Docker is required."
+          }
+        ]
+      },
+      {
+        "name": "experience",
+        "items": [
+          {
+            "fact_ids": [
+              "job.tidewater.b1"
+            ],
+            "text": "Built FastAPI services with PostgreSQL that process 1,200 supplier invoices a week.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.tidewater.b2"
+            ],
+            "text": "Added idempotency keys and database transactions to the payment import, which stopped duplicate payments.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.tidewater.b3"
+            ],
+            "text": "Wrote runbooks and monitoring alerts for 2 services and deployed them with Docker.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.tidewater.b4"
+            ],
+            "text": "Mentored a junior developer through weekly code reviews and pairing.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.fernleaf.b2"
+            ],
+            "text": "Wrote Python and pandas scripts that turned messy spreadsheets into a monthly cash report.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.fernleaf.b1"
+            ],
+            "text": "Reconciled accounts for 60 suppliers and explained the differences in plain words to branch managers.",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "projects",
+        "items": [
+          {
+            "fact_ids": [
+              "proj.splitledger.b1"
+            ],
+            "text": "Built a REST API that records shared expenses and settles balances inside database transactions.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.splitledger.b2"
+            ],
+            "text": "Designed the database schema and covered the balance rules with pytest tests.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.stock.b2"
+            ],
+            "text": "Wrote pandas scripts that clean 3 years of sample sales spreadsheets, checked with pytest tests.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.stock.b1"
+            ],
+            "text": "Built a Power BI dashboard over a SQL database that shows slow-moving stock for a made-up shop.",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "education",
+        "items": [
+          {
+            "fact_ids": [
+              "edu.course"
+            ],
+            "text": "Python Developer Certificate, Codeyard Academy, 2022",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "edu.diploma"
+            ],
+            "text": "Diploma in Bookkeeping, Northfield College, 2016 to 2018",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "additional",
+        "items": [
+          {
+            "fact_ids": [
+              "extra.languages"
+            ],
+            "text": "Languages: English, Sesotho",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      }
+    ]
+  },
+  "relevance_order": [
+    "job.tidewater.b1",
+    "job.tidewater.b2",
+    "job.tidewater.b3",
+    "job.tidewater.b4",
+    "job.fernleaf.b2",
+    "job.fernleaf.b1",
+    "proj.splitledger.b1",
+    "proj.splitledger.b2",
+    "proj.stock.b2",
+    "proj.stock.b1"
+  ],
+  "cover_note": "I'm applying for the Backend Engineer (Python) role at Cobalt Ledger. I build FastAPI and PostgreSQL services for supplier invoices and stopped duplicate payments with idempotency keys. I don't have a computer science degree.",
+  "best_projects": [
+    {
+      "fact_id": "proj.splitledger",
+      "why": "Balances kept correct with transactions.",
+      "pitch": "I built an API that records shared expenses and settles balances."
+    }
+  ],
+  "project_order": [
+    "proj.splitledger",
+    "proj.stock"
+  ],
+  "outreach": {
+    "contact_type": "the hiring manager",
+    "linkedin_search": "Cobalt Ledger recruiter",
+    "note_draft": "Hi, I've applied for the Backend Engineer (Python) role at Cobalt Ledger and would be glad to talk about it."
+  }
+}

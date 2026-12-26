@@ -1,0 +1,170 @@
+{
+  "_comment": "A second invented person (Sam Testerson, bookkeeping then Python) for the evaluation adverts. Not based on any real CV.",
+  "facts": [
+    {
+      "key": "profile",
+      "kind": "profile",
+      "text": "Python developer who started in an accounts office, automating reports, and now builds and looks after invoicing services."
+    },
+    {
+      "key": "skill.backend",
+      "kind": "skill",
+      "label": "Backend",
+      "items": [
+        "Python",
+        "FastAPI",
+        "REST APIs",
+        "PostgreSQL",
+        "SQL",
+        "SQLAlchemy",
+        "pytest"
+      ]
+    },
+    {
+      "key": "skill.data",
+      "kind": "skill",
+      "label": "Data",
+      "items": [
+        "pandas",
+        "Power BI",
+        "Excel",
+        "data modelling"
+      ]
+    },
+    {
+      "key": "skill.tools",
+      "kind": "skill",
+      "label": "Tools",
+      "items": [
+        "Git",
+        "Docker",
+        "Docker Compose",
+        "GitHub Actions",
+        "Linux"
+      ]
+    },
+    {
+      "key": "job.tidewater",
+      "kind": "job",
+      "title": "Python Developer",
+      "employer": "Tidewater Freight",
+      "start": "Jan 2023",
+      "end": "Present"
+    },
+    {
+      "key": "job.tidewater.b1",
+      "kind": "bullet",
+      "parent": "job.tidewater",
+      "text": "Built FastAPI services with PostgreSQL that process 1,200 supplier invoices a week."
+    },
+    {
+      "key": "job.tidewater.b2",
+      "kind": "bullet",
+      "parent": "job.tidewater",
+      "text": "Added idempotency keys and database transactions to the payment import, which stopped duplicate payments."
+    },
+    {
+      "key": "job.tidewater.b3",
+      "kind": "bullet",
+      "parent": "job.tidewater",
+      "text": "Wrote runbooks and monitoring alerts for 2 services and deployed them with Docker."
+    },
+    {
+      "key": "job.tidewater.b4",
+      "kind": "bullet",
+      "parent": "job.tidewater",
+      "text": "Mentored a junior developer through weekly code reviews and pairing."
+    },
+    {
+      "key": "job.fernleaf",
+      "kind": "job",
+      "title": "Accounts Clerk",
+      "employer": "Fernleaf Wholesale",
+      "start": "Feb 2019",
+      "end": "Dec 2022"
+    },
+    {
+      "key": "job.fernleaf.b1",
+      "kind": "bullet",
+      "parent": "job.fernleaf",
+      "text": "Reconciled accounts for 60 suppliers and explained the differences in plain words to branch managers."
+    },
+    {
+      "key": "job.fernleaf.b2",
+      "kind": "bullet",
+      "parent": "job.fernleaf",
+      "text": "Wrote Python and pandas scripts that turned messy spreadsheets into a monthly cash report."
+    },
+    {
+      "key": "proj.stock",
+      "kind": "project",
+      "name": "Stock Insights",
+      "note": "Personal project",
+      "stack": [
+        "Python",
+        "pandas",
+        "SQL",
+        "Power BI"
+      ],
+      "link": "github.com/example-sam/stock-insights"
+    },
+    {
+      "key": "proj.stock.b1",
+      "kind": "bullet",
+      "parent": "proj.stock",
+      "text": "Built a Power BI dashboard over a SQL database that shows slow-moving stock for a made-up shop."
+    },
+    {
+      "key": "proj.stock.b2",
+      "kind": "bullet",
+      "parent": "proj.stock",
+      "text": "Wrote pandas scripts that clean 3 years of sample sales spreadsheets, checked with pytest tests."
+    },
+    {
+      "key": "proj.splitledger",
+      "kind": "project",
+      "name": "Split Ledger",
+      "note": "Personal project",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL"
+      ],
+      "link": "github.com/example-sam/split-ledger"
+    },
+    {
+      "key": "proj.splitledger.b1",
+      "kind": "bullet",
+      "parent": "proj.splitledger",
+      "text": "Built a REST API that records shared expenses and settles balances inside database transactions."
+    },
+    {
+      "key": "proj.splitledger.b2",
+      "kind": "bullet",
+      "parent": "proj.splitledger",
+      "text": "Designed the database schema and covered the balance rules with pytest tests."
+    },
+    {
+      "key": "edu.diploma",
+      "kind": "education",
+      "title": "Diploma in Bookkeeping",
+      "institution": "Northfield College",
+      "start": "2016",
+      "end": "2018"
+    },
+    {
+      "key": "edu.course",
+      "kind": "education",
+      "title": "Python Developer Certificate",
+      "institution": "Codeyard Academy",
+      "start": "2022",
+      "end": "2022"
+    },
+    {
+      "key": "extra.languages",
+      "kind": "extra",
+      "label": "Languages",
+      "text": "English, Sesotho"
+    }
+  ]
+}

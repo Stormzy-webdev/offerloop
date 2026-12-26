@@ -1,0 +1,342 @@
+{
+  "job": {
+    "salary_text": "",
+    "closing_date_text": "14 February 2027",
+    "contact_person": "",
+    "source": "unknown",
+    "company": "Pebble Foundry",
+    "title": "Frontend Developer (React)",
+    "location": "South Africa",
+    "work_type": "remote",
+    "date_posted_text": "1 week ago"
+  },
+  "injection_flags": [],
+  "requirements": [
+    {
+      "id": "r1",
+      "text": "1 to 3 years of React and TypeScript",
+      "category": "experience",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.lantern",
+        "job.lantern.b1"
+      ],
+      "evidence_note": "A React dashboard since Mar 2024.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r2",
+      "text": "Comfortable with Git and pull request reviews",
+      "category": "must",
+      "status": "partial",
+      "evidence_fact_ids": [
+        "skill.tools"
+      ],
+      "evidence_note": "Git yes; reviews not shown.",
+      "dealbreaker": false,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r3",
+      "text": "Some experience calling REST APIs",
+      "category": "must",
+      "status": "met",
+      "evidence_fact_ids": [
+        "proj.booking.b2"
+      ],
+      "evidence_note": "Built and used a REST API.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r4",
+      "text": "Build and maintain React components",
+      "category": "duty",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.lantern.b1"
+      ],
+      "evidence_note": "A dashboard in React.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r5",
+      "text": "Work with designers to turn mockups into accessible pages",
+      "category": "duty",
+      "status": "missing",
+      "evidence_fact_ids": [],
+      "evidence_note": "No designer or accessibility fact.",
+      "dealbreaker": false,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r6",
+      "text": "Write unit tests for the components",
+      "category": "duty",
+      "status": "partial",
+      "evidence_fact_ids": [
+        "proj.helpdesk.b2"
+      ],
+      "evidence_note": "Tests, though not of components.",
+      "dealbreaker": false,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r7",
+      "text": "Review other people's pull requests",
+      "category": "duty",
+      "status": "missing",
+      "evidence_fact_ids": [],
+      "evidence_note": "No review fact.",
+      "dealbreaker": false,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": ""
+    }
+  ],
+  "top_strength": "React in daily use and a booking platform",
+  "top_gap": "no accessibility work shown",
+  "ask_user": [],
+  "tailored_cv": {
+    "headline": "Frontend Developer (React) – TypeScript and REST APIs",
+    "headline_fact_ids": [
+      "skill.frontend",
+      "skill.backend"
+    ],
+    "sections": [
+      {
+        "name": "profile",
+        "items": [
+          {
+            "fact_ids": [
+              "profile",
+              "job.lantern.b1",
+              "proj.booking.b1",
+              "proj.booking.b2",
+              "skill.frontend"
+            ],
+            "text": "Developer with two years of professional experience and React screens people use every day, including a delivery dashboard and a full-stack booking platform with its own REST API. Came to software from museum AR work through a full stack bootcamp.",
+            "change_type": "reworded",
+            "reason": "Matches the booking screens in the advert."
+          }
+        ]
+      },
+      {
+        "name": "skills",
+        "items": [
+          {
+            "fact_ids": [
+              "skill.frontend"
+            ],
+            "text": "Frontend: React, TypeScript, JavaScript (ES6+), HTML5, CSS3",
+            "change_type": "reworded",
+            "reason": "The advert's stack first."
+          },
+          {
+            "fact_ids": [
+              "skill.backend"
+            ],
+            "text": "APIs and testing: REST APIs, Node.js, Vitest",
+            "change_type": "reworded",
+            "reason": "REST calls and unit tests."
+          },
+          {
+            "fact_ids": [
+              "skill.tools"
+            ],
+            "text": "Tools: Git, GitHub Actions",
+            "change_type": "reworded",
+            "reason": "Git is asked for."
+          }
+        ]
+      },
+      {
+        "name": "experience",
+        "items": [
+          {
+            "fact_ids": [
+              "job.lantern.b1"
+            ],
+            "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.lantern.b2"
+            ],
+            "text": "Wrote a FastAPI service with PostgreSQL that replaced a shared spreadsheet.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.lantern.b3"
+            ],
+            "text": "Led a team of 3 interns on a route-planning prototype.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.harbour.b1"
+            ],
+            "text": "Delivered AR training to 25 students and kept the headsets running.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.harbour.b2.b1",
+              "job.harbour.b2"
+            ],
+            "text": "Built a Unity museum tour prototype with a 3D coin reward for completing each task.",
+            "change_type": "reworded",
+            "reason": "Stands on its own as a bullet."
+          }
+        ]
+      },
+      {
+        "name": "projects",
+        "items": [
+          {
+            "fact_ids": [
+              "proj.booking.b1"
+            ],
+            "text": "Built a full-stack booking platform where guests search listings and hosts manage them.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.booking.b2"
+            ],
+            "text": "Designed a REST API with JWT authentication and role-based access for guests, hosts and admins.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.marks.b1"
+            ],
+            "text": "Built a web app that turns a class's marks into draft report comments that the teacher reviews and approves.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.marks.b2"
+            ],
+            "text": "Kept learner names out of the AI request, with automated tests that check exactly what is sent.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.helpdesk.b1"
+            ],
+            "text": "Built an AI copilot for a fictional support team: it reads a ticket, looks up help articles through an MCP server, and drafts a cited reply that a person must approve.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.helpdesk.b2"
+            ],
+            "text": "Wrote a TypeScript MCP server with 4 read-only tools over PostgreSQL, covered by 43 Vitest tests.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.helpdesk.b3"
+            ],
+            "text": "Logged cost and latency for every run and deployed the server on Render with GitHub Actions CI.",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "education",
+        "items": [
+          {
+            "fact_ids": [
+              "edu.bootcamp"
+            ],
+            "text": "Full Stack Web Development Bootcamp, Codeyard Academy, 2022 to 2023",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "edu.degree"
+            ],
+            "text": "Degree in Biology, Coastal University, 2018 to 2021",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "additional",
+        "items": [
+          {
+            "fact_ids": [
+              "extra.languages"
+            ],
+            "text": "Languages: English, isiZulu",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      }
+    ]
+  },
+  "relevance_order": [
+    "job.lantern.b1",
+    "job.lantern.b2",
+    "job.lantern.b3",
+    "job.harbour.b1",
+    "job.harbour.b2.b1",
+    "proj.booking.b1",
+    "proj.booking.b2",
+    "proj.marks.b1",
+    "proj.marks.b2",
+    "proj.helpdesk.b1",
+    "proj.helpdesk.b2",
+    "proj.helpdesk.b3"
+  ],
+  "cover_note": "I'm applying for the Frontend Developer (React) role at Pebble Foundry. I built a React dashboard that 40 dispatchers use daily and a booking platform. I haven't worked with designers on mockups yet.",
+  "best_projects": [
+    {
+      "fact_id": "proj.booking",
+      "why": "A booking product in React.",
+      "pitch": "I built a full-stack booking platform where guests search listings."
+    }
+  ],
+  "project_order": [
+    "proj.booking",
+    "proj.marks",
+    "proj.helpdesk"
+  ],
+  "outreach": {
+    "contact_type": "the hiring manager",
+    "linkedin_search": "Pebble Foundry recruiter",
+    "note_draft": "Hi, I've applied for the Frontend Developer (React) role at Pebble Foundry and would be glad to talk about it."
+  }
+}

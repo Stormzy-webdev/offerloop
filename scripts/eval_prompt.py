@@ -1,18 +1,17 @@
-"""Run the evaluation adverts through the real Claude engine and write a report.
+r"""Run the evaluation adverts through the real Claude engine and write a report.
 
     backend\.venv\Scripts\python -X utf8 scripts\eval_prompt.py            run (asks first, spends Claude calls)
     backend\.venv\Scripts\python -X utf8 scripts\eval_prompt.py --compare OLD.json NEW.json
 
-The adverts and the person are invented (backend/tests/fixtures). Each advert uses one Claude call, two if the
+The adverts and the people are invented (backend/tests/fixtures). Each advert uses one Claude call, two if the
 retry is needed. The run happens in a temporary data folder, so it never touches your own jobs or Master CV, but
-the calls count against your real daily limit, so the script checks that limit first.
+the calls use your Claude Pro allowance, so the script checks the daily limit first (the app won't show them).
 Reports go to private/evals/ (that folder is ignored by git).
 """
 
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 import tempfile
 import time
@@ -26,7 +25,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from offerloop.ai.prompt import PROMPT_VERSION  # noqa: E402
 from offerloop.db import connect  # noqa: E402
-from offerloop.evals import EvalReport, compare, load_report, render_markdown, save_report, score_view  # noqa: E402
+from offerloop.evals import EvalReport, accept_suggestions, compare, load_report, person_facts, render_markdown, save_report, score_view  # noqa: E402
 from offerloop.main import create_app  # noqa: E402
 from offerloop.paths import DataPaths, data_paths  # noqa: E402
 from offerloop.settings import get_settings  # noqa: E402
@@ -60,7 +59,7 @@ def run_one(client: TestClient, advert: Path) -> tuple[dict, int, float]:
     seconds = time.time() - started
     if status["status"] != "done":
         raise SystemExit(f"{advert.name}: {status['status']}: {status.get('error_text') or status.get('error')}")
-    view = client.get(f"/api/jobs/{job_id}").json()
+    view = accept_suggestions(client, job_id)   # score Claude's wording, not the original
     usage = client.get("/api/usage").json()
     return view, usage["used_today"], seconds
 
@@ -83,16 +82,16 @@ def main() -> None:
     if not args.yes and input("Run it? (y/n) ").strip().lower() != "y":
         raise SystemExit("Cancelled. Nothing was run.")
 
-    facts = json.loads((FIXTURES / "harborlight_cv.json").read_text(encoding="utf-8"))["facts"]
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         paths = DataPaths(Path(tmp) / "data")
         paths.ensure()
         with TestClient(create_app(paths)) as client:   # the real engine: your Claude subscription
-            assert client.put("/api/cv/facts", json={"facts": facts}).status_code == 200
             model = client.get("/api/settings").json()["model"]
             used_before = 0
             for advert in ADVERTS:
+                # Each advert has its own invented person, so their Master CV goes in first.
+                assert client.put("/api/cv/facts", json={"facts": person_facts(advert)}).status_code == 200
                 view, used, seconds = run_one(client, advert)
                 rows.append(score_view(advert.stem, view, used - used_before, seconds))
                 used_before = used

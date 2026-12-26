@@ -1,0 +1,273 @@
+{
+  "job": {
+    "salary_text": "",
+    "closing_date_text": "",
+    "contact_person": "",
+    "source": "unknown",
+    "company": "Marlin Data",
+    "title": "Junior Data Analyst",
+    "location": "Durban",
+    "work_type": "unknown",
+    "date_posted_text": "5 days ago"
+  },
+  "injection_flags": [],
+  "requirements": [
+    {
+      "id": "r1",
+      "text": "Know SQL and Python",
+      "category": "must",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.fernleaf.b2",
+        "proj.stock.b1"
+      ],
+      "evidence_note": "Scripts and a SQL database.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r2",
+      "text": "Have used a dashboard tool such as Power BI or Metabase",
+      "category": "must",
+      "status": "met",
+      "evidence_fact_ids": [
+        "proj.stock.b1"
+      ],
+      "evidence_note": "A Power BI dashboard.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r3",
+      "text": "Explain numbers to people who are not technical",
+      "category": "must",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.fernleaf.b1"
+      ],
+      "evidence_note": "Explained differences to managers.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r4",
+      "text": "Experience with pandas",
+      "category": "nice",
+      "status": "met",
+      "evidence_fact_ids": [
+        "job.fernleaf.b2",
+        "proj.stock.b2"
+      ],
+      "evidence_note": "Used for reports.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r5",
+      "text": "Good written English",
+      "category": "must",
+      "status": "partial",
+      "evidence_fact_ids": [
+        "extra.languages"
+      ],
+      "evidence_note": "English listed; no written sample.",
+      "dealbreaker": false,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": ""
+    }
+  ],
+  "top_strength": "spreadsheets to reports, and a dashboard",
+  "top_gap": "",
+  "ask_user": [],
+  "tailored_cv": {
+    "headline": "Junior Data Analyst – SQL, Python and Power BI",
+    "headline_fact_ids": [
+      "skill.backend",
+      "skill.data"
+    ],
+    "sections": [
+      {
+        "name": "profile",
+        "items": [
+          {
+            "fact_ids": [
+              "profile",
+              "job.fernleaf.b1",
+              "job.fernleaf.b2",
+              "proj.stock.b1"
+            ],
+            "text": "Accounts clerk turned Python developer who turns messy spreadsheets into reports with pandas, builds Power BI dashboards on SQL data and explains the numbers in plain words to managers.",
+            "change_type": "reworded",
+            "reason": "Mirrors the advert's own wording."
+          }
+        ]
+      },
+      {
+        "name": "skills",
+        "items": [
+          {
+            "fact_ids": [
+              "skill.backend",
+              "skill.data"
+            ],
+            "text": "Analysis: SQL, Python, pandas, Power BI, Excel, data modelling",
+            "change_type": "reworded",
+            "reason": "Advert keywords first."
+          },
+          {
+            "fact_ids": [
+              "skill.tools"
+            ],
+            "text": "Tools: Git, Docker",
+            "change_type": "reworded",
+            "reason": "Kept short."
+          }
+        ]
+      },
+      {
+        "name": "experience",
+        "items": [
+          {
+            "fact_ids": [
+              "job.fernleaf.b2"
+            ],
+            "text": "Wrote Python and pandas scripts that turned messy spreadsheets into a monthly cash report.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.fernleaf.b1"
+            ],
+            "text": "Reconciled accounts for 60 suppliers and explained the differences in plain words to branch managers.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.tidewater.b1"
+            ],
+            "text": "Built FastAPI services with PostgreSQL that process 1,200 supplier invoices a week.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.tidewater.b3"
+            ],
+            "text": "Wrote runbooks and monitoring alerts for 2 services and deployed them with Docker.",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "projects",
+        "items": [
+          {
+            "fact_ids": [
+              "proj.stock.b1"
+            ],
+            "text": "Built a Power BI dashboard over a SQL database that shows slow-moving stock for a made-up shop.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.stock.b2"
+            ],
+            "text": "Wrote pandas scripts that clean 3 years of sample sales spreadsheets, checked with pytest tests.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.splitledger.b2"
+            ],
+            "text": "Designed the database schema and covered the balance rules with pytest tests.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.splitledger.b1"
+            ],
+            "text": "Built a REST API that records shared expenses and settles balances inside database transactions.",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "education",
+        "items": [
+          {
+            "fact_ids": [
+              "edu.course"
+            ],
+            "text": "Python Developer Certificate, Codeyard Academy, 2022",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "edu.diploma"
+            ],
+            "text": "Diploma in Bookkeeping, Northfield College, 2016 to 2018",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "additional",
+        "items": [
+          {
+            "fact_ids": [
+              "extra.languages"
+            ],
+            "text": "Languages: English, Sesotho",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      }
+    ]
+  },
+  "relevance_order": [
+    "job.fernleaf.b2",
+    "job.fernleaf.b1",
+    "job.tidewater.b1",
+    "job.tidewater.b3",
+    "proj.stock.b1",
+    "proj.stock.b2",
+    "proj.splitledger.b2",
+    "proj.splitledger.b1"
+  ],
+  "cover_note": "I'm applying for the Junior Data Analyst role at Marlin Data. I wrote pandas scripts that turned messy spreadsheets into a monthly cash report and built a Power BI dashboard on a SQL database.",
+  "best_projects": [
+    {
+      "fact_id": "proj.stock",
+      "why": "A dashboard and spreadsheet cleaning.",
+      "pitch": "I built a Power BI dashboard that shows slow-moving stock."
+    }
+  ],
+  "project_order": [
+    "proj.stock",
+    "proj.splitledger"
+  ],
+  "outreach": {
+    "contact_type": "the hiring manager",
+    "linkedin_search": "Marlin Data recruiter",
+    "note_draft": "Hi, I've applied for the Junior Data Analyst role at Marlin Data and would be glad to talk about it."
+  }
+}

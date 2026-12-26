@@ -12,6 +12,34 @@ from pathlib import Path
 from pydantic import BaseModel
 
 
+DEFAULT_PERSON = "harborlight_cv.json"
+
+
+def person_facts(advert: Path) -> list[dict]:
+    """The invented person's Master CV to use for one advert.
+
+    people.json (next to the adverts) lists the adverts that use someone other than the default person.
+    """
+    people = json.loads((advert.parent / "people.json").read_text(encoding="utf-8"))
+    cv = advert.parent.parent / people.get(advert.stem, DEFAULT_PERSON)
+    return json.loads(cv.read_text(encoding="utf-8"))["facts"]
+
+
+def accept_suggestions(client, job_id: int) -> dict:
+    """Accept every suggestion that passed the fact check, then return the job view (`client` talks to the app).
+
+    Without this the view describes your original wording, with no headline, not what Claude wrote,
+    so every run would report a broken headline rule.
+    """
+    tailored = client.get(f"/api/jobs/{job_id}").json()["tailored"]
+    client.post(f"/api/tailored/{tailored['id']}/accept-all").raise_for_status()   # or the report would score the wrong wording
+    # Refused (and left as it is) if the headline failed the fact check.
+    headline = client.patch(f"/api/tailored/{tailored['id']}/headline", json={"action": "accept"})
+    if headline.status_code != 409:
+        headline.raise_for_status()
+    return client.get(f"/api/jobs/{job_id}").json()
+
+
 class EvalRow(BaseModel):
     advert: str
     calls: int                 # Claude calls used (2 means the one retry was needed)

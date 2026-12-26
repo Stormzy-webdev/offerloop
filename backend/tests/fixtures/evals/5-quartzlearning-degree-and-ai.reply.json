@@ -1,0 +1,345 @@
+{
+  "job": {
+    "salary_text": "",
+    "closing_date_text": "12 March 2027",
+    "contact_person": "",
+    "source": "unknown",
+    "company": "Quartz Learning",
+    "title": "Associate Software Developer",
+    "location": "Pretoria",
+    "work_type": "onsite",
+    "date_posted_text": "10 days ago"
+  },
+  "injection_flags": [],
+  "requirements": [
+    {
+      "id": "r1",
+      "text": "A BSc in Computer Science or a related degree",
+      "category": "must",
+      "status": "missing",
+      "evidence_fact_ids": [],
+      "evidence_note": "The degree is in Biology.",
+      "dealbreaker": true,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": "My degree is in Biology; my software skills come from a bootcamp and projects I deployed."
+    },
+    {
+      "id": "r2",
+      "text": "Node.js, React, and one SQL database",
+      "category": "must",
+      "status": "met",
+      "evidence_fact_ids": [
+        "skill.backend",
+        "proj.marks.b1",
+        "job.lantern.b2"
+      ],
+      "evidence_note": "All three used.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r3",
+      "text": "Good communication skills",
+      "category": "must",
+      "status": "partial",
+      "evidence_fact_ids": [
+        "job.harbour.b1"
+      ],
+      "evidence_note": "Trained students.",
+      "dealbreaker": false,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r4",
+      "text": "Build features across a Node.js API and React front end",
+      "category": "duty",
+      "status": "met",
+      "evidence_fact_ids": [
+        "proj.marks.b1",
+        "proj.booking.b2"
+      ],
+      "evidence_note": "Full-stack work.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r5",
+      "text": "Use AI-assisted development tools in daily work",
+      "category": "duty",
+      "status": "met",
+      "evidence_fact_ids": [
+        "extra.claude"
+      ],
+      "evidence_note": "Uses Claude Code daily.",
+      "dealbreaker": false,
+      "gap_type": "none",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r6",
+      "text": "Write short technical documentation and record demo videos",
+      "category": "duty",
+      "status": "missing",
+      "evidence_fact_ids": [],
+      "evidence_note": "No fact.",
+      "dealbreaker": false,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": ""
+    },
+    {
+      "id": "r7",
+      "text": "Take part in weekly demos",
+      "category": "duty",
+      "status": "missing",
+      "evidence_fact_ids": [],
+      "evidence_note": "No fact.",
+      "dealbreaker": false,
+      "gap_type": "real_gap",
+      "suggested_fix": "",
+      "honest_answer": ""
+    }
+  ],
+  "top_strength": "React and Node.js, with Claude Code",
+  "top_gap": "no computer science degree",
+  "ask_user": [],
+  "tailored_cv": {
+    "headline": "Associate Software Developer – Node.js, React and PostgreSQL",
+    "headline_fact_ids": [
+      "skill.frontend",
+      "skill.backend"
+    ],
+    "sections": [
+      {
+        "name": "profile",
+        "items": [
+          {
+            "fact_ids": [
+              "profile",
+              "job.lantern.b1",
+              "proj.marks",
+              "edu.degree",
+              "edu.bootcamp",
+              "extra.claude"
+            ],
+            "text": "Developer with two years of professional experience building React and Node.js tools, including a report helper for teachers, and planning work daily with Claude Code. Degree in Biology, with software skills built through a full stack bootcamp and hands-on projects.",
+            "change_type": "reworded",
+            "reason": "Education product and AI tools, both in the advert."
+          }
+        ]
+      },
+      {
+        "name": "skills",
+        "items": [
+          {
+            "fact_ids": [
+              "skill.frontend",
+              "skill.backend"
+            ],
+            "text": "Languages and frameworks: Node.js, React, TypeScript, JavaScript (ES6+), Express, PostgreSQL",
+            "change_type": "reworded",
+            "reason": "The required stack first."
+          },
+          {
+            "fact_ids": [
+              "skill.ai",
+              "skill.tools"
+            ],
+            "text": "AI tools: Claude Code, Claude API, prompt design",
+            "change_type": "reworded",
+            "reason": "The team uses AI assistants daily."
+          },
+          {
+            "fact_ids": [
+              "skill.tools"
+            ],
+            "text": "Tools: Git, GitHub Actions, Docker Compose",
+            "change_type": "reworded",
+            "reason": "Delivery."
+          }
+        ]
+      },
+      {
+        "name": "experience",
+        "items": [
+          {
+            "fact_ids": [
+              "job.lantern.b1"
+            ],
+            "text": "Built a React dashboard that 40 dispatchers use daily to track deliveries.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.lantern.b2"
+            ],
+            "text": "Wrote a FastAPI service with PostgreSQL that replaced a shared spreadsheet.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.lantern.b3"
+            ],
+            "text": "Led a team of 3 interns on a route-planning prototype.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.harbour.b1"
+            ],
+            "text": "Delivered AR training to 25 students and kept the headsets running.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "job.harbour.b2.b1",
+              "job.harbour.b2"
+            ],
+            "text": "Built a Unity museum tour prototype with a 3D coin reward for completing each task.",
+            "change_type": "reworded",
+            "reason": "Stands on its own as a bullet."
+          }
+        ]
+      },
+      {
+        "name": "projects",
+        "items": [
+          {
+            "fact_ids": [
+              "proj.marks.b1"
+            ],
+            "text": "Built a web app that turns a class's marks into draft report comments that the teacher reviews and approves.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.marks.b2"
+            ],
+            "text": "Kept learner names out of the AI request, with automated tests that check exactly what is sent.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.helpdesk.b1"
+            ],
+            "text": "Built an AI copilot for a fictional support team: it reads a ticket, looks up help articles through an MCP server, and drafts a cited reply that a person must approve.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.helpdesk.b2"
+            ],
+            "text": "Wrote a TypeScript MCP server with 4 read-only tools over PostgreSQL, covered by 43 Vitest tests.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.helpdesk.b3"
+            ],
+            "text": "Logged cost and latency for every run and deployed the server on Render with GitHub Actions CI.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.booking.b1"
+            ],
+            "text": "Built a full-stack booking platform where guests search listings and hosts manage them.",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "proj.booking.b2"
+            ],
+            "text": "Designed a REST API with JWT authentication and role-based access for guests, hosts and admins.",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "education",
+        "items": [
+          {
+            "fact_ids": [
+              "edu.bootcamp"
+            ],
+            "text": "Full Stack Web Development Bootcamp, Codeyard Academy, 2022 to 2023",
+            "change_type": "unchanged",
+            "reason": ""
+          },
+          {
+            "fact_ids": [
+              "edu.degree"
+            ],
+            "text": "Degree in Biology, Coastal University, 2018 to 2021",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "name": "additional",
+        "items": [
+          {
+            "fact_ids": [
+              "extra.languages"
+            ],
+            "text": "Languages: English, isiZulu",
+            "change_type": "unchanged",
+            "reason": ""
+          }
+        ]
+      }
+    ]
+  },
+  "relevance_order": [
+    "job.lantern.b1",
+    "job.lantern.b2",
+    "job.lantern.b3",
+    "job.harbour.b1",
+    "job.harbour.b2.b1",
+    "proj.marks.b1",
+    "proj.marks.b2",
+    "proj.helpdesk.b1",
+    "proj.helpdesk.b2",
+    "proj.helpdesk.b3",
+    "proj.booking.b1",
+    "proj.booking.b2"
+  ],
+  "cover_note": "I'm applying for the Associate Software Developer role at Quartz Learning. I built a report helper for teachers with React and Node.js and use Claude daily. My degree is in Biology, not computer science.",
+  "best_projects": [
+    {
+      "fact_id": "proj.marks",
+      "why": "A tool for teachers, in React and Node.js.",
+      "pitch": "I built a web app that turns a class's marks into draft report comments."
+    }
+  ],
+  "project_order": [
+    "proj.marks",
+    "proj.helpdesk",
+    "proj.booking"
+  ],
+  "outreach": {
+    "contact_type": "the hiring manager",
+    "linkedin_search": "Quartz Learning recruiter",
+    "note_draft": "Hi, I've applied for the Associate Software Developer role at Quartz Learning and would be glad to talk about it."
+  }
+}
