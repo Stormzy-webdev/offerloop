@@ -29,11 +29,13 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
   const [preview, setPreview] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [confirming, setConfirming] = useState(false); // "N things to fix. Send anyway?"
+  const [acceptedAll, setAcceptedAll] = useState(false); // after "Accept all": say what it couldn't accept
   const applied = AFTER_APPLYING.some((s) => s.value === job.status);
   const skipped = job.status === "skipped" || job.status === "expired";
 
   const toReview = tailored.lines.filter((line) => line.state === "proposed");
   const acceptable = toReview.filter((line) => !isBlocked(line)).length;
+  const blocked = toReview.length - acceptable; // counted from the CV, so the message goes once you've dealt with them
 
   const toFix = checklist.filter((item) => item.severity === "fix" && !item.passed).length;
   const summary = checklistSummary(checklist);
@@ -68,9 +70,7 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
     try {
       const result = await api.acceptAll(tailored.id);
       onTailored(result.tailored);
-      if (result.left_blocked > 0) {
-        setError(`${result.left_blocked} blocked ${result.left_blocked === 1 ? "line needs" : "lines need"} an edit or an override.`);
-      }
+      setAcceptedAll(true);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Couldn't accept the changes.");
     } finally {
@@ -99,6 +99,9 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
           </strong>
         ) : (
           <strong className="positive-text">All changes reviewed</strong>
+        )}
+        {acceptedAll && blocked > 0 && (
+          <span className="error-text small" role="alert">{blocked} blocked {blocked === 1 ? "line needs" : "lines need"} an edit or an override.</span>
         )}
         {error && <span className="error-text small" role="alert">{error}</span>}
       </div>
@@ -165,6 +168,7 @@ export function SendBar({ job, exported, tailored, checklist, onTailored, onChan
  * can check it without leaving the job. Esc or a click outside closes it.
  */
 function PdfPreview({ file, onClose }: { file: string; onClose: () => void }) {
+  const [opened] = useState(() => Date.now()); // fixed per opening, so a redraw doesn't reload the PDF
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -180,8 +184,8 @@ function PdfPreview({ file, onClose }: { file: string; onClose: () => void }) {
           <a href={api.exportUrl(file)} target="_blank" rel="noreferrer" className="small">Open in a tab</a>
           <button className="quiet" onClick={onClose} autoFocus>Close</button>
         </div>
-        {/* A changing query string makes the browser load the newest PDF, not a cached one. */}
-        <iframe title={file} src={`${api.exportUrl(file)}?v=${Date.now()}#view=FitH`} />
+        {/* The query string makes the browser load the newest PDF, not a cached one. */}
+        <iframe title={file} src={`${api.exportUrl(file)}?v=${opened}#view=FitH`} />
       </div>
     </div>,
     document.body,

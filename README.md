@@ -13,6 +13,10 @@ It's built with Python, FastAPI, SQLite, React and TypeScript, and I used Claude
 
 It's a portfolio project, made for one person on Windows. The screenshots and demo data use an invented person and invented jobs.
 
+![One job, from opening it to marking it applied](docs/demo.gif)
+
+*One analysed job in about 40 seconds. The fact check stops a line that says "5 interns", because the CV says 3.*
+
 ![Home screen](docs/screenshots/home.png)
 
 ![A job: score, gaps and the tailored CV with tracked changes](docs/screenshots/job.png)

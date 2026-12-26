@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { DeleteJob } from "./DeleteJob";
-import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem } from "../../api/client";
+import { AFTER_APPLYING, api, ApiError, type JobView, type QueueItem, type TailoredCV } from "../../api/client";
 import { SecondOpinion } from "./SecondOpinion";
 import { DEMO } from "../../api/demoMode";
 import { AnalysePanel, ProgressPanel } from "./AnalysePanel";
@@ -64,13 +64,28 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
   const [peopleCount, setPeopleCount] = useState(0);   // the number on the Track tab
   const navigate = useNavigate();
 
+  // Counts loads and CV decisions, so a slow reply from before your last click never undoes it on screen.
+  const latest = useRef(0);
+
   const load = useCallback(async () => {
+    const mine = ++latest.current;
     try {
-      setView(await api.getJob(jobId));
+      const loaded = await api.getJob(jobId);
+      if (mine === latest.current) setView(loaded);
       setError("");
     } catch (failure) {
       setError(failure instanceof ApiError && failure.status === 404 ? "not-found" : "Couldn't load this job.");
     }
+  }, [jobId]);
+
+  // After a decision on the CV: show the new CV at once, then fetch the parts worked out from it
+  // (the "Before you send" checklist, what was left out, the project order).
+  const showTailored = useCallback((tailored: TailoredCV) => {
+    const mine = ++latest.current;
+    setView((current) => current && { ...current, tailored });
+    api.getJob(jobId)
+      .then((loaded) => { if (mine === latest.current) setView(loaded); })
+      .catch(() => undefined); // the decision itself is saved; the next load catches up
   }, [jobId]);
 
   useEffect(() => {
@@ -192,7 +207,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
                   <ScorePanel score={view.score} requirements={view.requirements} />
                   <GapsPanel view={view} onChanged={load} />
                   {view.tailored && view.job.status === "saved" && (
-                    <SecondOpinion jobId={view.job.id} tailored={view.tailored} onTailored={(tailored) => setView({ ...view, tailored })} />
+                    <SecondOpinion jobId={view.job.id} tailored={view.tailored} onTailored={showTailored} />
                   )}
                 </div>
                 {view.tailored && (
@@ -201,7 +216,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
                     ownHeadline={view.own_headline}
                     leftOut={view.left_out}
                     cvProjects={view.cv_projects}
-                    onChange={(tailored) => setView({ ...view, tailored })}
+                    onChange={showTailored}
                   />
                 )}
               </div>
@@ -211,7 +226,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
                   exported={view.export}
                   tailored={view.tailored}
                   checklist={view.checklist}
-                  onTailored={(tailored) => setView({ ...view, tailored })}
+                  onTailored={showTailored}
                   onChanged={async () => { await load(); onChanged(); }}
                 />
               )}
@@ -236,7 +251,7 @@ export function JobScreen({ jobId, queue, onChanged }: Props) {
             <div role="tabpanel" id="panel-track" aria-labelledby="tab-track" className="job-single">
               {["replied", "interview", "offer"].includes(view.job.status) && <PrepareCard view={view} />}
               <PeopleCard jobId={view.job.id} contactHint={view.job.contact_person} />
-              <Notes job={view.job} onSaved={(job) => setView({ ...view, job })} />
+              <Notes job={view.job} onSaved={(job) => setView((current) => current && { ...current, job })} />
               <History jobId={view.job.id} refreshKey={historyKey} />
             </div>
           )}

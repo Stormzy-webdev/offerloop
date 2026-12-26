@@ -1,0 +1,2 @@
+# Only for scripts/record_demo.py, which builds docs/demo.gif. The app itself doesn't need it.
+pillow==13.0.0
