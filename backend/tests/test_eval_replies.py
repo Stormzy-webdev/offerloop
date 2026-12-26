@@ -7,6 +7,7 @@ No Claude: replies come from the scripted engine. Adverts, people and replies ar
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 
@@ -82,6 +83,21 @@ def test_every_advert_has_a_reply_and_two_use_the_second_person():
     people = json.loads((EVALS / "people.json").read_text(encoding="utf-8"))
     assert set(people) <= stems                                  # a typo here would silently use the default person
     assert sum(name == "tidewater_cv.json" for name in people.values()) >= 2
+
+
+def test_the_live_script_runs_from_start_to_finish(tmp_path, monkeypatch):
+    """The whole script with a fake engine, so a mistake in it never costs real Claude calls."""
+    monkeypatch.delenv("OFFERLOOP_EXTRA_HOSTS", raising=False)   # the script gets no test-only exceptions
+    path = Path(__file__).resolve().parents[2] / "scripts" / "eval_prompt.py"
+    spec = importlib.util.spec_from_file_location("eval_prompt", path)
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    monkeypatch.setattr(script.time, "sleep", lambda seconds: None)
+
+    engine = ScriptedEngine(*[good_reply(a.stem) for a in ADVERTS])
+    report = script.run_all(tmp_path, engine_factory=lambda: engine)
+    assert [(r.advert, r.calls, r.hard_failures, r.blocked_lines) for r in report.rows] == [(a.stem, 1, 0, 0) for a in ADVERTS]
+    assert len(list(tmp_path.iterdir())) == 3   # the table, the numbers and the full results
 
 
 # ---- One fault at a time ----------------------------------------------------------------------

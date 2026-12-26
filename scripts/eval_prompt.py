@@ -12,6 +12,7 @@ Reports go to private/evals/ (that folder is ignored by git).
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import tempfile
 import time
@@ -82,11 +83,18 @@ def main() -> None:
     if not args.yes and input("Run it? (y/n) ").strip().lower() != "y":
         raise SystemExit("Cancelled. Nothing was run.")
 
-    rows = []
+    run_all(ROOT / "private" / "evals")
+
+
+def run_all(folder: Path, engine_factory=None) -> EvalReport:
+    """Run every advert and write the report. The test passes a fake engine; None means real Claude calls."""
+    rows, views = [], {}
     with tempfile.TemporaryDirectory() as tmp:
         paths = DataPaths(Path(tmp) / "data")
         paths.ensure()
-        with TestClient(create_app(paths)) as client:   # the real engine: your Claude subscription
+        app = create_app(paths, engine_factory=engine_factory)
+        # The app only answers requests addressed to this computer (see guard.py).
+        with TestClient(app, base_url="http://127.0.0.1") as client:
             model = client.get("/api/settings").json()["model"]
             used_before = 0
             for advert in ADVERTS:
@@ -95,11 +103,17 @@ def main() -> None:
                 view, used, seconds = run_one(client, advert)
                 rows.append(score_view(advert.stem, view, used - used_before, seconds))
                 used_before = used
-                print(f"  {advert.stem}: {rows[-1].calls} call(s), {rows[-1].hard_failures} rule(s) broken")
-    report = EvalReport(prompt_version=PROMPT_VERSION, model=model, made_on=date.today().isoformat(), rows=rows)
-    target = save_report(report, ROOT / "private" / "evals")
+                print(f"  {advert.stem}: {rows[-1].calls} call(s), {rows[-1].hard_failures} rule(s) broken", flush=True)
+                # Saved after every advert, so a failure later on doesn't waste the calls already used.
+                report = EvalReport(prompt_version=PROMPT_VERSION, model=model, made_on=date.today().isoformat(), rows=rows)
+                target = save_report(report, folder)
+                # The full results too, to read what Claude actually wrote.
+                views[advert.stem] = view
+                target.with_name(target.stem + "-views.json").write_text(
+                    json.dumps(views, indent=1, ensure_ascii=False), encoding="utf-8")
     print(render_markdown(report))
     print(f"Saved to {target.with_suffix('.md')}")
+    return report
 
 
 if __name__ == "__main__":
