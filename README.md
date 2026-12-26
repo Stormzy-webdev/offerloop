@@ -137,7 +137,7 @@ $env:OFFERLOOP_DATA_DIR = "<that folder>"   # then start the backend as usual
   can't catch a claim made in plain words like "mentored junior developers", a stronger verb
   ("architected" instead of "helped build"), or two true facts combined into a false one. That's why
   every changed line shows the facts it came from, so checking takes a few seconds.
-- There's no hosted demo yet. I plan to add one that runs on invented data.
+- There's no hosted demo yet. It's first on [my list of what's next](docs/ROADMAP.md).
 - The PDF template only fits one CV layout.
 - It doesn't scrape jobs, fill in forms or send anything for me. That's on purpose.
 

@@ -11,10 +11,12 @@ Read them when a task touches scope, data model, scoring, tailoring or the launc
 
 Phase 1 is built and in daily use: paste an advert, get a scored analysis, review the tailored CV, make the PDF,
 mark it applied. Around it: the Master CV (versioned facts), a pipeline board, history, stats, an answer bank, people
-and follow-ups, notes, daily backups and a desktop launcher.
+and follow-ups, notes, daily backups, an optional daily reminder and a desktop launcher. A demo build that runs without
+the backend exists but isn't online yet.
 
-- **Work is split into task files.** Start at `private/tasks/README.md` (index, standing rules, demo and screenshot
-  commands). One task per chat, so the context stays small.
+- **Start at `private/tasks/README.md`:** where we are, what's next, standing rules, demo and screenshot commands.
+  One task per chat, so the context stays small. Finished task files are in `private/tasks/done/`.
+- **What's planned, for readers of the repo:** `docs/ROADMAP.md`. Keep it in step with the task list.
 - **The history of what was built, in order:** `docs/BUILD_LOG.md`.
 - **Principles:** [docs/DESIGN.md](docs/DESIGN.md) (the paper and ink look, calm copy, less text, how to measure it)
   before any change to what's on screen. [docs/SECURITY.md](docs/SECURITY.md) (what we protect and the rules for it)
@@ -92,7 +94,8 @@ Checks (`domain/cvrules.py`)
 
 ## Architecture rules
 
-- Frontend calls the backend **only** through `frontend/src/api/client.ts` (the Phase 5 demo swaps it).
+- Frontend calls the backend **only** through `frontend/src/api/client.ts`. It hands over to `backend.ts`
+  in the real app and `demoClient.ts` in the demo build, so a new call needs adding to both.
 - Database changes only through numbered migrations in `backend/offerloop/migrations/`.
 - All AI calls go through the `AIEngine` interface (`backend/offerloop/ai/`).
   ClaudeCodeEngine runs `claude -p` with the prompt on stdin, from `private/claude-workdir/`,
