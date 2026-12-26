@@ -358,6 +358,8 @@ export const api: Api = {
   // There is no program to keep alive, quit or back up.
   heartbeat: async () => ({ can_quit: false }),
   quitApp: async () => ({ ok: true }),
+  getReminder: async () => ({ on: false }),
+  setReminder: async () => ({ on: false }),
   getBackups: () => use((s) => s.data.backups),
   listBackups: () => use((s) => s.data.backup_list),
   restoreBackup: async () => fail("There are no backups in the demo."),

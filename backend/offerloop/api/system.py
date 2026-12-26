@@ -1,4 +1,4 @@
-"""The window's heartbeat, the Quit button and backups."""
+"""The window's heartbeat, the Quit button, the daily reminder and backups."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel
 
 from ..backup import BackupInfo, BackupRow, RestoreError, backup_info, list_backups, make_backup, restore
+from ..reminders import ReminderError
 
 router = APIRouter(prefix="/api", tags=["system"])
 
@@ -42,6 +43,28 @@ def quit_app(request: Request) -> dict:
     # Stop a moment later, so this reply still reaches the window.
     threading.Timer(0.5, lifecycle.quit).start()
     return {"ok": True}
+
+
+class Reminder(BaseModel):
+    on: bool   # whether the Windows scheduled task exists
+
+
+@router.get("/system/reminder")
+def read_reminder(request: Request) -> Reminder:
+    try:
+        return Reminder(on=request.app.state.reminder.is_on())
+    except ReminderError as error:
+        raise HTTPException(500, str(error)) from error
+
+
+@router.put("/system/reminder")
+def write_reminder(body: Reminder, request: Request) -> Reminder:
+    """Adds or removes the scheduled task at once."""
+    try:
+        request.app.state.reminder.set(body.on)
+    except ReminderError as error:
+        raise HTTPException(500, str(error)) from error
+    return body
 
 
 class RestoreRequest(BaseModel):

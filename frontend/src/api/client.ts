@@ -115,6 +115,10 @@ export interface BackupInfo {
   folder: string;
 }
 
+export interface Reminder {
+  on: boolean; // a Windows notification once a day, when something needs attention
+}
+
 export interface SystemStatus {
   can_quit: boolean; // false in developer mode, where the terminal stops the backend
 }

@@ -37,6 +37,10 @@ not. Most of the risk is me or a chat leaking something by accident, so most of 
 - Claude is called only on a click, one call at a time, inside a daily limit that counts retries. Never add an API
   path, and ask before anything that costs money.
 
+**The daily reminder stays small**
+- Off by default. Its scheduled task opens the database read only, never calls Claude, and shows counts only, never
+  company names, because a notification can appear on the lock screen.
+
 **The real database is never damaged**
 - It changes only through numbered migrations. A migration that has run is never edited.
 - Daily backups go to `private/backups`, the last 14 kept. Settings can restore one.

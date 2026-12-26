@@ -6,7 +6,7 @@ import "./Settings.css";
 
 /**
  * Settings: theme and weekly goal; Claude model, daily call limit and today's
- * usage; Start with Windows, backups, export and Quit.
+ * usage; Start with Windows, the daily reminder, backups, export and Quit.
  */
 
 const MODELS: { value: ModelChoice; label: string; hint: string }[] = [
@@ -29,6 +29,7 @@ export function Settings() {
   const [restoreList, setRestoreList] = useState<BackupRow[] | null>(null); // null while the list is closed
   const [confirmRestore, setConfirmRestore] = useState<string | null>(null);
   const [theme, setTheme] = useState<Theme>(currentTheme());
+  const [reminder, setReminder] = useState<boolean | null>(null); // null while Windows is asked or changed
   // Follow the top bar's switch too.
   useEffect(() => {
     const sync = () => setTheme(currentTheme());
@@ -47,6 +48,7 @@ export function Settings() {
     // Separate, because checking the login takes a moment.
     api.heartbeat().then((s) => setCanQuit(s.can_quit)).catch(() => undefined);
     api.getBackups().then(setBackups).catch(() => undefined);
+    api.getReminder().then((r) => setReminder(r.on)).catch(() => setComputerMessage("Couldn't check the daily reminder."));
     api.getClaudeStatus().then(setClaude).catch(() => setClaude({ ok: false, message: "Couldn't check Claude." }));
   }, []);
 
@@ -87,6 +89,19 @@ export function Settings() {
       setComputerMessage(on ? "Offerloop will open when you sign in to Windows." : "Offerloop won't start with Windows.");
     } catch (e) {
       setComputerMessage(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /** Applies at once: it adds or removes a Windows scheduled task. */
+  async function setDailyReminder(on: boolean) {
+    setReminder(null);
+    try {
+      setReminder((await api.setReminder(on)).on);
+      setComputerMessage(on ? "Daily reminder is on." : "Daily reminder is off.");
+    } catch (e) {
+      setComputerMessage(e instanceof Error ? e.message : String(e));
+      // It may have half worked, so ask Windows instead of guessing.
+      api.getReminder().then((r) => setReminder(r.on)).catch(() => setReminder(!on));
     }
   }
 
@@ -239,7 +254,7 @@ export function Settings() {
         </label>
       </section>
 
-      {/* Start with Windows, backups, export and Quit need the real app. */}
+      {/* Start with Windows, the reminder, backups, export and Quit need the real app. */}
       {!DEMO && (
       <section className="settings-card" aria-labelledby="computer-heading">
         <h2 id="computer-heading">This computer</h2>
@@ -248,6 +263,13 @@ export function Settings() {
             Start with Windows
           </span>
           <input type="checkbox" checked={settings.start_with_windows} onChange={(e) => void setStartWithWindows(e.target.checked)} />
+        </label>
+        <label className="setting-row check-row">
+          <span className="setting-label">
+            Daily reminder
+            <span className="muted small">A Windows notification at 09:00 when something is due.</span>
+          </span>
+          <input type="checkbox" checked={reminder === true} disabled={reminder === null} onChange={(e) => void setDailyReminder(e.target.checked)} />
         </label>
         <div className="setting-row">
           <span className="setting-label">

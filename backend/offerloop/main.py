@@ -33,6 +33,7 @@ from .db import open_and_migrate
 from .guard import add_local_only_guard
 from .lifecycle import Lifecycle
 from .paths import FRONTEND_DIST, DataPaths, data_paths
+from .reminders import DailyReminder
 from .startup import StartupShortcut
 from .worker import AnalysisWorker
 
@@ -49,6 +50,7 @@ def create_app(
     paths: DataPaths | None = None,
     engine_factory: Callable[[], AIEngine] | None = None,
     startup: StartupShortcut | None = None,
+    reminder: DailyReminder | None = None,
 ) -> FastAPI:
     """Build the app. Tests pass their own data folder, a fake engine and a temporary Startup folder."""
     paths = paths or data_paths()
@@ -77,6 +79,7 @@ def create_app(
     app.state.paths = paths
     app.state.lifecycle = Lifecycle()  # heartbeat + quit; serve.py wires up the shutdown
     app.state.startup = startup or StartupShortcut()
+    app.state.reminder = reminder or DailyReminder(paths)
     add_local_only_guard(app)   # refuse requests that come from other websites
 
     @app.get("/api/health")

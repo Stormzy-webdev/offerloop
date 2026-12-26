@@ -19,9 +19,34 @@ from fastapi.testclient import TestClient
 # Make `import offerloop` work when pytest runs from the project root.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from offerloop import reminders  # noqa: E402
 from offerloop.main import create_app  # noqa: E402
 from offerloop.paths import DataPaths  # noqa: E402
 from offerloop.startup import StartupShortcut  # noqa: E402
+
+
+class FakeWindows:
+    """Stands in for PowerShell in reminders.py: remembers each script and whether a "task" exists."""
+
+    def __init__(self):
+        self.calls: list[tuple[str, dict[str, str]]] = []
+        self.task = False
+
+    def __call__(self, script: str, values: dict[str, str]) -> str:
+        self.calls.append((script, values))
+        if script == reminders._REGISTER:
+            self.task = True
+        elif script == reminders._REMOVE:
+            self.task = False
+        return "yes" if script == reminders._EXISTS and self.task else "no" if script == reminders._EXISTS else ""
+
+
+@pytest.fixture(autouse=True)
+def fake_windows(monkeypatch) -> FakeWindows:
+    # Every test, always: no scheduled task, registry key or notification is ever real.
+    fake = FakeWindows()
+    monkeypatch.setattr(reminders, "run_powershell", fake)
+    return fake
 
 
 @pytest.fixture

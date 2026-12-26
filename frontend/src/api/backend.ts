@@ -31,6 +31,7 @@ import {
   type Polished,
   type QuestionBoard,
   type QueueItem,
+  type Reminder,
   type Review,
   type Settings,
   type Stats,
@@ -84,6 +85,8 @@ export const api = {
   // few minutes after these stop (window closed), unless Claude is working.
   heartbeat: () => request<SystemStatus>("/heartbeat", { method: "POST" }),
   quitApp: () => request<{ ok: boolean }>("/system/quit", { method: "POST" }),
+  getReminder: () => request<Reminder>("/system/reminder"),
+  setReminder: (on: boolean) => request<Reminder>("/system/reminder", { method: "PUT", ...json({ on }) }),
   getBackups: () => request<BackupInfo>("/backups"),
   listBackups: () => request<BackupRow[]>("/backups/list"),
   restoreBackup: (name: string) =>

@@ -23,3 +23,9 @@ could be in it. `scripts/design/demo_tour.py` clicks through the result. Not dep
 
 Fixed on the way, in the normal app too: the PDF preview was squeezed into the bottom action bar, and the bar's
 buttons ran off the edge in a narrow window.
+
+## Daily reminder (26 December)
+
+Settings has a "Daily reminder" switch, off by default. On, it adds a Windows scheduled task that runs
+`offerloop.remind` at 09:00: one notification with the number of follow-ups due and adverts closing soon, or
+nothing at all. Offerloop doesn't need to be open. The task existing is the setting, so there's no migration.
